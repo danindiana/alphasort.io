@@ -1,99 +1,778 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <style>
-        .footer {
-            position: fixed;
-            left: 0;
-            bottom: 0;
-            width: 100%;
-            text-align: center;
-            font-size: 23px; /* Adjust this value to change the font size */
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZEMIZDAT ZB-2 — Pocket Broadcast Node | Open Hardware</title>
+  <meta name="description" content="ZEMIZDAT ZB-2 is a pocket-sized, server-free BLE 5.4 delay-tolerant pamphlet radio with 8 MB crash-safe NOR storage and per-session crystal re-trim RF privacy. Open hardware (CERN-OHL-P-2.0)." />
+  <meta property="og:title" content="ZEMIZDAT ZB-2 — Pocket Broadcast Node" />
+  <meta property="og:description" content="Zero servers. Zero accounts. Zero serial numbers. Publish in the crowd, vanish from the air. Open-source hardware built on Nordic nRF54L15." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.alphasort.com/" />
+  <meta property="og:image" content="https://www.alphasort.com/assets/img/hero-zb2.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-<html>
-<head>
-    <title>Countdown Timer</title>
-    <style>
-        body {
-            background-color: black;
-            color: green;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            height: 70vh;
-        }
-        #countdown {
-            font-size: 12em; 
-            text-align: center;
-        }
-        img {
-            width: 10%; 
-            height: auto;
-        }
-        .marquee {
-            overflow: hidden;
-            position: relative; /* Adjusted from 'center' to 'relative' */
-            box-sizing: border-box; /* Adjusted from 'content-box' to 'border-box' */
-            width: 100%; /* Adjust as needed */
-        }
-        .marquee h1 {
-            display: inline-block;
-            position: relative;
-            left: 100%;
-            animation: marquee 15s linear infinite;
-            font-size: 10em;
-            white-space: nowrap; /* Prevents text from wrapping to the next line */
-        }
-        @keyframes marquee {
-            0% { left: 100%; }
-            100% { left: -100%; }
-        }
-    </style>
-</head>
-<body>
-    <div class="marquee">
-        <h1>"Anticipating the Dawn of a New Epoch: The Harmonious Fusion of Humanity and Machine Intelligence."</h1>
-    </div>
-    <img src="https://s3.amazonaws.com/www.explorersweb.com/wp-content/uploads/2023/05/17201458/human-evolution.jpg" alt="Human Evolution">
-    <p id="countdown"></p>
+  <!-- Pre-EVT Honesty Banner -->
+  <div class="top-banner">
+    <strong>BATCH 0 PRE-EVT RESERVATIONS OPEN</strong> — Hardware design <code>v0.3.0</code> complete &amp; CM-ready; silicon gate E-RF2 precedes manufacturing. Stripe checkout stages next.
+    <a href="https://github.com/danindiana/zemizdat/releases/tag/v0.3.0" target="_blank" rel="noopener">Inspect v0.3.0 Release →</a>
+  </div>
 
-<script>
-// Set the date we're counting down to
-var countDownDate = new Date("Dec 31, 2025 00:00:00").getTime();
+  <!-- Sticky Architectural Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true"><span class="brand-dot"></span></span>
+        <span>ZEMIZDAT</span>
+        <span class="brand-sub">ZB-2</span>
+      </a>
 
-// Update the count down every 1 second
-var countdownFunction = setInterval(function() {
-  // Get today's date and time
-  var now = new Date().getTime();
-    
-  // Find the distance between now and the count down date
-  var distance = countDownDate - now;
-    
-  // Time calculations for days, hours, minutes and seconds
-  var days = Math.floor(distance / (1000 * 60 * 60 * 24));
-  var hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-  var minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-  var seconds = Math.floor((distance % (1000 * 60)) / 1000);
-    
-  // Output the result in an element with id="countdown"
-  document.getElementById("countdown").innerHTML = days + "d " + hours + "h "
-  + minutes + "m " + seconds + "s ";
-    
-  // If the count down is over, write some text 
-  if (distance < 0) {
-    clearInterval(countdownFunction);
-    document.getElementById("countdown").innerHTML = "EXPIRED";
-  }
-}, 1000);
-</script>
-</body>
-</html>
-<div class="footer">
-        <p>This website was built with the assistance of OpenAI's GPT-4.</p>
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="#why">Philosophy</a>
+        <a href="#simulator">Live Protocol</a>
+        <a href="#hardware">Hardware</a>
+        <a href="#shop">Editions</a>
+        <a href="#specs">Specs</a>
+        <a href="#transparency">Roadmap</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="btn-cart" id="openCartBtn" type="button" aria-label="Open reservation bag">
+          BAG <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+        <a class="btn btn-primary" href="#shop">Reserve ZB-2</a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle menu" aria-expanded="false">☰</button>
+      </div>
     </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span>●</span> Open Hardware · CERN-OHL-P-2.0 · Pre-EVT v0.3.0
+          </div>
+          <h1>
+            Publish in the crowd.<br />
+            <span class="accent">Vanish from the air.</span>
+          </h1>
+          <p class="hero-lead">
+            <strong>ZEMIZDAT ZB-2</strong> is a palm-sized, server-free broadcast node that exchanges
+            short pamphlets over anonymous Bluetooth 5.4 extended advertising. No SIM card, no Wi-Fi,
+            no cloud accounts, no unique serial number — engineered from silicon up for people who cannot
+            rely on network infrastructure.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#shop">Configure &amp; Reserve — From $79</a>
+            <a class="btn btn-ghost" href="#simulator">Try Live RF Simulator</a>
+          </div>
+          <div class="hero-price-note">
+            <span><i class="dot-green"></i> Zero trackers or analytics on this site</span>
+            <span><i class="dot-green"></i> Full KiCad + OpenSCAD + C99 source public</span>
+          </div>
+        </div>
+
+        <div class="hero-media">
+          <img src="assets/img/hero-zb2.jpg" alt="ZEMIZDAT ZB-2 matte obsidian pocket hardware unit resting on honed basalt stone with glowing red and amber LEDs" />
+          <div class="hero-overlay-tag">
+            <div><b>60 × 65 × 16.6 mm</b>Pocket PC-ABS Shell</div>
+            <div><b>nRF54L15 + nPM1300</b>BLE 5.4 · 3.4 mA RX</div>
+            <div><b>±15 ppm CFO Trim</b>Per-Session Redraw</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Verified Telemetry Strip -->
+    <div class="specs-strip">
+      <div class="container specs-strip-grid">
+        <div class="spec-pill">
+          <div class="label">Radio SoC</div>
+          <div class="val">Nordic nRF54L15</div>
+          <div class="sub">Ezurio BL54L15 · BLE 5.4</div>
+        </div>
+        <div class="spec-pill">
+          <div class="label">Crash-Safe Storage</div>
+          <div class="val">8 MB SPI NOR</div>
+          <div class="sub">5,951 power-cut tests · 0 corrupt</div>
+        </div>
+        <div class="spec-pill">
+          <div class="label">Battery Life [Est.]</div>
+          <div class="val">23–38 Days</div>
+          <div class="sub">Crowd COURIER · 370 nA Ship Mode</div>
+        </div>
+        <div class="spec-pill">
+          <div class="label">RF Countermeasure</div>
+          <div class="val">INTCAP Re-Trim</div>
+          <div class="sub">Software crystal load 4–17 pF</div>
+        </div>
+        <div class="spec-pill">
+          <div class="label">Device Identity</div>
+          <div class="val">Zero Serials</div>
+          <div class="sub">No MAC · No QR · No Cloud</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Why ZEMIZDAT -->
+    <section class="band" id="why">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">01 // ARCHITECTURE PRINCIPLES</div>
+          <h2>Built for when the internet shuts off — or watches back.</h2>
+          <p>
+            Every design decision in ZB-2 is backed by formal impossibility proofs, 377 discrete-event
+            crowd simulations, and adversarial hardware audits — not marketing slogans.
+          </p>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="pillar-card">
+            <div class="pillar-index"><span>01 / ROLE PRIVACY</span><span>I5 INTERLOCK</span></div>
+            <h3>True Silent LISTEN Mode</h3>
+            <p>
+              In <strong>LISTEN</strong> mode, the transmitter is locked off in firmware. Your pocket
+              node passively harvests circulating pamphlets with <strong>zero RF emissions</strong> —
+              making it strictly undetectable and untrackable by any passive radio sniffer.
+            </p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-index"><span>02 / RF COUNTERMEASURE</span><span>ZM_CFO</span></div>
+            <h3>Per-Session Crystal Re-Trim</h3>
+            <p>
+              Ordinary Bluetooth devices leak a permanent hardware fingerprint via crystal carrier-frequency
+              offset (CFO). ZB-2 uses the nRF54L15's software-programmable <code>INTCAP</code> capacitors
+              to redraw its crystal offset across sessions inside Bluetooth's ±50 ppm spec.
+            </p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-index"><span>03 / CRASH-SAFE LOG</span><span>E7 VERIFIED</span></div>
+            <h3>Survives Sudden Power Cuts</h3>
+            <p>
+              Pamphlets live in a zero-heap, append-only 8 MB Macronix SPI NOR log with separate delete
+              tombstones and verified garbage collection. Pull the battery mid-write: the log recovers
+              cleanly. Tested at all 5,951 byte &amp; erase cut points on host.
+            </p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-index"><span>04 / NO SERVERS</span><span>CAROUSEL</span></div>
+            <h3>Crowd-Adaptive Store-Carry-Forward</h3>
+            <p>
+              No handshake, no routing tables, no pairing. Nodes in <strong>COURIER</strong> mode
+              broadcast anonymous 236-byte chunks at 0 dBm using a density-adaptive carousel that backs
+              off automatically in 1,000-person halls and bursts during brief sidewalk encounters.
+            </p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-index"><span>05 / GOVERNANCE</span><span>3-OF-5 + BUTTON</span></div>
+            <h3>No Silent OTA Updates</h3>
+            <p>
+              Firmware updates arrive exclusively over USB-C, require a <strong>3-of-5 cryptographic
+              threshold signature</strong>, enforce monotonic anti-rollback, and cannot install without
+              a physical hold on the vermilion <code>USER</code> button.
+            </p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-index"><span>06 / OPEN HARDWARE</span><span>CERN-OHL-P</span></div>
+            <h3>Auditable Down to the Gerbers</h3>
+            <p>
+              Inspect every schematic pin, 4-layer KiCad PCB trace, OpenSCAD enclosure wall, C99 state
+              machine, and manufacturer datasheet before you ever buy. Zero proprietary blobs in the
+              application protocol.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Interactive Protocol & RF Simulator -->
+    <section class="band" id="simulator">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">02 // INTERACTIVE PROTOCOL &amp; RF LAB</div>
+          <h2>Watch anonymous crowd propagation &amp; crystal re-trim live.</h2>
+          <p>
+            Toggle your ZB-2 between passive <strong>LISTEN</strong> and active <strong>COURIER</strong>,
+            publish a fresh pamphlet, and flip <code>zm_cfo</code> on/off to see what a passive SDR
+            observer sees across sessions.
+          </p>
+        </div>
+
+        <div class="sim-shell">
+          <div class="sim-stage">
+            <div class="sim-bar">
+              <span>PLAZA CAROUSEL SIMULATOR · BLE 5.4 EXT-ADV (0 dBm)</span>
+              <div class="sim-controls">
+                <button class="toggle-btn active" id="btnModeCourier" type="button">Role: COURIER</button>
+                <button class="toggle-btn" id="btnModeListen" type="button">Role: LISTEN (0 TX)</button>
+                <button class="toggle-btn" id="btnPublish" type="button">↻ Publish Pamphlet</button>
+              </div>
+            </div>
+            <canvas id="crowdCanvas" aria-label="Interactive crowd node broadcast simulation"></canvas>
+            <div class="sim-metrics">
+              <div class="sim-metric">
+                <div class="k">Pamphlet Reach</div>
+                <div class="v" id="metricReached">2/15 nodes</div>
+              </div>
+              <div class="sim-metric">
+                <div class="k">Your Emissions</div>
+                <div class="v" id="metricTx">0 anon adv</div>
+              </div>
+              <div class="sim-metric">
+                <div class="k">2-Session Link Prob.*</div>
+                <div class="v" id="metricLink">~0.06</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-sidebar">
+            <div>
+              <h3>Per-Session CFO Re-Trim (<code>zm_cfo</code>)</h3>
+              <p>
+                Between sessions (after a random 5–60 s silent gap), ZB-2 stops HFXO, writes a TRNG-drawn
+                calibrated <code>INTCAP</code> code, and restarts with a fresh carrier offset.
+              </p>
+            </div>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;gap:0.5rem;">
+                <span class="mono" style="font-size:0.72rem;color:var(--text-muted)">SDR OBSERVER VIEW (ppm)</span>
+                <button class="toggle-btn active" id="btnToggleCfo" type="button">zm_cfo: ON (±15 ppm)</button>
+              </div>
+              <canvas id="cfoCanvas" aria-label="Carrier frequency offset session scatter plot"></canvas>
+              <div class="cfo-legend">
+                <span id="cfoReadout">Per-session INTCAP redraw: W = ±15 ppm inside ±50 ppm BLE limit</span>
+              </div>
+            </div>
+
+            <div class="mono" style="font-size:0.72rem;color:var(--text-muted);line-height:1.5;border-top:1px solid var(--border-subtle);padding-top:0.85rem;">
+              *Modeled CFO-only 2-session linkability across 50 nodes (chance = 0.02; modulation-index
+              floor pending E-RF2 step 5 silicon measurement). <strong>LISTEN</strong> remains the only
+              strictly untrackable role.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Exploded Hardware Inspector -->
+    <section class="band" id="hardware">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">03 // INSIDE ZB-2</div>
+          <h2>Engineered like a scientific instrument. Sized like a lighter.</h2>
+          <p>
+            Switch between the exploded system architecture, the real 4-layer KiCad 7 PCB render, and
+            the parametric OpenSCAD pocket enclosure — every component links to its real manufacturer datasheet.
+          </p>
+        </div>
+
+        <div class="hw-tabs" role="tablist" aria-label="Hardware CAD views">
+          <button class="hw-tab active" data-hw-view="exploded" type="button">01. Exploded Architecture</button>
+          <button class="hw-tab" data-hw-view="pcb" type="button">02. KiCad 7 4-Layer PCB</button>
+          <button class="hw-tab" data-hw-view="enclosure" type="button">03. OpenSCAD Enclosure CAD</button>
+        </div>
+
+        <div class="hw-grid">
+          <div class="hw-viewport">
+            <img id="hwViewportImg" src="assets/img/zb2-exploded.jpg" alt="ZEMIZDAT ZB-2 exploded hardware parts diagram" />
+            <div class="hw-caption">
+              <span id="hwCapLeft">ARCHITECTURE: 4-layer ENIG PCB + BL54L15 + nPM1300 + 8 MB NOR + CP2102N + microSD</span>
+              <span id="hwCapRight">CERN-OHL-P-2.0 · Pre-EVT Rev 0.3</span>
+            </div>
+          </div>
+
+          <div class="component-list">
+            <div class="component-card">
+              <div class="component-card-head">
+                <h4>Ezurio BL54L15 (Nordic nRF54L15)</h4>
+                <span class="ref">U1 · BLE 5.4</span>
+              </div>
+              <p>Pre-certified 2.4 GHz module with 3.4 mA BLE RX, CRACEN hardware TRNG, and software-tunable 4–17 pF HFXO load capacitors.</p>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/datasheets/README.md" target="_blank" rel="noopener">Datasheet &amp; Pin Table ↗</a>
+            </div>
+
+            <div class="component-card">
+              <div class="component-card-head">
+                <h4>Nordic nPM1300 PMIC</h4>
+                <span class="ref">U2 · 370 nA SHIP</span>
+              </div>
+              <p>USB-C CC charger with JEITA 10 kΩ NTC thermal protection, 3.0 V high-efficiency buck, dual load switches, fuel gauge, and hardware watchdog.</p>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/zb2/DESIGN.md" target="_blank" rel="noopener">Power Tree Spec ↗</a>
+            </div>
+
+            <div class="component-card">
+              <div class="component-card-head">
+                <h4>Macronix MX25R6435F 8 MB NOR</h4>
+                <span class="ref">U3 · CRASH-SAFE</span>
+              </div>
+              <p>Ultra-low-power external SPI NOR dedicated solely to the append-only pamphlet store. Physically isolated behind Q1 for E7 power-cut verification.</p>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/03_protocol/storage.md" target="_blank" rel="noopener">Storage Invariants ↗</a>
+            </div>
+
+            <div class="component-card">
+              <div class="component-card-head">
+                <h4>VBUS-Only CP2102N + microSD</h4>
+                <span class="ref">U4 · J1 · J2</span>
+              </div>
+              <p>USB-UART bridge draws 0 µA on battery (powered strictly from VBUS); microSD card slot stays unpowered via LOADSW1 except during archive/import.</p>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/zb2/manufacturing/MASTER_BOM_AVL.csv" target="_blank" rel="noopener">Full 68+12 Master BOM/AVL ↗</a>
+            </div>
+
+            <div class="component-card">
+              <div class="component-card-head">
+                <h4>Zero-Metal RF Pocket Shell</h4>
+                <span class="ref">60 × 65 × 16.6 mm</span>
+              </div>
+              <p>Non-conductive matte obsidian PA12 / UL94 V-0 PC-ABS housing. Battery and M2 brass inserts sit ≥ 10 mm clear of the 2.4 GHz antenna keep-out.</p>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/zb2/enclosure/ENCLOSURE_SPEC.md" target="_blank" rel="noopener">OpenSCAD &amp; STLs ↗</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Lifestyle Everyday Carry Split -->
+    <section class="band">
+      <div class="container editorial-split">
+        <div class="editorial-photo">
+          <img src="assets/img/lifestyle-zb2.jpg" alt="ZEMIZDAT ZB-2 pocket node on a concrete and dark walnut desk next to a braided USB-C cable, notebook, and black pen" />
+        </div>
+        <div>
+          <div class="section-kicker">04 // TACTILE MINIMALISM</div>
+          <h2 style="margin:0 0 1rem;font-size:clamp(1.8rem,3vw,2.6rem);line-height:1.1;">
+            No screen to glare.<br />No app store to trust.
+          </h2>
+          <p style="color:var(--text-secondary);margin:0;">
+            Drop ZB-2 in a jacket pocket and forget it for weeks. Two crisp vermilion hardware keys
+            and two recessed acrylic light pipes tell you everything you need to know at a glance.
+            Plug in via USB-C or pop the microSD card into any computer to read, archive, or compose
+            plain UTF-8 pamphlets offline.
+          </p>
+          <ul class="editorial-checklist">
+            <li><strong>Two-button ergonomics:</strong> Oval vermilion <code>USER</code> button toggles LISTEN/COURIER and confirms physical firmware consent; recessed round <code>WAKE</code> key exits 370 nA ship mode.</li>
+            <li><strong>Accidental-reset proof:</strong> Hardware <code>RESET</code> sits behind a recessed 1.3 mm pinhole so keys in your pocket never reboot a session.</li>
+            <li><strong>Zero unique markings:</strong> No serial numbers, no IMEIs, no tracking QR codes on the shell, PCB silkscreen, USB descriptor, or kraft retail box.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shop / Editions Configurator -->
+    <section class="band" id="shop">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">05 // RESERVE BATCH 0</div>
+          <h2>Choose your ZEMIZDAT ZB-2 edition.</h2>
+          <p>
+            Select your enclosure finish and add a kit to your reservation bag. <strong>No card is
+            charged today</strong> — Stripe Checkout activates once Gate 0 silicon verification clears.
+          </p>
+        </div>
+
+        <!-- Finish Selector -->
+        <div class="store-controls">
+          <div class="finish-picker">
+            <span class="finish-label">Enclosure Finish:</span>
+            <button class="swatch-btn active" type="button" data-finish="Obsidian Matte PA12">
+              <span class="swatch-dot" style="background:#191b20"></span> Obsidian Matte PA12
+            </button>
+            <button class="swatch-btn" type="button" data-finish="Signal Graphite">
+              <span class="swatch-dot" style="background:#3a404d"></span> Signal Graphite
+            </button>
+            <button class="swatch-btn" type="button" data-finish="Translucent Smoke (Lab)">
+              <span class="swatch-dot" style="background:linear-gradient(135deg,#2a2f3a,#626b7d)"></span> Translucent Smoke (Lab)
+            </button>
+          </div>
+          <div class="mono" style="font-size:0.75rem;color:var(--text-muted)">
+            FREE SHIPPING ON ORDERS $149+ · UN 3481 COMPLIANT
+          </div>
+        </div>
+
+        <!-- 3 Core SKUs -->
+        <div class="sku-grid">
+          <!-- SKU 1 -->
+          <article class="sku-card">
+            <div class="sku-thumb">
+              <img src="assets/img/hero-zb2.jpg" alt="ZB-2 Pocket Node single unit" />
+            </div>
+            <div class="sku-body">
+              <div class="sku-kicker">SKU: ZB2-NODE-01</div>
+              <h3>ZB-2 Pocket Node</h3>
+              <div class="sku-price">
+                <span class="amount">$79</span>
+                <span class="unit">USD EST. · SINGLE UNIT</span>
+              </div>
+              <ul class="sku-features">
+                <li>1× Assembled ZEMIZDAT ZB-2 in pocket enclosure</li>
+                <li>UN 38.3 / IEC 62133-2 1200 mAh NTC LiPo cell</li>
+                <li>1.0 m braided matte-black USB-C cable</li>
+                <li>Printed archival quick-start &amp; privacy card</li>
+                <li>Shipped in 370 nA ship mode · Zero serials</li>
+              </ul>
+              <button class="btn btn-ghost" type="button" data-add-sku="zb2-node">Add Pocket Node — $79</button>
+            </div>
+          </article>
+
+          <!-- SKU 2 (Featured) -->
+          <article class="sku-card featured">
+            <span class="sku-badge">MOST POPULAR</span>
+            <div class="sku-thumb">
+              <img src="assets/img/lifestyle-zb2.jpg" alt="ZB-2 Courier Duo two-pack" />
+            </div>
+            <div class="sku-body">
+              <div class="sku-kicker">SKU: ZB2-DUO-02</div>
+              <h3>ZB-2 Courier Duo</h3>
+              <div class="sku-price">
+                <span class="amount">$149</span>
+                <span class="unit">USD EST. · SAVE $9 + FREE SHIP</span>
+              </div>
+              <ul class="sku-features">
+                <li>2× Assembled ZEMIZDAT ZB-2 pocket nodes</li>
+                <li>Test true COURIER → LISTEN offline transfers out of the box</li>
+                <li>2× Certified 1200 mAh NTC cells + 2× USB-C cables</li>
+                <li>Molded-pulp dual kraft presentation box</li>
+                <li>Pre-flashed with signed reproducible firmware</li>
+              </ul>
+              <button class="btn btn-primary" type="button" data-add-sku="zb2-duo">Add Courier Duo — $149</button>
+            </div>
+          </article>
+
+          <!-- SKU 3 -->
+          <article class="sku-card">
+            <div class="sku-thumb">
+              <img src="assets/img/kit-zb2.jpg" alt="ZB-2 Field and Lab Kit flatlay" />
+            </div>
+            <div class="sku-body">
+              <div class="sku-kicker">SKU: ZB2-LAB-03</div>
+              <h3>ZB-2 Field &amp; Lab Kit</h3>
+              <div class="sku-price">
+                <span class="amount">$219</span>
+                <span class="unit">USD EST. · FOR AUDITORS &amp; HACKERS</span>
+              </div>
+              <ul class="sku-features">
+                <li>2× Assembled ZEMIZDAT ZB-2 pocket nodes</li>
+                <li>1× Bare ZB-2 Lab PCB w/ MHF4 RF jack (<code>453-00044</code>) for conducted SDR testing</li>
+                <li>Loose Feather 1×16 &amp; 1×12 SWD pin headers</li>
+                <li>Direct access to E6 (<code>SJ1</code>) &amp; E7 (<code>TP_CUT</code>) test hooks</li>
+                <li>Full kraft collector kit + molded-pulp tray</li>
+              </ul>
+              <button class="btn btn-ghost" type="button" data-add-sku="zb2-field-kit">Add Field &amp; Lab Kit — $219</button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Optional Add-ons -->
+        <div class="addons-bar">
+          <div class="addon-card">
+            <div>
+              <h4>32 GB Industrial microSD Card</h4>
+              <p>Pre-formatted FAT32 archive card for offline pamphlet import &amp; backup.</p>
+            </div>
+            <button class="btn btn-ghost" type="button" data-add-sku="addon-microsd">+$14</button>
+          </div>
+          <div class="addon-card">
+            <div>
+              <h4>USB-C Hardware Data-Blocker</h4>
+              <p>Physical D+/D− disconnect adapter for charging from untrusted public USB ports.</p>
+            </div>
+            <button class="btn btn-ghost" type="button" data-add-sku="addon-blocker">+$12</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Technical Specs -->
+    <section class="band" id="specs">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">06 // TECHNICAL SPECIFICATION</div>
+          <h2>Every rail, pin, and protocol parameter — published.</h2>
+          <p>Zero mystery silicon. Every value below matches the verified <code>v0.3.0</code> CAD, firmware, and turnkey BOM.</p>
+        </div>
+
+        <div class="specs-table-wrap">
+          <table class="specs-table">
+            <tbody>
+              <tr>
+                <th>Radio &amp; SoC</th>
+                <td><strong>Ezurio BL54L15</strong> (Nordic nRF54L15, Arm Cortex-M33, CRACEN hardware TRNG). BLE 5.4 anonymous extended advertising at 0 dBm; 3.4 mA RX / 4.8 mA TX [spec]. Software HFXO load capacitance <code>INTCAP</code> 4.0–17.0 pF in 0.25 pF steps.</td>
+              </tr>
+              <tr>
+                <th>Pamphlet Storage</th>
+                <td><strong>Macronix MX25R6435F (8 MB / 64 Mbit)</strong> external ultra-low-power SPI NOR flash. Append-only <code>zm_store</code> with full 32-byte SHA-256 <code>cid</code> index, user tombstone ring, and power-cut-safe GC.</td>
+              </tr>
+              <tr>
+                <th>Power &amp; Battery</th>
+                <td><strong>Nordic nPM1300 PMIC</strong> (3.0 V BUCK2, JEITA 10 kΩ NTC charger, fuel gauge, watchdog, 370 nA ship mode). Certified UN 38.3 / IEC 62133-2 <strong>103040 (1200 mAh)</strong> LiPo cell (~23 days crowd COURIER estimate; up to ~38 days with 2000 mAh pack).</td>
+              </tr>
+              <tr>
+                <th>Interfaces</th>
+                <td><strong>USB-C</strong> (bus-powered Silicon Labs CP2102N UART bridge — 0 µA draw on battery; blank USB serial descriptor), <strong>microSD push-push</strong> (switched via LOADSW1), internal <strong>STEMMA-QT I²C</strong> (LOADSW2), SWD pads for EOL/lab flashing.</td>
+              </tr>
+              <tr>
+                <th>Controls &amp; Indicators</th>
+                <td><code>SW2 USER</code> tactile oval (mode / physical update consent), <code>SW3 SHPHLD</code> tactile round (ship-mode wake), <code>SW1 RESET</code> recessed pinhole; dual 1.8 mm acrylic light pipes (<code>LED1</code> red user, <code>LED2</code> amber charge).</td>
+              </tr>
+              <tr>
+                <th>Enclosure &amp; Dimensions</th>
+                <td><strong>60.0 × 65.0 × 16.6 mm</strong>, non-conductive matte PA12 (EVT) / UL94 V-0 PC-ABS (PVT), 4× M2 brass inserts (≥ 11.8 mm clear of antenna keep-out), zero serial numbers on exterior.</td>
+              </tr>
+              <tr>
+                <th>Software &amp; Verification</th>
+                <td>Zero-heap C99 protocol stack (<code>zm_core</code>, <code>zm_store</code>, <code>zm_sched</code>, <code>zm_gov</code>, <code>zm_cfo</code>, <code>zb2_app</code>) + Python reference + 3-of-5 threshold firmware governance. Licensed Apache-2.0 / CERN-OHL-P-2.0.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Radical Honesty & Hardware Verification Roadmap -->
+    <section class="band" id="transparency">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">07 // RADICAL TRANSPARENCY</div>
+          <h2>What is verified today — and what ships next.</h2>
+          <p>
+            We refuse to fake hardware specs or sell vaporware. All software, formal models, KiCad CAD,
+            enclosure STLs, and turnkey CM RFQ packages are public and CI-tested at <code>v0.3.0</code>.
+            No PCB has been fabricated yet until Gate 0 passes on real silicon.
+          </p>
+        </div>
+
+        <div class="ledger-grid">
+          <div class="gate-card active-gate">
+            <span class="gate-status">NEXT GATE · GATE 0</span>
+            <h4>Silicon Feasibility</h4>
+            <p>1,000-cycle <code>INTCAP</code> soak (E-RF2 step 1) on nRF54L15 DK + 3-PDU ext-adv check (E1/E2). If E-RF2 fails, ZB-2 falls back cleanly to nRF52840.</p>
+          </div>
+          <div class="gate-card">
+            <span class="gate-status">PHASE 1 · EVT (10 u)</span>
+            <h4>Lab Spin &amp; Bench Proof</h4>
+            <p>Close 2 open PCB nets &amp; BL54L15 DXF check; build 10 boards (MHF4 + trace antenna); measure real CFO linking (E-RF2), power (E6), and 10k flash power cuts (E7).</p>
+          </div>
+          <div class="gate-card">
+            <span class="gate-status">PHASE 2 · DVT (50 u)</span>
+            <h4>EMC &amp; 7-Day Thermal Soak</h4>
+            <p>25-node congestion test (E5), FCC Part 15B / CE pre-compliance EMC scan, Bluetooth SIG &amp; USB PID allocation, 5–40 °C continuous thermal soak.</p>
+          </div>
+          <div class="gate-card">
+            <span class="gate-status">PHASE 3 · PVT &amp; SHIP</span>
+            <h4>Turnkey Production (v1.0)</h4>
+            <p>Injection-molded UL94 V-0 PC-ABS shells, 100 % automated EOL + CFO calibration fixture, APPROTECT lockdown, ship-mode verification, Batch 0 fulfillment.</p>
+          </div>
+        </div>
+
+        <div class="evidence-bar">
+          <div class="evidence-stats">
+            <div><b>43 / 43</b>Python Ref Tests</div>
+            <div><b>2,020,000</b>C99 Fuzzed Frames</div>
+            <div><b>120,000</b>Diff-Fuzz Steps (0 div)</div>
+            <div><b>5,951</b>Power-Cut Points (0 corrupt)</div>
+            <div><b>68 + 12</b>Verified Turnkey BOM/AVL</div>
+          </div>
+          <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+            <a class="btn btn-ghost" href="https://github.com/danindiana/zemizdat" target="_blank" rel="noopener">View GitHub Repo ↗</a>
+            <a class="btn btn-primary" href="https://github.com/danindiana/zemizdat/releases/tag/v0.3.0" target="_blank" rel="noopener">Download CM RFQ Bundle ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="band" id="faq">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">08 // QUESTIONS</div>
+          <h2>Straight answers.</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>When will my card be charged?</summary>
+            <div class="faq-answer">
+              Not today. Stripe Checkout is intentionally staged in reservation mode while Gate 0 silicon
+              verification (E-RF2 step 1 on an nRF54L15 DK) completes. When Batch 0 production opens,
+              live Stripe Checkout activates and you can complete payment directly on this site.
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Why doesn't ZEMIZDAT have Wi-Fi, LoRa, or cellular?</summary>
+            <div class="faq-answer">
+              Bluetooth 5.4 runs in the license-free 2.4 GHz ISM band globally, draws 3.4 mA on RX
+              (27× less than Wi-Fi/ESP32-S3), blends into urban BLE traffic, and lets ZB-2 interoperate
+              with standard low-power BLE hardware without carrier towers, SIM registration, or regional
+              sub-GHz regulatory fragmentation.
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Does per-session crystal re-trim make COURIER completely untrackable?</summary>
+            <div class="faq-answer">
+              No — and we never claim it does. Per-session <code>INTCAP</code> redraw dramatically
+              reduces carrier-frequency-offset (CFO) linking between sightings in our model, but it cannot
+              hide analog modulation-index differences, shared pamphlet content, or continuous physical
+              observation. <strong>LISTEN mode (zero TX) remains the only strictly untrackable role.</strong>
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>Can I manufacture or modify ZB-2 myself?</summary>
+            <div class="faq-answer">
+              Yes. Every KiCad schematic, 4-layer Gerber archive, OpenSCAD enclosure model, STL mesh,
+              multi-source Master BOM/AVL, and EOL test script is released under permissive open licenses
+              (CERN-OHL-P-2.0 and Apache-2.0). Download the complete turnkey CM bundle directly from the
+              <code>v0.3.0</code> GitHub Release.
+            </div>
+          </details>
+          <details class="faq-item">
+            <summary>How do firmware updates work without an internet connection?</summary>
+            <div class="faq-answer">
+              Plug ZB-2 into any computer over USB-C and transfer a signed update bundle. The device
+              verifies a 3-of-5 offline maintainer threshold signature, checks the anti-rollback counter,
+              verifies the SHA-256 image digest, and refuses to flash until you physically confirm on the
+              <code>USER</code> button.
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand" style="margin-bottom:0.85rem;">
+            <span class="brand-mark"><span class="brand-dot"></span></span>
+            <span>ZEMIZDAT</span>
+          </div>
+          <p style="margin:0;max-width:34ch;line-height:1.6;">
+            Open-hardware pocket broadcast node for resilient, server-free text circulation.
+            Hosted at <strong>alphasort.com</strong> with zero analytics, zero tracking cookies, and
+            zero third-party ad scripts.
+          </p>
+        </div>
+        <div class="footer-col">
+          <h5>Product</h5>
+          <ul>
+            <li><a href="#shop">ZB-2 Pocket Node</a></li>
+            <li><a href="#shop">ZB-2 Courier Duo</a></li>
+            <li><a href="#shop">ZB-2 Field &amp; Lab Kit</a></li>
+            <li><a href="#specs">Technical Specs</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Open Engineering</h5>
+          <ul>
+            <li><a href="https://github.com/danindiana/zemizdat" target="_blank" rel="noopener">GitHub Repository ↗</a></li>
+            <li><a href="https://github.com/danindiana/zemizdat/releases/tag/v0.3.0" target="_blank" rel="noopener">v0.3.0 Turnkey Bundle ↗</a></li>
+            <li><a href="https://github.com/danindiana/zemizdat/blob/main/datasheets/README.md" target="_blank" rel="noopener">Component Datasheets ↗</a></li>
+            <li><a href="https://github.com/danindiana/zemizdat/blob/main/zb2/manufacturing/CM_RFQ_COVER_LETTER.md" target="_blank" rel="noopener">Supplier RFQ Spec ↗</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Verification &amp; Trust</h5>
+          <ul>
+            <li><a href="https://github.com/danindiana/zemizdat/blob/main/SECURITY.md" target="_blank" rel="noopener">Security Policy ↗</a></li>
+            <li><a href="https://github.com/danindiana/zemizdat/blob/main/LICENSING.md" target="_blank" rel="noopener">CERN-OHL-P &amp; Apache-2.0 ↗</a></li>
+            <li><a href="https://github.com/danindiana/zemizdat/blob/main/zb2/manufacturing/CERTIFICATION_AND_COMPLIANCE.md" target="_blank" rel="noopener">FCC / CE / UN 38.3 Plan ↗</a></li>
+            <li><a href="/keybase.txt">Keybase Domain Proof</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 ZEMIZDAT / ALPHASORT.COM · HARDWARE DESIGN CERN-OHL-P-2.0</span>
+        <span>SPEC v0.3.0 · PRE-EVT HARDWARE · ZERO COOKIES</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-out Reservation Bag Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true" aria-label="Reservation bag">
+    <div class="drawer-head">
+      <h3>RESERVATION BAG // BATCH 0</h3>
+      <button class="icon-close" id="closeCartBtn" type="button" aria-label="Close bag">✕</button>
+    </div>
+    <div class="drawer-body" id="cartItems"></div>
+    <div class="drawer-foot">
+      <div class="summary-row"><span>Subtotal</span><span class="mono" id="cartSubtotal">$0</span></div>
+      <div class="summary-row"><span>Est. Shipping (UN 3481)</span><span class="mono" id="cartShipping">$0</span></div>
+      <div class="summary-row total"><span>Estimated Total</span><span id="cartTotal">$0 USD</span></div>
+      <button class="btn btn-primary" id="openCheckoutBtn" type="button" style="width:100%;margin-top:0.85rem;" disabled>
+        Proceed to Stripe Checkout →
+      </button>
+      <div class="stripe-note">Staged checkout · No charge today until Stripe live keys are activated</div>
+    </div>
+  </aside>
+
+  <!-- Stripe-Ready Checkout / Reservation Modal -->
+  <div class="modal-wrap" id="checkoutModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <div class="modal-card">
+      <div class="drawer-head">
+        <h3 id="checkoutTitle">STRIPE CHECKOUT // BATCH 0</h3>
+        <button class="icon-close" id="closeModalBtn" type="button" aria-label="Close checkout">✕</button>
+      </div>
+      <form class="modal-body" id="checkoutForm">
+        <div class="stripe-status-box">
+          <strong>STRIPE CHECKOUT STAGED (NO PAYMENT CAPTURED)</strong>
+          Live Stripe payment links / Checkout Sessions will activate once Gate 0 silicon validation
+          clears. Configure <code>js/stripe-config.js</code> to flip live in 60 seconds, or export your
+          Batch 0 reservation manifest below.
+        </div>
+
+        <div class="mono" id="modalOrderSummary" style="font-size:0.82rem;color:var(--text-primary)"></div>
+
+        <div class="field">
+          <label for="checkoutEmail">Contact Email (optional — kept strictly in your local JSON)</label>
+          <input id="checkoutEmail" type="email" placeholder="you@example.org" autocomplete="email" />
+        </div>
+
+        <div class="field">
+          <label for="checkoutRegion">Shipping Region (UN 3481 Li-Ion Battery Rules)</label>
+          <select id="checkoutRegion">
+            <option value="US">United States (FCC / UN 3481)</option>
+            <option value="CA">Canada (ISED / UN 3481)</option>
+            <option value="EU">European Union (CE RED / UN 3481)</option>
+            <option value="UK">United Kingdom (UKCA / UN 3481)</option>
+            <option value="INTL">Other International</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="mono" style="font-size:0.7rem;color:var(--text-muted);margin-bottom:0.4rem;">RESERVATION PAYLOAD (STRIPE-READY SCHEMA)</div>
+          <pre class="manifest-pre" id="reservationManifest"></pre>
+        </div>
+
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+          <button class="btn btn-primary" type="submit" style="flex:1;">Generate / Dispatch Checkout</button>
+          <button class="btn btn-ghost" id="copyManifestBtn" type="button">Copy JSON</button>
+          <button class="btn btn-ghost" id="downloadManifestBtn" type="button">Download</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/stripe-config.js"></script>
+  <script src="js/simulator.js"></script>
+  <script src="js/store.js"></script>
 </body>
 </html>

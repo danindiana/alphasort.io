@@ -1,0 +1,342 @@
+/**
+ * ZEMIZDAT ZB-2 Storefront — Interactive Configurator, Hardware Inspector,
+ * Persistent Cart Drawer & Stripe-Staged Checkout Modal.
+ */
+(function () {
+  const CATALOG = {
+    "zb2-node": {
+      id: "zb2-node",
+      name: "ZB-2 Pocket Node",
+      price: 79,
+      img: "assets/img/hero-zb2.jpg",
+      meta: "1× ZB-2 unit · 1200 mAh NTC cell · USB-C cable",
+    },
+    "zb2-duo": {
+      id: "zb2-duo",
+      name: "ZB-2 Courier Duo",
+      price: 149,
+      img: "assets/img/lifestyle-zb2.jpg",
+      meta: "2× ZB-2 units · 2× USB-C cables · Dual kraft tray",
+    },
+    "zb2-field-kit": {
+      id: "zb2-field-kit",
+      name: "ZB-2 Field & Lab Kit",
+      price: 219,
+      img: "assets/img/kit-zb2.jpg",
+      meta: "2× ZB-2 + 1× MHF4 Lab PCB (453-00044) + headers",
+    },
+    "addon-microsd": {
+      id: "addon-microsd",
+      name: "32 GB Industrial microSD",
+      price: 14,
+      img: "assets/img/zb2-pcb-3d.png",
+      meta: "SLC/pSLC archive card · FAT32 pre-formatted",
+    },
+    "addon-blocker": {
+      id: "addon-blocker",
+      name: "USB-C Charge-Only Adapter",
+      price: 12,
+      img: "assets/img/lifestyle-zb2.jpg",
+      meta: "Hardware D+/D− disconnect for untrusted chargers",
+    },
+  };
+
+  const HW_VIEWS = {
+    exploded: {
+      src: "assets/img/zb2-exploded.jpg",
+      alt: "ZEMIZDAT ZB-2 exploded hardware parts diagram",
+      left: "ARCHITECTURE: 4-layer ENIG PCB + BL54L15 + nPM1300 + 8 MB NOR + CP2102N + microSD",
+      right: "CERN-OHL-P-2.0 · Pre-EVT Rev 0.3",
+    },
+    pcb: {
+      src: "assets/img/zb2-pcb-3d.png",
+      alt: "ZB-2 KiCad 7 3D PCB render",
+      left: "KICAD 7 PCB: 50.8 × 22.86 mm Feather · 68 parts · 122 vias · Antenna keep-out voided",
+      right: "Gerber X2 + STEP in repo",
+    },
+    enclosure: {
+      src: "assets/img/zb2-cad-exploded.png",
+      alt: "ZB-2 OpenSCAD parametric pocket enclosure exploded CAD",
+      left: "OPENSCAD SHELL: 60.0 × 65.0 × 16.6 mm · Non-conductive PC-ABS / PA12 · Zero serials",
+      right: "4 manifold STLs verified",
+    },
+  };
+
+  const STORAGE_KEY = "zemizdat_cart_v1";
+  let selectedFinish = "Obsidian Matte PA12";
+  let cart = loadCart();
+
+  function loadCart() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveCart() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+    } catch {
+      // Ignore private-browsing storage restrictions
+    }
+  }
+
+  // Toast helper
+  const toastEl = document.getElementById("toast");
+  let toastTimer = null;
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+  }
+
+  // Mobile nav toggle
+  const mobileBtn = document.getElementById("mobileMenuBtn");
+  const navLinks = document.getElementById("navLinks");
+  if (mobileBtn && navLinks) {
+    mobileBtn.addEventListener("click", () => {
+      const open = navLinks.classList.toggle("open");
+      mobileBtn.setAttribute("aria-expanded", String(open));
+    });
+    navLinks.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", () => navLinks.classList.remove("open"));
+    });
+  }
+
+  // Hardware Inspector tabs
+  const hwImg = document.getElementById("hwViewportImg");
+  const hwCapLeft = document.getElementById("hwCapLeft");
+  const hwCapRight = document.getElementById("hwCapRight");
+  document.querySelectorAll(".hw-tab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.hwView;
+      const view = HW_VIEWS[key];
+      if (!view || !hwImg) return;
+      document.querySelectorAll(".hw-tab").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      hwImg.src = view.src;
+      hwImg.alt = view.alt;
+      if (hwCapLeft) hwCapLeft.textContent = view.left;
+      if (hwCapRight) hwCapRight.textContent = view.right;
+    });
+  });
+
+  // Finish selector
+  document.querySelectorAll(".swatch-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".swatch-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedFinish = btn.dataset.finish || "Obsidian Matte PA12";
+      showToast(`Finish selected: ${selectedFinish}`);
+    });
+  });
+
+  // Cart Drawer elements
+  const backdrop = document.getElementById("drawerBackdrop");
+  const drawer = document.getElementById("cartDrawer");
+  const cartItemsEl = document.getElementById("cartItems");
+  const cartBadge = document.getElementById("cartBadge");
+  const cartSubtotalEl = document.getElementById("cartSubtotal");
+  const cartShippingEl = document.getElementById("cartShipping");
+  const cartTotalEl = document.getElementById("cartTotal");
+  const checkoutBtn = document.getElementById("openCheckoutBtn");
+
+  // Modal elements
+  const modalWrap = document.getElementById("checkoutModal");
+  const modalSummary = document.getElementById("modalOrderSummary");
+  const manifestPre = document.getElementById("reservationManifest");
+  const checkoutForm = document.getElementById("checkoutForm");
+  const copyManifestBtn = document.getElementById("copyManifestBtn");
+  const downloadManifestBtn = document.getElementById("downloadManifestBtn");
+
+  function openDrawer() {
+    backdrop?.classList.add("open");
+    drawer?.classList.add("open");
+    drawer?.setAttribute("aria-hidden", "false");
+  }
+
+  function closeAll() {
+    backdrop?.classList.remove("open");
+    drawer?.classList.remove("open");
+    drawer?.setAttribute("aria-hidden", "true");
+    modalWrap?.classList.remove("open");
+    modalWrap?.setAttribute("aria-hidden", "true");
+  }
+
+  document.getElementById("openCartBtn")?.addEventListener("click", openDrawer);
+  document.getElementById("closeCartBtn")?.addEventListener("click", closeAll);
+  document.getElementById("closeModalBtn")?.addEventListener("click", closeAll);
+  backdrop?.addEventListener("click", closeAll);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeAll();
+  });
+
+  function addToCart(skuId) {
+    const item = CATALOG[skuId];
+    if (!item) return;
+    const isAccessory = skuId.startsWith("addon-");
+    const finish = isAccessory ? "Standard" : selectedFinish;
+    const key = `${skuId}::${finish}`;
+    const existing = cart.find((c) => c.key === key);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({
+        key,
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        finish,
+        img: item.img,
+        qty: 1,
+      });
+    }
+    saveCart();
+    renderCart();
+    showToast(`Added ${item.name} to reservation bag`);
+    openDrawer();
+  }
+
+  document.querySelectorAll("[data-add-sku]").forEach((btn) => {
+    btn.addEventListener("click", () => addToCart(btn.dataset.addSku));
+  });
+
+  function computeTotals() {
+    const subtotal = cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+    const count = cart.reduce((sum, c) => sum + c.qty, 0);
+    const shipping = count === 0 ? 0 : subtotal >= 149 ? 0 : 12;
+    return { subtotal, count, shipping, total: subtotal + shipping };
+  }
+
+  function renderCart() {
+    const { subtotal, count, shipping, total } = computeTotals();
+    if (cartBadge) cartBadge.textContent = String(count);
+    if (cartSubtotalEl) cartSubtotalEl.textContent = `$${subtotal}`;
+    if (cartShippingEl) cartShippingEl.textContent = count === 0 ? "$0" : shipping === 0 ? "FREE" : `$${shipping}`;
+    if (cartTotalEl) cartTotalEl.textContent = `$${total} USD`;
+    if (checkoutBtn) checkoutBtn.disabled = count === 0;
+
+    if (!cartItemsEl) return;
+    if (cart.length === 0) {
+      cartItemsEl.innerHTML = `<div class="cart-empty">Your Batch 0 reservation bag is empty.<br><br>Select a ZB-2 kit to configure your hardware order.</div>`;
+      return;
+    }
+
+    cartItemsEl.innerHTML = cart
+      .map(
+        (c, idx) => `
+      <div class="cart-item">
+        <img src="${c.img}" alt="${c.name}" />
+        <div>
+          <div class="cart-item-title">${c.name}</div>
+          <div class="cart-item-meta">${c.finish} · $${c.price} ea</div>
+          <div class="qty-row">
+            <button class="qty-btn" type="button" data-qty-delta="-1" data-idx="${idx}" aria-label="Decrease quantity">−</button>
+            <span class="mono" style="font-size:0.8rem">${c.qty}</span>
+            <button class="qty-btn" type="button" data-qty-delta="1" data-idx="${idx}" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+        <div class="mono" style="font-weight:700;font-size:0.9rem">$${c.price * c.qty}</div>
+      </div>`
+      )
+      .join("");
+
+    cartItemsEl.querySelectorAll("[data-qty-delta]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.idx);
+        const delta = Number(btn.dataset.qtyDelta);
+        if (!cart[idx]) return;
+        cart[idx].qty += delta;
+        if (cart[idx].qty <= 0) cart.splice(idx, 1);
+        saveCart();
+        renderCart();
+      });
+    });
+  }
+
+  function buildOrderPayload() {
+    const email = document.getElementById("checkoutEmail")?.value?.trim() || "";
+    const region = document.getElementById("checkoutRegion")?.value || "US";
+    const totals = computeTotals();
+    return {
+      product: "ZEMIZDAT ZB-2",
+      batch: "Batch-0-PreEVT",
+      release_spec: "v0.3.0",
+      currency: "USD",
+      region,
+      email: email || "(not provided)",
+      items: cart.map(({ id, name, finish, qty, price }) => ({ id, name, finish, qty, unit_usd: price })),
+      subtotal_usd: totals.subtotal,
+      est_shipping_usd: totals.shipping,
+      est_total_usd: totals.total,
+      stripe_mode: window.ZEMIZDAT_STRIPE?.mode || "staged",
+      generated_at: new Date().toISOString(),
+    };
+  }
+
+  function openCheckoutModal() {
+    if (cart.length === 0) return;
+    drawer?.classList.remove("open");
+    backdrop?.classList.add("open");
+    modalWrap?.classList.add("open");
+    modalWrap?.setAttribute("aria-hidden", "false");
+    const totals = computeTotals();
+    if (modalSummary) {
+      modalSummary.textContent = `${totals.count} item(s) · Est. total $${totals.total} USD (No payment charged in staged mode)`;
+    }
+    if (manifestPre) {
+      manifestPre.textContent = JSON.stringify(buildOrderPayload(), null, 2);
+    }
+  }
+
+  checkoutBtn?.addEventListener("click", openCheckoutModal);
+
+  checkoutForm?.addEventListener("input", () => {
+    if (manifestPre) manifestPre.textContent = JSON.stringify(buildOrderPayload(), null, 2);
+  });
+
+  checkoutForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const payload = buildOrderPayload();
+    if (manifestPre) manifestPre.textContent = JSON.stringify(payload, null, 2);
+    try {
+      const result = await window.ZEMIZDAT_STRIPE.startCheckout(payload);
+      if (!result.handled) {
+        showToast("Batch 0 reservation manifest ready — Stripe checkout staged");
+      }
+    } catch (err) {
+      showToast(`Checkout error: ${err.message}`);
+    }
+  });
+
+  copyManifestBtn?.addEventListener("click", async () => {
+    const text = JSON.stringify(buildOrderPayload(), null, 2);
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast("Reservation JSON copied to clipboard");
+    } catch {
+      showToast("Select and copy the manifest text above");
+    }
+  });
+
+  downloadManifestBtn?.addEventListener("click", () => {
+    const text = JSON.stringify(buildOrderPayload(), null, 2);
+    const blob = new Blob([text], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "zemizdat-zb2-batch0-reservation.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Downloaded reservation JSON");
+  });
+
+  renderCart();
+})();
