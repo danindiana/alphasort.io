@@ -20,8 +20,8 @@
 <body>
   <!-- Pre-EVT Honesty Banner -->
   <div class="top-banner">
-    <strong>BATCH 0 PRE-EVT RESERVATIONS OPEN</strong> — Hardware design <code>v0.5.0</code> complete &amp; CM-ready (Rev 0.4 guarded pocket shell + emergency wipe); silicon gate E-RF2 precedes manufacturing.
-    <a href="https://github.com/danindiana/zemizdat/releases/tag/v0.5.0" target="_blank" rel="noopener">Inspect v0.5.0 Release →</a>
+    <strong>BATCH 0 PRE-EVT RESERVATIONS OPEN</strong> — Hardware design <code>v0.6.0</code> complete &amp; CM-ready (PCB Rev 0.3 w/ native U6 6-axis IMU + Rev 0.4 guarded shell + emergency wipe); silicon gate E-RF2 precedes manufacturing.
+    <a href="https://github.com/danindiana/zemizdat/releases/tag/v0.6.0" target="_blank" rel="noopener">Inspect v0.6.0 Release →</a>
   </div>
 
   <!-- Sticky Architectural Header -->
@@ -59,7 +59,7 @@
       <div class="container hero-grid">
         <div>
           <div class="eyebrow">
-            <span>●</span> Open Hardware · CERN-OHL-P-2.0 · Pre-EVT v0.5.0
+            <span>●</span> Open Hardware · CERN-OHL-P-2.0 · Pre-EVT v0.6.0
           </div>
           <h1>
             Publish in the crowd.<br />
@@ -282,20 +282,21 @@
         </div>
 
         <div class="hw-tabs" role="tablist" aria-label="Hardware CAD views">
-          <button class="hw-tab active" data-hw-view="exploded" type="button">01. Exploded Architecture</button>
-          <button class="hw-tab" data-hw-view="pcb" type="button">02. KiCad 7 4-Layer PCB</button>
-          <button class="hw-tab" data-hw-view="enclosure" type="button">03. Rev 0.4 Exploded CAD</button>
-          <button class="hw-tab" data-hw-view="internal" type="button">04. Internal &amp; Strain Relief</button>
-          <button class="hw-tab" data-hw-view="ports" type="button">05. TPU Port Cover &amp; Guards</button>
-          <button class="hw-tab" data-hw-view="drawing" type="button">06. 2D Engineering Drawing</button>
+          <button class="hw-tab active" data-hw-view="exploded" type="button">01. Exploded Rev 0.3</button>
+          <button class="hw-tab" data-hw-view="pcb" type="button">02. PCB Top (Rev 0.3)</button>
+          <button class="hw-tab" data-hw-view="pcb_bottom" type="button">03. PCB Bottom (U6 IMU)</button>
+          <button class="hw-tab" data-hw-view="enclosure" type="button">04. Rev 0.4 Exploded CAD</button>
+          <button class="hw-tab" data-hw-view="internal" type="button">05. Internal &amp; Strain Relief</button>
+          <button class="hw-tab" data-hw-view="ports" type="button">06. TPU Port Cover &amp; Guards</button>
+          <button class="hw-tab" data-hw-view="drawing" type="button">07. 2D Engineering Drawing</button>
         </div>
 
         <div class="hw-grid">
           <div class="hw-viewport">
-            <img id="hwViewportImg" src="assets/img/zb2-exploded.jpg" alt="ZEMIZDAT ZB-2 exploded hardware parts diagram" />
+            <img id="hwViewportImg" src="assets/img/zb2-exploded.jpg" alt="ZEMIZDAT ZB-2 Rev 0.3 exploded hardware parts diagram with U6 LSM6DSV16X 6-axis IMU" />
             <div class="hw-caption">
-              <span id="hwCapLeft">ARCHITECTURE: 4-layer ENIG PCB + BL54L15 + nPM1300 + 8 MB NOR + CP2102N + microSD</span>
-              <span id="hwCapRight">CERN-OHL-P-2.0 · Pre-EVT v0.5.0</span>
+              <span id="hwCapLeft">REV 0.3 ARCHITECTURE: 4-layer ENIG PCB + BL54L15 + nPM1300 + U6 LSM6DSV16X IMU + 8 MB NOR</span>
+              <span id="hwCapRight">CERN-OHL-P-2.0 · Pre-EVT v0.6.0</span>
             </div>
           </div>
 
@@ -329,11 +330,20 @@
 
             <div class="component-card">
               <div class="component-card-head">
+                <h4>ST LSM6DSV16X 6-Axis IMU</h4>
+                <span class="ref">U6 · POCKET-GUARD</span>
+              </div>
+              <p>Native on-board LGA-14 accelerometer + gyro (I²C <code>0x6A</code>, <code>INT1 → P2.07</code>, 10.5 µA LP FSM) vetoes accidental pocket-jostling presses while passing deliberate picks and emergency wipe chords.</p>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/datasheets/README.md" target="_blank" rel="noopener">ST Datasheet &amp; Rev 0.3 Pinout ↗</a>
+            </div>
+
+            <div class="component-card">
+              <div class="component-card-head">
                 <h4>VBUS-Only CP2102N + microSD</h4>
                 <span class="ref">U4 · J1 · J2</span>
               </div>
               <p>USB-UART bridge draws 0 µA on battery (powered strictly from VBUS); microSD card slot stays unpowered via LOADSW1 except during archive/import.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb2/manufacturing/MASTER_BOM_AVL.csv" target="_blank" rel="noopener">Full 68+12 Master BOM/AVL ↗</a>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/zb2/manufacturing/MASTER_BOM_AVL.csv" target="_blank" rel="noopener">Full 71+14 Master BOM/AVL ↗</a>
             </div>
 
             <div class="component-card">
@@ -367,7 +377,7 @@
             plain UTF-8 pamphlets offline.
           </p>
           <ul class="editorial-checklist">
-            <li><strong>Pocket-proof recessed guarded keys:</strong> Oval vermilion <code>USER</code> (−1.20 mm) and round <code>WAKE</code> (−1.35 mm) sit inside smooth 3-sided guard ridges, backed by optional 6-axis IMU (<code>LSM6DSV16X</code>) motion-veto firmware so pocket jostling never toggles modes.</li>
+            <li><strong>Pocket-proof recessed guarded keys + native IMU:</strong> Oval vermilion <code>USER</code> (−1.20 mm) and round <code>WAKE</code> (−1.35 mm) sit inside smooth 3-sided guard ridges, backed by the native on-board 6-axis IMU (<code>U6 ST LSM6DSV16X</code>, I²C <code>0x6A</code>) motion-veto FSM so pocket jostling never toggles modes.</li>
             <li><strong>Eyes-free emergency board wipe:</strong> Holding <code>USER + WAKE</code> together for 3.0 s (or 3-tap + 2.0 s hold) overrides pocket-lock, halts RF, overwrites &amp; verifies every SPI NOR sector, scrubs RAM in constant time, and enters 370 nA dark ship mode.</li>
             <li><strong>Optional rubber port seal &amp; zero serials:</strong> Stepped `-X` port bay accepts a captive 95A TPU USB-C/microSD dust cover and optional seam gasket — with zero serial numbers, IMEIs, or tracking QR codes anywhere.</li>
           </ul>
@@ -505,7 +515,7 @@
         <div class="section-header">
           <div class="section-kicker">06 // TECHNICAL SPECIFICATION</div>
           <h2>Every rail, pin, and protocol parameter — published.</h2>
-          <p>Zero mystery silicon. Every value below matches the verified <code>v0.5.0</code> CAD, firmware, and turnkey BOM.</p>
+          <p>Zero mystery silicon. Every value below matches the verified <code>v0.6.0</code> CAD (PCB Rev 0.3 / Shell Rev 0.4), firmware, and turnkey BOM.</p>
         </div>
 
         <div class="specs-table-wrap">
@@ -529,7 +539,7 @@
               </tr>
               <tr>
                 <th>Controls, Pocket-Guard &amp; Wipe</th>
-                <td>Deeply recessed <code>SW2 USER</code> (−1.20 mm, N/W/E guard) &amp; <code>SW3 SHPHLD</code> (−1.35 mm, W/N/S guard) inside smooth 3-sided ridges; <code>SW1 RESET</code> 1.5 mm pinhole w/ 45° funnel; dual <code>Ø 1.92 mm</code> light pipes (<code>LED1</code> red, <code>LED2</code> amber). Optional <code>ST LSM6DSV16X</code> IMU via <code>J4</code> I²C vetoes pocket-gait presses; 3.0 s <code>SW2+SW3</code> chord triggers verified SPI NOR + RAM zeroization &amp; dark ship mode.</td>
+                <td>Deeply recessed <code>SW2 USER</code> (−1.20 mm, N/W/E guard) &amp; <code>SW3 SHPHLD</code> (−1.35 mm, W/N/S guard) inside smooth 3-sided ridges; <code>SW1 RESET</code> 1.5 mm pinhole w/ 45° funnel; dual <code>Ø 1.92 mm</code> light pipes (<code>LED1</code> red, <code>LED2</code> amber). Native on-board <code>U6 ST LSM6DSV16X</code> 6-axis IMU (I²C <code>0x6A</code>, <code>INT1 → P2.07</code>, 10.5 µA LP FSM) vetoes pocket-gait presses; 3.0 s <code>SW2+SW3</code> chord or 3-tap+hold triggers verified SPI NOR + RAM zeroization &amp; dark ship mode.</td>
               </tr>
               <tr>
                 <th>Enclosure &amp; Dimensions</th>
@@ -553,7 +563,7 @@
           <h2>What is verified today — and what ships next.</h2>
           <p>
             We refuse to fake hardware specs or sell vaporware. All software, formal models, KiCad CAD,
-            enclosure STLs, and turnkey CM RFQ packages are public and CI-tested at <code>v0.5.0</code>.
+            enclosure STLs, and turnkey CM RFQ packages are public and CI-tested at <code>v0.6.0</code>.
             No PCB has been fabricated yet until Gate 0 passes on real silicon.
           </p>
         </div>
@@ -587,11 +597,11 @@
             <div><b>2,020,000</b>C99 Fuzzed Frames</div>
             <div><b>120,000</b>Diff-Fuzz Steps (0 div)</div>
             <div><b>5,951</b>Power-Cut Points (0 corrupt)</div>
-            <div><b>68 + 12</b>Verified Turnkey BOM/AVL</div>
+            <div><b>71 + 14</b>Verified Turnkey BOM/AVL</div>
           </div>
           <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
             <a class="btn btn-ghost" href="https://github.com/danindiana/zemizdat" target="_blank" rel="noopener">View GitHub Repo ↗</a>
-            <a class="btn btn-primary" href="https://github.com/danindiana/zemizdat/releases/tag/v0.5.0" target="_blank" rel="noopener">Download CM RFQ Bundle ↗</a>
+            <a class="btn btn-primary" href="https://github.com/danindiana/zemizdat/releases/tag/v0.6.0" target="_blank" rel="noopener">Download CM RFQ Bundle ↗</a>
           </div>
         </div>
       </div>
@@ -638,7 +648,7 @@
               Yes. Every KiCad schematic, 4-layer Gerber archive, OpenSCAD enclosure model, STL mesh,
               multi-source Master BOM/AVL, and EOL test script is released under permissive open licenses
               (CERN-OHL-P-2.0 and Apache-2.0). Download the complete turnkey CM bundle directly from the
-              <code>v0.5.0</code> GitHub Release.
+              <code>v0.6.0</code> GitHub Release.
             </div>
           </details>
           <details class="faq-item">
@@ -683,7 +693,7 @@
           <h5>Open Engineering</h5>
           <ul>
             <li><a href="https://github.com/danindiana/zemizdat" target="_blank" rel="noopener">GitHub Repository ↗</a></li>
-            <li><a href="https://github.com/danindiana/zemizdat/releases/tag/v0.5.0" target="_blank" rel="noopener">v0.5.0 Turnkey Bundle ↗</a></li>
+            <li><a href="https://github.com/danindiana/zemizdat/releases/tag/v0.6.0" target="_blank" rel="noopener">v0.6.0 Turnkey Bundle ↗</a></li>
             <li><a href="https://github.com/danindiana/zemizdat/blob/main/datasheets/README.md" target="_blank" rel="noopener">Component Datasheets ↗</a></li>
             <li><a href="https://github.com/danindiana/zemizdat/blob/main/zb2/manufacturing/CM_RFQ_COVER_LETTER.md" target="_blank" rel="noopener">Supplier RFQ Spec ↗</a></li>
           </ul>
@@ -701,7 +711,7 @@
 
       <div class="footer-bottom">
         <span>© 2026 ZEMIZDAT / ALPHASORT.COM · HARDWARE DESIGN CERN-OHL-P-2.0</span>
-        <span>SPEC v0.5.0 · PRE-EVT HARDWARE · ZERO COOKIES</span>
+        <span>SPEC v0.6.0 · PRE-EVT HARDWARE · ZERO COOKIES</span>
       </div>
     </div>
   </footer>

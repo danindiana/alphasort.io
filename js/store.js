@@ -44,15 +44,21 @@
   const HW_VIEWS = {
     exploded: {
       src: "assets/img/zb2-exploded.jpg",
-      alt: "ZEMIZDAT ZB-2 exploded hardware parts diagram",
-      left: "ARCHITECTURE: 4-layer ENIG PCB + BL54L15 + nPM1300 + 8 MB NOR + CP2102N + microSD",
-      right: "CERN-OHL-P-2.0 · Pre-EVT v0.5.0",
+      alt: "ZEMIZDAT ZB-2 Rev 0.3 exploded hardware parts diagram with U6 LSM6DSV16X 6-axis IMU",
+      left: "REV 0.3 ARCHITECTURE: 4-layer ENIG PCB + BL54L15 + nPM1300 + U6 LSM6DSV16X IMU + 8 MB NOR",
+      right: "CERN-OHL-P-2.0 · Pre-EVT v0.6.0",
     },
     pcb: {
       src: "assets/img/zb2-pcb-3d.png",
-      alt: "ZB-2 KiCad 7 3D PCB render",
-      left: "KICAD 7 PCB (REV 0.2): 50.8 × 22.86 mm Feather · 68 parts · 135 vias · 0 DRC clearance errors",
+      alt: "ZB-2 Rev 0.3 KiCad 7 3D PCB top render",
+      left: "KICAD 7 PCB TOP (REV 0.3): 50.8 × 22.86 mm Feather · 71 parts · 146 vias · 0 DRC errors",
       right: "Gerber X2 + STEP in repo",
+    },
+    pcb_bottom: {
+      src: "assets/img/zb2-pcb-3d-bottom.png",
+      alt: "ZB-2 Rev 0.3 KiCad 7 3D PCB bottom render showing U6 ST LSM6DSV16X 6-axis IMU in SE bay",
+      left: "KICAD 7 PCB BOTTOM (REV 0.3): Native U6 ST LSM6DSV16X IMU (0x6A, INT1 P2.07) + C19/C20 · 0 DRC errors",
+      right: "3.12 mm clear of antenna",
     },
     enclosure: {
       src: "assets/img/zb2-cad-exploded.png",
@@ -284,7 +290,7 @@
     return {
       product: "ZEMIZDAT ZB-2",
       batch: "Batch-0-PreEVT",
-      release_spec: "v0.5.0",
+      release_spec: "v0.6.0",
       currency: "USD",
       region,
       email: email || "(not provided)",
