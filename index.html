@@ -84,7 +84,7 @@
         <div class="hero-media">
           <img src="assets/img/hero-zb2.jpg" alt="ZEMIZDAT ZB-2 matte obsidian pocket hardware unit resting on honed basalt stone with glowing red and amber LEDs" />
           <div class="hero-overlay-tag">
-            <div><b>60 × 65 × 16.6 mm</b>Pocket PC-ABS Shell</div>
+            <div><b>60 × 67.5 × 19 mm</b>3D-Printable RF Shell</div>
             <div><b>nRF54L15 + nPM1300</b>BLE 5.4 · 3.4 mA RX</div>
             <div><b>±15 ppm CFO Trim</b>Per-Session Redraw</div>
           </div>
@@ -284,7 +284,10 @@
         <div class="hw-tabs" role="tablist" aria-label="Hardware CAD views">
           <button class="hw-tab active" data-hw-view="exploded" type="button">01. Exploded Architecture</button>
           <button class="hw-tab" data-hw-view="pcb" type="button">02. KiCad 7 4-Layer PCB</button>
-          <button class="hw-tab" data-hw-view="enclosure" type="button">03. OpenSCAD Enclosure CAD</button>
+          <button class="hw-tab" data-hw-view="enclosure" type="button">03. Rev 0.3 Exploded CAD</button>
+          <button class="hw-tab" data-hw-view="internal" type="button">04. Internal &amp; Strain Relief</button>
+          <button class="hw-tab" data-hw-view="ports" type="button">05. Stacked Port Bay</button>
+          <button class="hw-tab" data-hw-view="drawing" type="button">06. 2D Engineering Drawing</button>
         </div>
 
         <div class="hw-grid">
@@ -335,11 +338,11 @@
 
             <div class="component-card">
               <div class="component-card-head">
-                <h4>Zero-Metal RF Pocket Shell</h4>
-                <span class="ref">60 × 65 × 16.6 mm</span>
+                <h4>3D-Printable RF Pocket Shell (Rev 0.3)</h4>
+                <span class="ref">60 × 67.5 × 19.0 mm</span>
               </div>
-              <p>Non-conductive matte obsidian PA12 / UL94 V-0 PC-ABS housing. Battery and M2 brass inserts sit ≥ 10 mm clear of the 2.4 GHz antenna keep-out.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb2/enclosure/ENCLOSURE_SPEC.md" target="_blank" rel="noopener">OpenSCAD &amp; STLs ↗</a>
+              <p>Support-free non-conductive matte PA12 / PETG / UL94 V-0 PC-ABS shell with fastener-free top face, S-bend battery strain relief, and ≥ 11.28 mm battery / ≥ 12.73 mm metal clearance from the NE antenna keep-out.</p>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/zb2/enclosure/ENCLOSURE_SPEC.md" target="_blank" rel="noopener">OpenSCAD, STLs &amp; Drawings ↗</a>
             </div>
           </div>
         </div>
@@ -365,7 +368,7 @@
           </p>
           <ul class="editorial-checklist">
             <li><strong>Two-button ergonomics:</strong> Oval vermilion <code>USER</code> button toggles LISTEN/COURIER and confirms physical firmware consent; recessed round <code>WAKE</code> key exits 370 nA ship mode.</li>
-            <li><strong>Accidental-reset proof:</strong> Hardware <code>RESET</code> sits behind a recessed 1.3 mm pinhole so keys in your pocket never reboot a session.</li>
+            <li><strong>Accidental-reset proof:</strong> Hardware <code>RESET</code> sits behind a recessed 1.5 mm pinhole with an internal 45° guide funnel so keys in your pocket never reboot a session.</li>
             <li><strong>Zero unique markings:</strong> No serial numbers, no IMEIs, no tracking QR codes on the shell, PCB silkscreen, USB descriptor, or kraft retail box.</li>
           </ul>
         </div>
@@ -526,11 +529,11 @@
               </tr>
               <tr>
                 <th>Controls &amp; Indicators</th>
-                <td><code>SW2 USER</code> tactile oval (mode / physical update consent), <code>SW3 SHPHLD</code> tactile round (ship-mode wake), <code>SW1 RESET</code> recessed pinhole; dual 1.8 mm acrylic light pipes (<code>LED1</code> red user, <code>LED2</code> amber charge).</td>
+                <td><code>SW2 USER</code> tactile oval w/ locator dimple (mode / physical update consent), <code>SW3 SHPHLD</code> near-flush round in fingertip dish (ship-mode wake), <code>SW1 RESET</code> recessed 1.5 mm pinhole w/ 45° guide funnel; dual <code>Ø 1.92 mm</code> light pipes (<code>LED1</code> red user, <code>LED2</code> amber charge; fits 1.8 mm PMMA or 1.75 mm clear filament).</td>
               </tr>
               <tr>
                 <th>Enclosure &amp; Dimensions</th>
-                <td><strong>60.0 × 65.0 × 16.6 mm</strong>, non-conductive matte PA12 (EVT) / UL94 V-0 PC-ABS (PVT), 4× M2 brass inserts (≥ 11.8 mm clear of antenna keep-out), zero serial numbers on exterior.</td>
+                <td><strong>60.0 × 67.5 × 19.0 mm</strong> (Rev 0.3, CERN-OHL-P-2.0, 100% support-free 3D printable), non-conductive matte PA12 (EVT) / PETG-PLA (DIY) / UL94 V-0 PC-ABS (PVT), fastener-free top face, 4× bottom-entry M2×10 screws into heat-set inserts or captive hex nuts (≥ 12.73 mm clear of RF keep-out), dual S-bend battery &amp; USB-C strain relief, flush lanyard bar, zero serials.</td>
               </tr>
               <tr>
                 <th>Software &amp; Verification</th>

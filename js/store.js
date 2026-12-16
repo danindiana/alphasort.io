@@ -51,14 +51,32 @@
     pcb: {
       src: "assets/img/zb2-pcb-3d.png",
       alt: "ZB-2 KiCad 7 3D PCB render",
-      left: "KICAD 7 PCB: 50.8 × 22.86 mm Feather · 68 parts · 122 vias · Antenna keep-out voided",
+      left: "KICAD 7 PCB (REV 0.2): 50.8 × 22.86 mm Feather · 68 parts · 135 vias · 0 DRC clearance errors",
       right: "Gerber X2 + STEP in repo",
     },
     enclosure: {
       src: "assets/img/zb2-cad-exploded.png",
-      alt: "ZB-2 OpenSCAD parametric pocket enclosure exploded CAD",
-      left: "OPENSCAD SHELL: 60.0 × 65.0 × 16.6 mm · Non-conductive PC-ABS / PA12 · Zero serials",
-      right: "4 manifold STLs verified",
+      alt: "ZB-2 Rev 0.3 OpenSCAD parametric pocket enclosure exploded CAD stack",
+      left: "REV 0.3 OPENSCAD SHELL: 60.0 × 67.5 × 19.0 mm · Support-free 3D printable · Fastener-free top",
+      right: "7 manifold STLs verified",
+    },
+    internal: {
+      src: "assets/img/zb2-cad-internal.png",
+      alt: "ZB-2 Rev 0.3 internal assembly showing 103040 LiPo, S-bend battery strain relief, and RF-clear NE PCB bay",
+      left: "INTERNAL ARCHITECTURE: PCB-North / Battery-South · R1.8 S-bend wire strain relief · 11.28 mm batt→RF",
+      right: "10.6 mm clear under J3",
+    },
+    ports: {
+      src: "assets/img/zb2-cad-ports.png",
+      alt: "ZB-2 Rev 0.3 stacked USB-C and microSD port bay with 1.20 mm solid divider bar",
+      left: "PORT BAY (-X): Stacked USB-C + microSD (true 0.43 mm slot offset) · 1.20 mm solid divider · 0.8 mm bezel",
+      right: "Zero overhangs / supports",
+    },
+    drawing: {
+      src: "assets/img/zb2-enclosure-drawing.png",
+      alt: "ZB-2 Rev 0.3 dimensioned 2D engineering drawing Sheet 2 showing RF map, S-bend strain relief, and Z-axis stack-up",
+      left: "2D ENGINEERING DRAWING (SHEET 2): Internal RF keep-out map, S-bend strain relief & full Z stack-up",
+      right: "SVG + PNG + PDF in repo",
     },
   };
 
