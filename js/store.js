@@ -25,6 +25,20 @@
       img: "assets/img/kit-zb2.jpg",
       meta: "2× ZB-2 + 1× MHF4 Lab PCB (453-00044) + headers",
     },
+    "zbes4-unit": {
+      id: "zbes4-unit",
+      name: "ZB-ES-4 Hardware Entropy Source",
+      price: 89,
+      img: "assets/img/hero-zbes4.jpg",
+      meta: "Discrete avalanche + STM32U5 · Clear audit window · SPI ribbon · TPU plug",
+    },
+    "zbes4-auditor": {
+      id: "zbes4-auditor",
+      name: "ZB-ES-4 Auditor Bench Kit",
+      price: 129,
+      img: "assets/img/zbes4-pcb-3d.png",
+      meta: "1× Assembled ZB-ES-4 + 1× Bare matte-ENIG audit PCB + SWD/SPI cables + probe pins",
+    },
     "addon-microsd": {
       id: "addon-microsd",
       name: "32 GB Industrial microSD",
@@ -83,6 +97,39 @@
       alt: "ZB-2 Rev 0.4 dimensioned 2D engineering drawing Sheet 2 showing RF map, S-bend strain relief, and Z-axis stack-up",
       left: "2D ENGINEERING DRAWING (REV 0.4): Internal RF keep-out map, S-bend strain relief & full 20.4 mm Z stack-up",
       right: "SVG + PNG + PDF in repo",
+    },
+  };
+
+  const ES4_VIEWS = {
+    hero: {
+      src: "assets/img/hero-zbes4.jpg",
+      alt: "ZEMIZDAT ZB-ES-4 matte obsidian hardware entropy source showing clear audit window over discrete avalanche core",
+      left: "ZB-ES-4 STUDIO RENDER: 70 × 50 × 18 mm PA12 shell · Clear polycarbonate audit window · Guarded WIPE · ZERO wireless",
+      right: "CERN-OHL-P-2.0 · Pre-EVT v0.7.0",
+    },
+    exploded: {
+      src: "assets/img/zbes4-exploded.jpg",
+      alt: "ZEMIZDAT ZB-ES-4 Rev 0.1 exploded hardware parts diagram showing discrete avalanche core and STM32U575RIT6",
+      left: "REV 0.1 EXPLODED STACK: Clear audit window + top shell + 60 × 40 mm 4-layer ENIG PCB + bottom M2 shell + TPU plug",
+      right: "Zero RF · USB-C 5V Power-Only",
+    },
+    pcb: {
+      src: "assets/img/zbes4-pcb-3d.png",
+      alt: "ZEMIZDAT ZB-ES-4 Rev 0.1 KiCad 7 3D matte-black ENIG PCB isometric render",
+      left: "KICAD 7 PCB (REV 0.1): 60 × 40 mm 4-layer single-sided SMT · 61 parts · 0 DRC errors · 0 unconnected pads",
+      right: "Gerbers + 8.4 MB STEP in repo",
+    },
+    enclosure: {
+      src: "assets/img/zbes4-cad-exploded.png",
+      alt: "ZEMIZDAT ZB-ES-4 OpenSCAD parametric 3D-printable enclosure exploded view",
+      left: "OPENSCAD ENCLOSURE: Support-free 3D printable · 8 verified manifold STLs · Guarded WIPE + recessed RAW_DIAG/FW_UNLOCK",
+      right: "OpenSCAD + 8 STLs in repo",
+    },
+    cutaway: {
+      src: "assets/img/zbes4-cad-cutaway.png",
+      alt: "ZEMIZDAT ZB-ES-4 OpenSCAD X-cutaway showing recessed clear audit window seated directly over the avalanche bay",
+      left: "AUDIT WINDOW CUTAWAY: Flush snap-in clear window exposes Q1/Q2/U3/U4 & TP1–TP5 oscilloscope pads without disassembly",
+      right: "Electrically inspectable core",
     },
   };
 
@@ -147,6 +194,37 @@
       hwImg.alt = view.alt;
       if (hwCapLeft) hwCapLeft.textContent = view.left;
       if (hwCapRight) hwCapRight.textContent = view.right;
+    });
+  });
+
+  // ZB-ES-4 Hardware Inspector tabs
+  const es4Img = document.getElementById("es4ViewportImg");
+  const es4CapLeft = document.getElementById("es4CapLeft");
+  const es4CapRight = document.getElementById("es4CapRight");
+  document.querySelectorAll("[data-es4-view]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.es4View;
+      const view = ES4_VIEWS[key];
+      if (!view || !es4Img) return;
+      document.querySelectorAll("[data-es4-view]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      es4Img.src = view.src;
+      es4Img.alt = view.alt;
+      if (es4CapLeft) es4CapLeft.textContent = view.left;
+      if (es4CapRight) es4CapRight.textContent = view.right;
+    });
+  });
+
+  // Shop Category Filter Tabs
+  document.querySelectorAll("[data-shop-cat]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const cat = btn.dataset.shopCat || "all";
+      document.querySelectorAll("[data-shop-cat]").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.querySelectorAll(".sku-card[data-cat]").forEach((card) => {
+        const show = cat === "all" || card.dataset.cat === cat;
+        card.classList.toggle("is-hidden", !show);
+      });
     });
   });
 
@@ -288,9 +366,9 @@
     const region = document.getElementById("checkoutRegion")?.value || "US";
     const totals = computeTotals();
     return {
-      product: "ZEMIZDAT ZB-2",
+      product: "ZEMIZDAT Hardware",
       batch: "Batch-0-PreEVT",
-      release_spec: "v0.6.0",
+      release_spec: "v0.7.0",
       currency: "USD",
       region,
       email: email || "(not provided)",
