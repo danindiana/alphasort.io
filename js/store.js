@@ -74,6 +74,12 @@
       left: "KICAD 7 PCB BOTTOM (REV 0.3): Native U6 ST LSM6DSV16X IMU (0x6A, INT1 P2.07) + C19/C20 · 0 DRC errors",
       right: "3.12 mm clear of antenna",
     },
+    shell_iso: {
+      src: "assets/img/zb2-cad-iso.png",
+      alt: "ZB-2 Rev 0.4 OpenSCAD assembled pocket enclosure showing 60.0 x 67.5 x 20.4 mm profile and deeply recessed 3-sided guarded buttons",
+      left: "REV 0.4 GUARDED SHELL (CAD): 60.0 × 67.5 × 20.4 mm · Recessed −1.20/−1.35 mm keys inside smooth 3-sided guards",
+      right: "Support-free 3D printable",
+    },
     enclosure: {
       src: "assets/img/zb2-cad-exploded.png",
       alt: "ZB-2 Rev 0.4 OpenSCAD parametric pocket enclosure exploded CAD stack with optional TPU seals",
