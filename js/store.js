@@ -46,7 +46,7 @@
       src: "assets/img/zb2-exploded.jpg",
       alt: "ZEMIZDAT ZB-2 exploded hardware parts diagram",
       left: "ARCHITECTURE: 4-layer ENIG PCB + BL54L15 + nPM1300 + 8 MB NOR + CP2102N + microSD",
-      right: "CERN-OHL-P-2.0 · Pre-EVT Rev 0.3",
+      right: "CERN-OHL-P-2.0 · Pre-EVT v0.5.0",
     },
     pcb: {
       src: "assets/img/zb2-pcb-3d.png",
@@ -56,26 +56,26 @@
     },
     enclosure: {
       src: "assets/img/zb2-cad-exploded.png",
-      alt: "ZB-2 Rev 0.3 OpenSCAD parametric pocket enclosure exploded CAD stack",
-      left: "REV 0.3 OPENSCAD SHELL: 60.0 × 67.5 × 19.0 mm · Support-free 3D printable · Fastener-free top",
-      right: "7 manifold STLs verified",
+      alt: "ZB-2 Rev 0.4 OpenSCAD parametric pocket enclosure exploded CAD stack with optional TPU seals",
+      left: "REV 0.4 OPENSCAD SHELL: 60.0 × 67.5 × 20.4 mm · Smooth 3-sided button guards · Optional TPU seals",
+      right: "9 manifold STLs verified",
     },
     internal: {
       src: "assets/img/zb2-cad-internal.png",
-      alt: "ZB-2 Rev 0.3 internal assembly showing 103040 LiPo, S-bend battery strain relief, and RF-clear NE PCB bay",
+      alt: "ZB-2 Rev 0.4 internal assembly showing 103040 LiPo, S-bend battery strain relief, and RF-clear NE PCB bay",
       left: "INTERNAL ARCHITECTURE: PCB-North / Battery-South · R1.8 S-bend wire strain relief · 11.28 mm batt→RF",
       right: "10.6 mm clear under J3",
     },
     ports: {
       src: "assets/img/zb2-cad-ports.png",
-      alt: "ZB-2 Rev 0.3 stacked USB-C and microSD port bay with 1.20 mm solid divider bar",
-      left: "PORT BAY (-X): Stacked USB-C + microSD (true 0.43 mm slot offset) · 1.20 mm solid divider · 0.8 mm bezel",
+      alt: "ZB-2 Rev 0.4 recessed guarded buttons and optional captive 95A TPU USB-C/microSD dust cover",
+      left: "PORT COVER & GUARDS: Optional captive 95A TPU USB-C/microSD plug · Recessed −1.20/−1.35 mm keys",
       right: "Zero overhangs / supports",
     },
     drawing: {
       src: "assets/img/zb2-enclosure-drawing.png",
-      alt: "ZB-2 Rev 0.3 dimensioned 2D engineering drawing Sheet 2 showing RF map, S-bend strain relief, and Z-axis stack-up",
-      left: "2D ENGINEERING DRAWING (SHEET 2): Internal RF keep-out map, S-bend strain relief & full Z stack-up",
+      alt: "ZB-2 Rev 0.4 dimensioned 2D engineering drawing Sheet 2 showing RF map, S-bend strain relief, and Z-axis stack-up",
+      left: "2D ENGINEERING DRAWING (REV 0.4): Internal RF keep-out map, S-bend strain relief & full 20.4 mm Z stack-up",
       right: "SVG + PNG + PDF in repo",
     },
   };
@@ -284,7 +284,7 @@
     return {
       product: "ZEMIZDAT ZB-2",
       batch: "Batch-0-PreEVT",
-      release_spec: "v0.3.0",
+      release_spec: "v0.5.0",
       currency: "USD",
       region,
       email: email || "(not provided)",

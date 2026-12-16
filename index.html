@@ -20,8 +20,8 @@
 <body>
   <!-- Pre-EVT Honesty Banner -->
   <div class="top-banner">
-    <strong>BATCH 0 PRE-EVT RESERVATIONS OPEN</strong> — Hardware design <code>v0.3.0</code> complete &amp; CM-ready; silicon gate E-RF2 precedes manufacturing. Stripe checkout stages next.
-    <a href="https://github.com/danindiana/zemizdat/releases/tag/v0.3.0" target="_blank" rel="noopener">Inspect v0.3.0 Release →</a>
+    <strong>BATCH 0 PRE-EVT RESERVATIONS OPEN</strong> — Hardware design <code>v0.5.0</code> complete &amp; CM-ready (Rev 0.4 guarded pocket shell + emergency wipe); silicon gate E-RF2 precedes manufacturing.
+    <a href="https://github.com/danindiana/zemizdat/releases/tag/v0.5.0" target="_blank" rel="noopener">Inspect v0.5.0 Release →</a>
   </div>
 
   <!-- Sticky Architectural Header -->
@@ -59,7 +59,7 @@
       <div class="container hero-grid">
         <div>
           <div class="eyebrow">
-            <span>●</span> Open Hardware · CERN-OHL-P-2.0 · Pre-EVT v0.3.0
+            <span>●</span> Open Hardware · CERN-OHL-P-2.0 · Pre-EVT v0.5.0
           </div>
           <h1>
             Publish in the crowd.<br />
@@ -84,9 +84,9 @@
         <div class="hero-media">
           <img src="assets/img/hero-zb2.jpg" alt="ZEMIZDAT ZB-2 matte obsidian pocket hardware unit resting on honed basalt stone with glowing red and amber LEDs" />
           <div class="hero-overlay-tag">
-            <div><b>60 × 67.5 × 19 mm</b>3D-Printable RF Shell</div>
+            <div><b>60 × 67.5 × 20.4 mm</b>Guarded Pocket Shell</div>
             <div><b>nRF54L15 + nPM1300</b>BLE 5.4 · 3.4 mA RX</div>
-            <div><b>±15 ppm CFO Trim</b>Per-Session Redraw</div>
+            <div><b>±15 ppm CFO + Wipe</b>Per-Session Redraw</div>
           </div>
         </div>
       </div>
@@ -284,9 +284,9 @@
         <div class="hw-tabs" role="tablist" aria-label="Hardware CAD views">
           <button class="hw-tab active" data-hw-view="exploded" type="button">01. Exploded Architecture</button>
           <button class="hw-tab" data-hw-view="pcb" type="button">02. KiCad 7 4-Layer PCB</button>
-          <button class="hw-tab" data-hw-view="enclosure" type="button">03. Rev 0.3 Exploded CAD</button>
+          <button class="hw-tab" data-hw-view="enclosure" type="button">03. Rev 0.4 Exploded CAD</button>
           <button class="hw-tab" data-hw-view="internal" type="button">04. Internal &amp; Strain Relief</button>
-          <button class="hw-tab" data-hw-view="ports" type="button">05. Stacked Port Bay</button>
+          <button class="hw-tab" data-hw-view="ports" type="button">05. TPU Port Cover &amp; Guards</button>
           <button class="hw-tab" data-hw-view="drawing" type="button">06. 2D Engineering Drawing</button>
         </div>
 
@@ -295,7 +295,7 @@
             <img id="hwViewportImg" src="assets/img/zb2-exploded.jpg" alt="ZEMIZDAT ZB-2 exploded hardware parts diagram" />
             <div class="hw-caption">
               <span id="hwCapLeft">ARCHITECTURE: 4-layer ENIG PCB + BL54L15 + nPM1300 + 8 MB NOR + CP2102N + microSD</span>
-              <span id="hwCapRight">CERN-OHL-P-2.0 · Pre-EVT Rev 0.3</span>
+              <span id="hwCapRight">CERN-OHL-P-2.0 · Pre-EVT v0.5.0</span>
             </div>
           </div>
 
@@ -338,11 +338,11 @@
 
             <div class="component-card">
               <div class="component-card-head">
-                <h4>3D-Printable RF Pocket Shell (Rev 0.3)</h4>
-                <span class="ref">60 × 67.5 × 19.0 mm</span>
+                <h4>Guarded 3D-Printable RF Shell (Rev 0.4)</h4>
+                <span class="ref">60 × 67.5 × 20.4 mm</span>
               </div>
-              <p>Support-free non-conductive matte PA12 / PETG / UL94 V-0 PC-ABS shell with fastener-free top face, S-bend battery strain relief, and ≥ 11.28 mm battery / ≥ 12.73 mm metal clearance from the NE antenna keep-out.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb2/enclosure/ENCLOSURE_SPEC.md" target="_blank" rel="noopener">OpenSCAD, STLs &amp; Drawings ↗</a>
+              <p>Support-free non-conductive matte PA12 / PETG / UL94 V-0 PC-ABS shell with smooth 3-sided recessed button guards (−1.20 / −1.35 mm), optional captive TPU USB-C/microSD dust cover &amp; seam gasket, S-bend battery strain relief, and ≥ 11.28 mm battery / ≥ 12.73 mm metal RF clearance.</p>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/zb2/enclosure/ENCLOSURE_SPEC.md" target="_blank" rel="noopener">OpenSCAD, 9 STLs &amp; Drawings ↗</a>
             </div>
           </div>
         </div>
@@ -367,9 +367,9 @@
             plain UTF-8 pamphlets offline.
           </p>
           <ul class="editorial-checklist">
-            <li><strong>Two-button ergonomics:</strong> Oval vermilion <code>USER</code> button toggles LISTEN/COURIER and confirms physical firmware consent; recessed round <code>WAKE</code> key exits 370 nA ship mode.</li>
-            <li><strong>Accidental-reset proof:</strong> Hardware <code>RESET</code> sits behind a recessed 1.5 mm pinhole with an internal 45° guide funnel so keys in your pocket never reboot a session.</li>
-            <li><strong>Zero unique markings:</strong> No serial numbers, no IMEIs, no tracking QR codes on the shell, PCB silkscreen, USB descriptor, or kraft retail box.</li>
+            <li><strong>Pocket-proof recessed guarded keys:</strong> Oval vermilion <code>USER</code> (−1.20 mm) and round <code>WAKE</code> (−1.35 mm) sit inside smooth 3-sided guard ridges, backed by optional 6-axis IMU (<code>LSM6DSV16X</code>) motion-veto firmware so pocket jostling never toggles modes.</li>
+            <li><strong>Eyes-free emergency board wipe:</strong> Holding <code>USER + WAKE</code> together for 3.0 s (or 3-tap + 2.0 s hold) overrides pocket-lock, halts RF, overwrites &amp; verifies every SPI NOR sector, scrubs RAM in constant time, and enters 370 nA dark ship mode.</li>
+            <li><strong>Optional rubber port seal &amp; zero serials:</strong> Stepped `-X` port bay accepts a captive 95A TPU USB-C/microSD dust cover and optional seam gasket — with zero serial numbers, IMEIs, or tracking QR codes anywhere.</li>
           </ul>
         </div>
       </div>
@@ -505,7 +505,7 @@
         <div class="section-header">
           <div class="section-kicker">06 // TECHNICAL SPECIFICATION</div>
           <h2>Every rail, pin, and protocol parameter — published.</h2>
-          <p>Zero mystery silicon. Every value below matches the verified <code>v0.3.0</code> CAD, firmware, and turnkey BOM.</p>
+          <p>Zero mystery silicon. Every value below matches the verified <code>v0.5.0</code> CAD, firmware, and turnkey BOM.</p>
         </div>
 
         <div class="specs-table-wrap">
@@ -528,16 +528,16 @@
                 <td><strong>USB-C</strong> (bus-powered Silicon Labs CP2102N UART bridge — 0 µA draw on battery; blank USB serial descriptor), <strong>microSD push-push</strong> (switched via LOADSW1), internal <strong>STEMMA-QT I²C</strong> (LOADSW2), SWD pads for EOL/lab flashing.</td>
               </tr>
               <tr>
-                <th>Controls &amp; Indicators</th>
-                <td><code>SW2 USER</code> tactile oval w/ locator dimple (mode / physical update consent), <code>SW3 SHPHLD</code> near-flush round in fingertip dish (ship-mode wake), <code>SW1 RESET</code> recessed 1.5 mm pinhole w/ 45° guide funnel; dual <code>Ø 1.92 mm</code> light pipes (<code>LED1</code> red user, <code>LED2</code> amber charge; fits 1.8 mm PMMA or 1.75 mm clear filament).</td>
+                <th>Controls, Pocket-Guard &amp; Wipe</th>
+                <td>Deeply recessed <code>SW2 USER</code> (−1.20 mm, N/W/E guard) &amp; <code>SW3 SHPHLD</code> (−1.35 mm, W/N/S guard) inside smooth 3-sided ridges; <code>SW1 RESET</code> 1.5 mm pinhole w/ 45° funnel; dual <code>Ø 1.92 mm</code> light pipes (<code>LED1</code> red, <code>LED2</code> amber). Optional <code>ST LSM6DSV16X</code> IMU via <code>J4</code> I²C vetoes pocket-gait presses; 3.0 s <code>SW2+SW3</code> chord triggers verified SPI NOR + RAM zeroization &amp; dark ship mode.</td>
               </tr>
               <tr>
                 <th>Enclosure &amp; Dimensions</th>
-                <td><strong>60.0 × 67.5 × 19.0 mm</strong> (Rev 0.3, CERN-OHL-P-2.0, 100% support-free 3D printable), non-conductive matte PA12 (EVT) / PETG-PLA (DIY) / UL94 V-0 PC-ABS (PVT), fastener-free top face, 4× bottom-entry M2×10 screws into heat-set inserts or captive hex nuts (≥ 12.73 mm clear of RF keep-out), dual S-bend battery &amp; USB-C strain relief, flush lanyard bar, zero serials.</td>
+                <td><strong>60.0 × 67.5 × 20.4 mm</strong> (Rev 0.4, CERN-OHL-P-2.0, 100% support-free 3D printable), non-conductive matte PA12 (EVT) / PETG-PLA (DIY) / UL94 V-0 PC-ABS (PVT), fastener-free top face, 4× bottom-entry M2×10 screws into heat-set inserts or captive hex nuts (≥ 12.73 mm clear of RF keep-out), optional captive 95A TPU USB-C/microSD dust cover &amp; perimeter seam gasket, dual S-bend battery &amp; USB-C strain relief, flush lanyard bar, zero serials.</td>
               </tr>
               <tr>
                 <th>Software &amp; Verification</th>
-                <td>Zero-heap C99 protocol stack (<code>zm_core</code>, <code>zm_store</code>, <code>zm_sched</code>, <code>zm_gov</code>, <code>zm_cfo</code>, <code>zb2_app</code>) + Python reference + 3-of-5 threshold firmware governance. Licensed Apache-2.0 / CERN-OHL-P-2.0.</td>
+                <td>Zero-heap C99 protocol stack (<code>zm_core</code>, <code>zm_store</code>, <code>zm_sched</code>, <code>zm_gov</code>, <code>zm_cfo</code>, <code>zm_guard</code>, <code>zb2_app</code>) + Python reference + 3-of-5 threshold firmware governance. Licensed Apache-2.0 / CERN-OHL-P-2.0.</td>
               </tr>
             </tbody>
           </table>
@@ -553,7 +553,7 @@
           <h2>What is verified today — and what ships next.</h2>
           <p>
             We refuse to fake hardware specs or sell vaporware. All software, formal models, KiCad CAD,
-            enclosure STLs, and turnkey CM RFQ packages are public and CI-tested at <code>v0.3.0</code>.
+            enclosure STLs, and turnkey CM RFQ packages are public and CI-tested at <code>v0.5.0</code>.
             No PCB has been fabricated yet until Gate 0 passes on real silicon.
           </p>
         </div>
@@ -591,7 +591,7 @@
           </div>
           <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
             <a class="btn btn-ghost" href="https://github.com/danindiana/zemizdat" target="_blank" rel="noopener">View GitHub Repo ↗</a>
-            <a class="btn btn-primary" href="https://github.com/danindiana/zemizdat/releases/tag/v0.3.0" target="_blank" rel="noopener">Download CM RFQ Bundle ↗</a>
+            <a class="btn btn-primary" href="https://github.com/danindiana/zemizdat/releases/tag/v0.5.0" target="_blank" rel="noopener">Download CM RFQ Bundle ↗</a>
           </div>
         </div>
       </div>
@@ -638,7 +638,7 @@
               Yes. Every KiCad schematic, 4-layer Gerber archive, OpenSCAD enclosure model, STL mesh,
               multi-source Master BOM/AVL, and EOL test script is released under permissive open licenses
               (CERN-OHL-P-2.0 and Apache-2.0). Download the complete turnkey CM bundle directly from the
-              <code>v0.3.0</code> GitHub Release.
+              <code>v0.5.0</code> GitHub Release.
             </div>
           </details>
           <details class="faq-item">
@@ -683,7 +683,7 @@
           <h5>Open Engineering</h5>
           <ul>
             <li><a href="https://github.com/danindiana/zemizdat" target="_blank" rel="noopener">GitHub Repository ↗</a></li>
-            <li><a href="https://github.com/danindiana/zemizdat/releases/tag/v0.3.0" target="_blank" rel="noopener">v0.3.0 Turnkey Bundle ↗</a></li>
+            <li><a href="https://github.com/danindiana/zemizdat/releases/tag/v0.5.0" target="_blank" rel="noopener">v0.5.0 Turnkey Bundle ↗</a></li>
             <li><a href="https://github.com/danindiana/zemizdat/blob/main/datasheets/README.md" target="_blank" rel="noopener">Component Datasheets ↗</a></li>
             <li><a href="https://github.com/danindiana/zemizdat/blob/main/zb2/manufacturing/CM_RFQ_COVER_LETTER.md" target="_blank" rel="noopener">Supplier RFQ Spec ↗</a></li>
           </ul>
@@ -701,7 +701,7 @@
 
       <div class="footer-bottom">
         <span>© 2026 ZEMIZDAT / ALPHASORT.COM · HARDWARE DESIGN CERN-OHL-P-2.0</span>
-        <span>SPEC v0.3.0 · PRE-EVT HARDWARE · ZERO COOKIES</span>
+        <span>SPEC v0.5.0 · PRE-EVT HARDWARE · ZERO COOKIES</span>
       </div>
     </div>
   </footer>
