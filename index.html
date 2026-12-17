@@ -467,7 +467,7 @@
                 <h4>Domain B Secondary: STM32U575RIT6 + Power Gate</h4>
                 <span class="ref">U7 · LOADSW2 · SPI</span>
               </div>
-              <p>Arm Cortex-M33 coprocessor with zero wireless peripherals blends 144 B discrete avalanche + 64 B internal STM32U5 TRNG via <strong>SHA-512</strong> (SP 800-90B-style RCT/APT fail-closed health tests; full entropy assessment pending EVT silicon), feeds <code>U1</code> over internal wired <strong>SPI</strong> (tapped to <code>J5</code>), and is <code>LOADSW2</code>-gated to <strong>0 µA</strong> when idle.</p>
+              <p>Arm Cortex-M33 coprocessor with zero wireless peripherals blends 160 B discrete avalanche + 64 B internal STM32U5 TRNG via <strong>SHA-512</strong> (SP 800-90B-style RCT/APT fail-closed health tests; full entropy assessment pending EVT silicon), feeds <code>U1</code> over internal wired <strong>SPI</strong> (tapped to <code>J5</code>), and is <code>LOADSW2</code>-gated to <strong>0 µA</strong> when idle.</p>
               <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/firmware/README.md" target="_blank" rel="noopener">Reproducible C99 Firmware ↗</a>
             </div>
 
@@ -676,7 +676,7 @@
               <ul class="sku-features">
                 <li>1× Assembled ZB-ES-4 Rev 0.2 (72 × 44 mm 4-layer matte-obsidian ENIG PCB)</li>
                 <li>Complete ZB-2 hardware: Ezurio BL54L15 BLE 5.4, 1200 mAh NTC LiPo, 8 MB NOR, microSD &amp; U6 IMU</li>
-                <li>Isolated LOADSW2-gated Dual-TRNG: Discrete avalanche core (144 B) + STM32U575RIT6 (64 B) + SHA-512</li>
+                <li>Isolated LOADSW2-gated Dual-TRNG: Discrete avalanche core (160 B) + STM32U575RIT6 (64 B) + SHA-512</li>
                 <li>82 × 88 × 21 mm solid PA12 pocket shell w/ 1:1 aligned guarded USER/WAKE &amp; captive TPU seals</li>
                 <li>Reproducible C99 firmware · SP 800-90B-style health tests (assessment pending) · Eyes-free wipe</li>
               </ul>
@@ -766,7 +766,7 @@
               </tr>
               <tr>
                 <th>ZB-ES-4 Enhanced Security Flagship</th>
-                <td><strong>All-in-one ZB-2 Rev 0.3 + Isolated Dual-TRNG</strong> on a <code>72 × 44 mm</code> 4-layer matte-obsidian ENIG PCB (<code>114</code> populated / <code>115</code> total parts, <code>0</code> DRC errors). Domain A carries full <code>BL54L15</code> BLE 5.4, <code>nPM1300</code> + <code>1200 mAh</code> LiPo, <code>8 MB</code> NOR, push-push <code>microSD</code>, and <code>U6 LSM6DSV16X</code> IMU. Domain B (<code>LOADSW2</code>-gated to 0 µA idle, zero wireless inside entropy domain) pairs a discrete differential avalanche core (<code>Q2/Q3 MMBT3904</code>, <code>U8 TPS61040</code> 12.2 V boost, <code>U9 TLV3501</code> comparator, <code>TP1–TP5</code> pads, 144 B/block) with <code>U7 STM32U575RIT6</code> internal TRNG (64 B/block) + SHA-512 conditioner (SP 800-90B-style RCT/APT health tests; full entropy assessment pending EVT silicon) over internal wired SPI (<code>J5</code> tap), internal locked SWD (<code>J6/SW5</code>), <code>82 × 88 × 21 mm</code> solid PA12 pocket shell (Rev 0.3, no acrylic window) w/ 1:1 aligned guarded controls &amp; captive TPU seals.</td>
+                <td><strong>All-in-one ZB-2 Rev 0.3 + Isolated Dual-TRNG</strong> on a <code>72 × 44 mm</code> 4-layer matte-obsidian ENIG PCB (<code>114</code> populated / <code>115</code> total parts, <code>0</code> DRC errors). Domain A carries full <code>BL54L15</code> BLE 5.4, <code>nPM1300</code> + <code>1200 mAh</code> LiPo, <code>8 MB</code> NOR, push-push <code>microSD</code>, and <code>U6 LSM6DSV16X</code> IMU. Domain B (<code>LOADSW2</code>-gated to 0 µA idle, zero wireless inside entropy domain) pairs a discrete differential avalanche core (<code>Q2/Q3 MMBT3904</code>, <code>U8 TPS61040</code> 12.2 V boost, <code>U9 TLV3501</code> comparator, <code>TP1–TP5</code> pads, 160 B/block) with <code>U7 STM32U575RIT6</code> internal TRNG (64 B/block) + SHA-512 conditioner (SP 800-90B-style RCT/APT health tests; full entropy assessment pending EVT silicon) over internal wired SPI (<code>J5</code> tap), internal locked SWD (<code>J6/SW5</code>), <code>82 × 88 × 21 mm</code> solid PA12 pocket shell (Rev 0.3, no acrylic window) w/ 1:1 aligned guarded controls &amp; captive TPU seals.</td>
               </tr>
               <tr>
                 <th>Software &amp; Verification</th>
@@ -878,7 +878,7 @@
               <code>LOADSW2</code>-power-gated northwest bay with zero wireless peripherals. When idle or
               transmitting BLE, Domain B is powered off (<code>0 µA</code>); when entropy is needed,
               <code>U1</code> wakes <code>U7</code> for ~25 ms and pulls SHA-512 conditioned seeds
-              (144 B avalanche + 64 B internal TRNG, guarded by continuous SP 800-90B-style RCT/APT
+              (160 B avalanche + 64 B internal TRNG, guarded by continuous SP 800-90B-style RCT/APT
               fail-closed health tests; full entropy assessment pending EVT silicon) over deterministic internal SPI.
             </div>
           </details>
