@@ -4,7 +4,7 @@
  * & Stripe-Staged Checkout Modal.
  */
 (function () {
-  const SITE_VERSION = "0.8.2";
+  const SITE_VERSION = "0.9.0";
   const MAX_QTY = 10;
   const VALID_FINISHES = new Set([
     "Obsidian Matte PA12",
@@ -164,6 +164,8 @@
   const STORAGE_KEY = "zemizdat_cart_v1";
   let selectedFinish = "Obsidian Matte PA12";
   let cart = loadCart();
+  // Immediately persist sanitized cart back to localStorage so any tampered entries are scrubbed
+  if (localStorage.getItem(STORAGE_KEY) !== null) saveCart();
 
   function clampQty(raw) {
     const n = Number(raw);
