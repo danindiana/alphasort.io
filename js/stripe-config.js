@@ -1,5 +1,5 @@
 /**
- * ZEMIZDAT Storefront — Stripe Checkout Integration Adapter (v0.8.2)
+ * ZEMIZDAT Storefront — Stripe Checkout Integration Adapter (v0.9.3)
  *
  * Current mode: "staged" (no live payment captured yet; generates an honest
  * Pre-EVT Batch 0 hardware reservation manifest strictly inside your browser).
@@ -12,23 +12,25 @@
  *      integer 1..10 — NEVER trust client-supplied prices or totals.
  *   3. Set `mode: "checkout_session"` and set `checkoutEndpoint` (and update CSP `connect-src`).
  *
- * Option A — Zero-Backend Stripe Payment Links (single-SKU carts only):
+ * Option A — Zero-Backend Stripe Payment Links (single-SKU, qty=1 carts only):
  *   1. Create Stripe Payment Links per SKU in your Stripe Dashboard.
- *   2. Set `mode: "payment_links"` and paste each URL in `paymentLinks`.
- *   3. Note: Stripe Payment Links only handle single-SKU checkouts; multi-item carts
- *      require Option B (`checkout_session`) or dedicated bundle Payment Links.
+ *   2. Set `mode: "payment_links"` and paste each `https://buy.stripe.com/...` URL in `paymentLinks`.
+ *   3. Note: Stripe Payment Links only handle single-SKU qty=1 checkouts; multi-item or multi-qty
+ *      carts require Option B (`checkout_session`) or dedicated bundle Payment Links.
  */
 window.ZEMIZDAT_STRIPE = {
   mode: "staged", // "staged" | "payment_links" | "checkout_session"
 
   // Option A: Stripe Payment Link URLs (single-SKU carts only; no secret keys here)
-  paymentLinks: {
+  paymentLinks: Object.assign(Object.create(null), {
     "zb2-node": "",
     "zb2-duo": "",
     "zb2-field-kit": "",
     "zbes4-unit": "",
     "zbes4-auditor": "",
-  },
+    "addon-microsd": "",
+    "addon-blocker": "",
+  }),
 
   // Option B: Serverless Checkout Session endpoint returning { "url": "https://checkout.stripe.com/..." }
   checkoutEndpoint: "",
@@ -38,7 +40,10 @@ window.ZEMIZDAT_STRIPE = {
    * Returns { handled: boolean, mode: string, message?: string }
    */
   async startCheckout(orderPayload) {
-    if (this.mode === "checkout_session" && this.checkoutEndpoint) {
+    if (this.mode === "checkout_session") {
+      if (!this.checkoutEndpoint) {
+        throw new Error("Stripe Checkout Sessions endpoint is not configured.");
+      }
       // Send only authoritative SKU identifiers, finishes, and integer quantities (never client prices)
       const serverBody = {
         batch: orderPayload.batch,
@@ -54,27 +59,49 @@ window.ZEMIZDAT_STRIPE = {
       });
       if (!res.ok) throw new Error(`Checkout endpoint returned HTTP ${res.status}`);
       const data = await res.json();
-      if (data && typeof data.url === "string" && data.url.startsWith("https://checkout.stripe.com/")) {
-        window.location.href = data.url;
-        return { handled: true, mode: this.mode };
+      if (data && typeof data.url === "string") {
+        let target;
+        try {
+          target = new URL(data.url);
+        } catch {
+          throw new Error("Checkout endpoint returned malformed redirect URL");
+        }
+        if (target.protocol === "https:" && target.hostname === "checkout.stripe.com") {
+          window.location.href = target.toString();
+          return { handled: true, mode: this.mode };
+        }
       }
       throw new Error("Checkout endpoint response missing valid Stripe redirect url");
     }
 
     if (this.mode === "payment_links") {
-      if (orderPayload.items.length !== 1) {
+      if (!Array.isArray(orderPayload.items) || orderPayload.items.length !== 1) {
         throw new Error("Multi-item carts require server-side Stripe Checkout Sessions (Option B); keep 1 SKU in bag for Payment Links.");
       }
       const only = orderPayload.items[0];
-      const link = this.paymentLinks[only.sku];
-      if (link) {
-        const url = new URL(link);
-        if (orderPayload.email && orderPayload.email !== "(not provided)") {
-          url.searchParams.set("prefilled_email", orderPayload.email);
-        }
-        window.location.href = url.toString();
-        return { handled: true, mode: this.mode };
+      if (only.qty !== 1) {
+        throw new Error("Quantities > 1 require server-side Stripe Checkout Sessions (Option B); set qty to 1 for Payment Links.");
       }
+      const link = Object.prototype.hasOwnProperty.call(this.paymentLinks, only.sku)
+        ? this.paymentLinks[only.sku]
+        : "";
+      if (!link) {
+        throw new Error(`No Stripe Payment Link is configured for SKU "${only.sku}".`);
+      }
+      let url;
+      try {
+        url = new URL(link);
+      } catch {
+        throw new Error("Configured Stripe Payment Link URL is invalid.");
+      }
+      if (url.protocol !== "https:" || url.hostname !== "buy.stripe.com") {
+        throw new Error("Payment Link must point to https://buy.stripe.com/");
+      }
+      if (orderPayload.email && orderPayload.email !== "(not provided)") {
+        url.searchParams.set("prefilled_email", orderPayload.email);
+      }
+      window.location.href = url.toString();
+      return { handled: true, mode: this.mode };
     }
 
     return {

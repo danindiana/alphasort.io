@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'none'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <title>404 — ZEMIZDAT</title>
   <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg" />
   <link rel="stylesheet" href="/css/fonts.css?v=0.9.3" />
   <link rel="stylesheet" href="/css/styles.css?v=0.9.3" />
 </head>
-<body style="min-height:100vh;display:grid;place-items:center;padding:2rem;">
-  <main style="max-width:480px;text-align:center;">
-    <div class="mono" style="color:var(--accent-signal);font-size:0.8rem;letter-spacing:0.12em;margin-bottom:0.75rem;">SIGNAL LOST // HTTP 404</div>
-    <h1 style="margin:0 0 1rem;font-size:2.4rem;">Nothing on this frequency.</h1>
-    <p style="color:var(--text-secondary);margin:0 0 2rem;">Return to the ZEMIZDAT ZB-2 &amp; ZB-ES-4 storefront at alphasort.com.</p>
+<body class="page-404">
+  <main class="page-404-main">
+    <div class="mono page-404-kicker">SIGNAL LOST // HTTP 404</div>
+    <h1 class="page-404-title">Nothing on this frequency.</h1>
+    <p class="page-404-desc">Return to the ZEMIZDAT ZB-2 &amp; ZB-ES-4 storefront at alphasort.com.</p>
     <a class="btn btn-primary" href="/">← Back to ZEMIZDAT</a>
   </main>
 </body>

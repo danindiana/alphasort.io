@@ -1,11 +1,13 @@
 /**
  * ZEMIZDAT Storefront — Interactive Configurator, Hardware Inspector,
- * Hardened Reservation Bag (R-09: pure DOM/textContent rendering, integer qty 1..10, catalog re-hydration)
+ * Hardened Reservation Bag (R-09: pure DOM/textContent rendering, integer qty 1..10,
+ * null-prototype catalog re-hydration, accessible focus management)
  * & Stripe-Staged Checkout Modal.
  */
 (function () {
   const SITE_VERSION = "0.9.3";
   const MAX_QTY = 10;
+  const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
   const VALID_FINISHES = new Set([
     "Obsidian Matte PA12",
     "Signal Graphite",
@@ -13,7 +15,7 @@
     "Standard",
   ]);
 
-  const CATALOG = {
+  const CATALOG = Object.assign(Object.create(null), {
     "zb2-node": {
       id: "zb2-node",
       name: "ZB-2 Pocket Node",
@@ -51,21 +53,21 @@
     },
     "addon-microsd": {
       id: "addon-microsd",
-      name: "32 GB Industrial microSD",
+      name: "32 GB Industrial microSD Card",
       price: 14,
-      img: `assets/img/zb2-pcb-3d.png?v=${SITE_VERSION}`,
+      img: `assets/img/hero-zb2.jpg?v=${SITE_VERSION}`,
       meta: "SLC/pSLC archive card · FAT32 pre-formatted",
     },
     "addon-blocker": {
       id: "addon-blocker",
-      name: "USB-C Charge-Only Adapter",
+      name: "USB-C Hardware Data-Blocker",
       price: 12,
       img: `assets/img/lifestyle-zb2.jpg?v=${SITE_VERSION}`,
       meta: "Hardware D+/D− disconnect for untrusted chargers",
     },
-  };
+  });
 
-  const HW_VIEWS = {
+  const HW_VIEWS = Object.assign(Object.create(null), {
     exploded: {
       src: `assets/img/zb2-exploded.jpg?v=${SITE_VERSION}`,
       alt: "ZEMIZDAT ZB-2 Rev 0.3 exploded hardware parts diagram (pre-EVT render) with U6 LSM6DSV16X 6-axis IMU",
@@ -114,9 +116,9 @@
       left: "2D ENGINEERING DRAWING (REV 0.4): Internal RF keep-out map, S-bend strain relief & full 20.4 mm Z stack-up",
       right: "SVG + PNG + PDF in repo",
     },
-  };
+  });
 
-  const ES4_VIEWS = {
+  const ES4_VIEWS = Object.assign(Object.create(null), {
     hero: {
       src: `assets/img/hero-zbes4.jpg?v=${SITE_VERSION}`,
       alt: "ZEMIZDAT ZB-ES-4 Rev 0.3 matte obsidian enhanced security pocket node concept render with solid deck and smooth 3-sided guarded controls",
@@ -133,7 +135,7 @@
       src: `assets/img/zbes4-pcb-3d.png?v=${SITE_VERSION}`,
       alt: "ZEMIZDAT ZB-ES-4 Rev 0.2 KiCad 7 3D matte-black ENIG PCB top isometric render",
       left: "KICAD 7 PCB TOP (REV 0.2): 72 × 44 mm 4-layer · 115 parts · NW Avalanche Core + U7 STM32U5 + NE BL54L15 · 0 DRC errors",
-      right: "Gerbers + 11.3 MB STEP in repo",
+      right: "Gerbers + 11.6 MB STEP in repo",
     },
     pcb_bottom: {
       src: `assets/img/zbes4-pcb-bottom.png?v=${SITE_VERSION}`,
@@ -159,13 +161,17 @@
       left: "BUTTON ALIGNMENT CUTAWAY: Exact 1:1 KMR2 alignment · Stepped 45° zero-rattle plungers · Non-overlapping 3-sided guards",
       right: "Pocket-safe + eyes-free wipe",
     },
-  };
+  });
 
   const STORAGE_KEY = "zemizdat_cart_v1";
   let selectedFinish = "Obsidian Matte PA12";
   let cart = loadCart();
   // Immediately persist sanitized cart back to localStorage so any tampered entries are scrubbed
-  if (localStorage.getItem(STORAGE_KEY) !== null) saveCart();
+  try {
+    if (localStorage.getItem(STORAGE_KEY) !== null) saveCart();
+  } catch {
+    // Ignore storage access errors in strict privacy browsers
+  }
 
   function clampQty(raw) {
     const n = Number(raw);
@@ -177,7 +183,8 @@
 
   /**
    * Re-hydrate persisted cart strictly from authoritative CATALOG definitions:
-   * ignores any tampered price/name/img/HTML in localStorage and clamps qty to integer 1..10.
+   * ignores any tampered price/name/img/HTML or prototype keys in localStorage
+   * and clamps qty to integer 1..10.
    */
   function loadCart() {
     try {
@@ -188,8 +195,8 @@
       for (const entry of parsed) {
         if (!entry || typeof entry !== "object") continue;
         const id = typeof entry.id === "string" ? entry.id : "";
+        if (!hasOwn(CATALOG, id)) continue;
         const item = CATALOG[id];
-        if (!item) continue;
         const qty = clampQty(entry.qty);
         if (qty < 1) continue;
         const isAccessory = id.startsWith("addon-");
@@ -244,79 +251,119 @@
   // Mobile nav toggle
   const mobileBtn = document.getElementById("mobileMenuBtn");
   const navLinks = document.getElementById("navLinks");
+  function closeMobileNav() {
+    if (!navLinks || !mobileBtn) return;
+    navLinks.classList.remove("open");
+    mobileBtn.setAttribute("aria-expanded", "false");
+  }
   if (mobileBtn && navLinks) {
     mobileBtn.addEventListener("click", () => {
       const open = navLinks.classList.toggle("open");
       mobileBtn.setAttribute("aria-expanded", String(open));
     });
     navLinks.querySelectorAll("a").forEach((a) => {
-      a.addEventListener("click", () => navLinks.classList.remove("open"));
+      a.addEventListener("click", closeMobileNav);
     });
   }
 
-  // Hardware Inspector tabs (scoped strictly to [data-hw-view])
+  // Reusable accessible tablist helper (ARIA selected + Left/Right/Home/End keyboard navigation)
+  function wireTabList(selector, onSelect) {
+    const tabs = Array.from(document.querySelectorAll(selector));
+    if (tabs.length === 0) return;
+
+    function activate(btn, focusBtn) {
+      tabs.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+        b.setAttribute("tabindex", active ? "0" : "-1");
+      });
+      if (focusBtn) btn.focus();
+      onSelect(btn);
+    }
+
+    tabs.forEach((btn, idx) => {
+      const isInitial = btn.classList.contains("active");
+      btn.setAttribute("aria-selected", String(isInitial));
+      btn.setAttribute("tabindex", isInitial ? "0" : "-1");
+
+      btn.addEventListener("click", () => activate(btn, false));
+      btn.addEventListener("keydown", (e) => {
+        let next = -1;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") next = (idx + 1) % tabs.length;
+        else if (e.key === "ArrowLeft" || e.key === "ArrowUp") next = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = tabs.length - 1;
+        if (next >= 0) {
+          e.preventDefault();
+          activate(tabs[next], true);
+        }
+      });
+    });
+  }
+
+  // Hardware Inspector tabs (ZB-2)
   const hwImg = document.getElementById("hwViewportImg");
   const hwCapLeft = document.getElementById("hwCapLeft");
   const hwCapRight = document.getElementById("hwCapRight");
-  document.querySelectorAll("[data-hw-view]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const key = btn.dataset.hwView;
-      const view = HW_VIEWS[key];
-      if (!view || !hwImg) return;
-      document.querySelectorAll("[data-hw-view]").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      hwImg.src = view.src;
-      hwImg.alt = view.alt;
-      if (hwCapLeft) hwCapLeft.textContent = view.left;
-      if (hwCapRight) hwCapRight.textContent = view.right;
-    });
+  wireTabList("[data-hw-view]", (btn) => {
+    const key = btn.dataset.hwView || "";
+    if (!hasOwn(HW_VIEWS, key) || !hwImg) return;
+    const view = HW_VIEWS[key];
+    hwImg.src = view.src;
+    hwImg.alt = view.alt;
+    if (hwCapLeft) hwCapLeft.textContent = view.left;
+    if (hwCapRight) hwCapRight.textContent = view.right;
   });
 
   // ZB-ES-4 Hardware Inspector tabs
   const es4Img = document.getElementById("es4ViewportImg");
   const es4CapLeft = document.getElementById("es4CapLeft");
   const es4CapRight = document.getElementById("es4CapRight");
-  document.querySelectorAll("[data-es4-view]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const key = btn.dataset.es4View;
-      const view = ES4_VIEWS[key];
-      if (!view || !es4Img) return;
-      document.querySelectorAll("[data-es4-view]").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      es4Img.src = view.src;
-      es4Img.alt = view.alt;
-      if (es4CapLeft) es4CapLeft.textContent = view.left;
-      if (es4CapRight) es4CapRight.textContent = view.right;
-    });
+  wireTabList("[data-es4-view]", (btn) => {
+    const key = btn.dataset.es4View || "";
+    if (!hasOwn(ES4_VIEWS, key) || !es4Img) return;
+    const view = ES4_VIEWS[key];
+    es4Img.src = view.src;
+    es4Img.alt = view.alt;
+    if (es4CapLeft) es4CapLeft.textContent = view.left;
+    if (es4CapRight) es4CapRight.textContent = view.right;
   });
 
   // Shop Category Filter Tabs
-  document.querySelectorAll("[data-shop-cat]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const cat = btn.dataset.shopCat || "all";
-      document.querySelectorAll("[data-shop-cat]").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      document.querySelectorAll(".sku-card[data-cat]").forEach((card) => {
-        const show = cat === "all" || card.dataset.cat === cat;
-        card.classList.toggle("is-hidden", !show);
-      });
+  wireTabList("[data-shop-cat]", (btn) => {
+    const cat = btn.dataset.shopCat || "all";
+    document.querySelectorAll(".sku-card[data-cat]").forEach((card) => {
+      const show = cat === "all" || card.dataset.cat === cat;
+      card.classList.toggle("is-hidden", !show);
+    });
+    document.querySelectorAll(".sku-grid, .sku-grid-2").forEach((grid) => {
+      const hasVisible = grid.querySelector(".sku-card:not(.is-hidden)") !== null;
+      grid.classList.toggle("is-hidden", !hasVisible);
     });
   });
 
   // Finish selector
-  document.querySelectorAll(".swatch-btn").forEach((btn) => {
+  const swatchBtns = Array.from(document.querySelectorAll(".swatch-btn"));
+  swatchBtns.forEach((btn) => {
+    btn.setAttribute("aria-pressed", String(btn.classList.contains("active")));
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".swatch-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
+      swatchBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
       const cand = btn.dataset.finish || "Obsidian Matte PA12";
       selectedFinish = VALID_FINISHES.has(cand) ? cand : "Obsidian Matte PA12";
       showToast(`Finish selected: ${selectedFinish}`);
     });
   });
 
-  // Cart Drawer elements
+  // Cart Drawer & Modal elements
   const backdrop = document.getElementById("drawerBackdrop");
   const drawer = document.getElementById("cartDrawer");
+  const openCartBtn = document.getElementById("openCartBtn");
+  const closeCartBtn = document.getElementById("closeCartBtn");
   const cartItemsEl = document.getElementById("cartItems");
   const cartBadge = document.getElementById("cartBadge");
   const cartSubtotalEl = document.getElementById("cartSubtotal");
@@ -324,39 +371,95 @@
   const cartTotalEl = document.getElementById("cartTotal");
   const checkoutBtn = document.getElementById("openCheckoutBtn");
 
-  // Modal elements
   const modalWrap = document.getElementById("checkoutModal");
+  const closeModalBtn = document.getElementById("closeModalBtn");
   const modalSummary = document.getElementById("modalOrderSummary");
   const manifestPre = document.getElementById("reservationManifest");
   const checkoutForm = document.getElementById("checkoutForm");
+  const checkoutSubmitBtn = checkoutForm?.querySelector('button[type="submit"]') || null;
   const copyManifestBtn = document.getElementById("copyManifestBtn");
   const downloadManifestBtn = document.getElementById("downloadManifestBtn");
 
+  let activeDialog = null;
+  let lastFocusedBeforeDialog = null;
+
+  function setDialogVisibility(el, open) {
+    if (!el) return;
+    el.classList.toggle("open", open);
+    el.setAttribute("aria-hidden", String(!open));
+    el.inert = !open;
+  }
+
+  function getFocusable(container) {
+    if (!container) return [];
+    return Array.from(
+      container.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )
+    ).filter((el) => el.offsetParent !== null);
+  }
+
   function openDrawer() {
+    if (!activeDialog && document.activeElement instanceof HTMLElement) {
+      lastFocusedBeforeDialog = document.activeElement;
+    }
+    setDialogVisibility(modalWrap, false);
     backdrop?.classList.add("open");
-    drawer?.classList.add("open");
-    drawer?.setAttribute("aria-hidden", "false");
+    setDialogVisibility(drawer, true);
+    document.body.classList.add("dialog-open");
+    activeDialog = drawer;
+    closeCartBtn?.focus();
   }
 
   function closeAll() {
+    const hadDialog = activeDialog !== null;
     backdrop?.classList.remove("open");
-    drawer?.classList.remove("open");
-    drawer?.setAttribute("aria-hidden", "true");
-    modalWrap?.classList.remove("open");
-    modalWrap?.setAttribute("aria-hidden", "true");
+    setDialogVisibility(drawer, false);
+    setDialogVisibility(modalWrap, false);
+    document.body.classList.remove("dialog-open");
+    activeDialog = null;
+    if (hadDialog && lastFocusedBeforeDialog && typeof lastFocusedBeforeDialog.focus === "function") {
+      lastFocusedBeforeDialog.focus();
+      lastFocusedBeforeDialog = null;
+    }
   }
 
-  document.getElementById("openCartBtn")?.addEventListener("click", openDrawer);
-  document.getElementById("closeCartBtn")?.addEventListener("click", closeAll);
-  document.getElementById("closeModalBtn")?.addEventListener("click", closeAll);
+  // Ensure initial inert state matches aria-hidden="true"
+  setDialogVisibility(drawer, false);
+  setDialogVisibility(modalWrap, false);
+
+  openCartBtn?.addEventListener("click", openDrawer);
+  closeCartBtn?.addEventListener("click", closeAll);
+  closeModalBtn?.addEventListener("click", closeAll);
   backdrop?.addEventListener("click", closeAll);
+  modalWrap?.addEventListener("click", (e) => {
+    if (e.target === modalWrap) closeAll();
+  });
+
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeAll();
+    if (e.key === "Escape") {
+      closeAll();
+      closeMobileNav();
+      return;
+    }
+    if (e.key === "Tab" && activeDialog) {
+      const focusables = getFocusable(activeDialog);
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
   });
 
   function addToCart(skuId) {
+    if (!skuId || !hasOwn(CATALOG, skuId)) return;
     const item = CATALOG[skuId];
-    if (!item) return;
     const isAccessory = skuId.startsWith("addon-");
     const finish = isAccessory ? "Standard" : selectedFinish;
     const key = `${skuId}::${finish}`;
@@ -393,8 +496,8 @@
     let subtotal = 0;
     let count = 0;
     for (const c of cart) {
+      if (!hasOwn(CATALOG, c.id)) continue;
       const cat = CATALOG[c.id];
-      if (!cat) continue;
       const qty = clampQty(c.qty);
       subtotal += cat.price * qty;
       count += qty;
@@ -421,6 +524,12 @@
   function renderCart() {
     const { subtotal, count, shipping, total } = computeTotals();
     if (cartBadge) cartBadge.textContent = String(count);
+    if (openCartBtn) {
+      openCartBtn.setAttribute(
+        "aria-label",
+        `Open reservation bag (${count} ${count === 1 ? "item" : "items"})`
+      );
+    }
     if (cartSubtotalEl) cartSubtotalEl.textContent = `$${subtotal}`;
     if (cartShippingEl) cartShippingEl.textContent = count === 0 ? "$0" : shipping === 0 ? "FREE" : `$${shipping}`;
     if (cartTotalEl) cartTotalEl.textContent = `$${total} USD`;
@@ -442,8 +551,8 @@
     }
 
     cart.forEach((c, idx) => {
+      if (!hasOwn(CATALOG, c.id)) return;
       const cat = CATALOG[c.id];
-      if (!cat) return;
 
       const row = document.createElement("div");
       row.className = "cart-item";
@@ -451,6 +560,9 @@
       const img = document.createElement("img");
       img.src = cat.img;
       img.alt = cat.name;
+      img.width = 64;
+      img.height = 48;
+      img.decoding = "async";
 
       const info = document.createElement("div");
 
@@ -468,19 +580,18 @@
       const decBtn = document.createElement("button");
       decBtn.className = "qty-btn";
       decBtn.type = "button";
-      decBtn.setAttribute("aria-label", "Decrease quantity");
+      decBtn.setAttribute("aria-label", `Decrease quantity of ${cat.name}`);
       decBtn.textContent = "−";
       decBtn.addEventListener("click", () => updateQty(idx, -1));
 
       const qtyVal = document.createElement("span");
-      qtyVal.className = "mono";
-      qtyVal.style.fontSize = "0.8rem";
+      qtyVal.className = "mono cart-qty-val";
       qtyVal.textContent = String(c.qty);
 
       const incBtn = document.createElement("button");
       incBtn.className = "qty-btn";
       incBtn.type = "button";
-      incBtn.setAttribute("aria-label", "Increase quantity");
+      incBtn.setAttribute("aria-label", `Increase quantity of ${cat.name}`);
       incBtn.textContent = "+";
       incBtn.addEventListener("click", () => updateQty(idx, 1));
 
@@ -488,9 +599,7 @@
       info.append(title, meta, qtyRow);
 
       const lineTotal = document.createElement("div");
-      lineTotal.className = "mono";
-      lineTotal.style.fontWeight = "700";
-      lineTotal.style.fontSize = "0.9rem";
+      lineTotal.className = "mono cart-line-total";
       lineTotal.textContent = `$${cat.price * c.qty}`;
 
       row.append(img, info, lineTotal);
@@ -509,12 +618,14 @@
       currency: "USD",
       region,
       email: email || "(not provided)",
-      items: cart.map(({ id, finish, qty }) => ({
-        sku: id,
-        name: CATALOG[id]?.name || id,
-        finish,
-        qty: clampQty(qty),
-      })),
+      items: cart
+        .filter((c) => hasOwn(CATALOG, c.id))
+        .map(({ id, finish, qty }) => ({
+          sku: id,
+          name: CATALOG[id].name,
+          finish,
+          qty: clampQty(qty),
+        })),
       client_est_subtotal_usd: totals.subtotal,
       client_est_shipping_usd: totals.shipping,
       client_est_total_usd: totals.total,
@@ -526,10 +637,14 @@
 
   function openCheckoutModal() {
     if (cart.length === 0) return;
-    drawer?.classList.remove("open");
+    if (!activeDialog && document.activeElement instanceof HTMLElement) {
+      lastFocusedBeforeDialog = document.activeElement;
+    }
+    setDialogVisibility(drawer, false);
     backdrop?.classList.add("open");
-    modalWrap?.classList.add("open");
-    modalWrap?.setAttribute("aria-hidden", "false");
+    setDialogVisibility(modalWrap, true);
+    document.body.classList.add("dialog-open");
+    activeDialog = modalWrap;
     const totals = computeTotals();
     if (modalSummary) {
       modalSummary.textContent = `${totals.count} item(s) · Est. total $${totals.total} USD (No payment charged in staged Pre-EVT mode)`;
@@ -537,25 +652,39 @@
     if (manifestPre) {
       manifestPre.textContent = JSON.stringify(buildOrderPayload(), null, 2);
     }
+    closeModalBtn?.focus();
   }
 
   checkoutBtn?.addEventListener("click", openCheckoutModal);
 
-  checkoutForm?.addEventListener("input", () => {
+  const refreshManifest = () => {
     if (manifestPre) manifestPre.textContent = JSON.stringify(buildOrderPayload(), null, 2);
-  });
+  };
+  checkoutForm?.addEventListener("input", refreshManifest);
+  checkoutForm?.addEventListener("change", refreshManifest);
 
+  let checkoutInFlight = false;
   checkoutForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (checkoutInFlight) return;
     const payload = buildOrderPayload();
     if (manifestPre) manifestPre.textContent = JSON.stringify(payload, null, 2);
+    if (!window.ZEMIZDAT_STRIPE || typeof window.ZEMIZDAT_STRIPE.startCheckout !== "function") {
+      showToast("Batch 0 reservation manifest ready — Stripe adapter unavailable");
+      return;
+    }
+    checkoutInFlight = true;
+    if (checkoutSubmitBtn) checkoutSubmitBtn.disabled = true;
     try {
       const result = await window.ZEMIZDAT_STRIPE.startCheckout(payload);
       if (!result.handled) {
         showToast("Batch 0 reservation manifest ready — Stripe checkout staged");
       }
     } catch (err) {
-      showToast(`Checkout error: ${err.message}`);
+      showToast(`Checkout error: ${err?.message || "Unknown error"}`);
+    } finally {
+      checkoutInFlight = false;
+      if (checkoutSubmitBtn) checkoutSubmitBtn.disabled = false;
     }
   });
 
@@ -579,7 +708,7 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast("Downloaded reservation JSON");
   });
 

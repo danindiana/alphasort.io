@@ -5,22 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZEMIZDAT — Pocket Broadcast Nodes (ZB-2) &amp; Enhanced Security Flagship (ZB-ES-4)</title>
   <meta name="description" content="ZEMIZDAT open hardware: ZB-2 pocket BLE 5.4 pamphlet broadcast node and ZB-ES-4 Enhanced Security Generation-4 flagship combining full ZB-2 hardware with an isolated auditable Dual-TRNG (discrete differential avalanche + STM32U5). CERN-OHL-P-2.0." />
+  <meta name="referrer" content="no-referrer" />
+  <link rel="canonical" href="https://www.alphasort.com/" />
+  <meta property="og:site_name" content="ZEMIZDAT" />
   <meta property="og:title" content="ZEMIZDAT — ZB-2 &amp; ZB-ES-4 Open-Hardware Pocket Broadcast Nodes" />
   <meta property="og:description" content="Zero servers. Zero accounts. Zero serial numbers. ZB-2 BLE 5.4 pocket broadcast node &amp; ZB-ES-4 Enhanced Security flagship with isolated Dual-TRNG. CERN-OHL-P-2.0." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.alphasort.com/" />
   <meta property="og:image" content="https://www.alphasort.com/assets/img/hero-zb2.jpg" />
+  <meta property="og:image:alt" content="ZEMIZDAT ZB-2 pre-EVT concept render of matte obsidian pocket broadcast node" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <link rel="stylesheet" href="css/fonts.css?v=0.9.3" />
   <link rel="stylesheet" href="css/styles.css?v=0.9.3" />
 </head>
 <body>
+  <a class="skip-link" href="#top">Skip to main content</a>
   <!-- Pre-EVT Honesty Banner -->
   <div class="top-banner">
-    <strong>PRE-EVT OPEN HARDWARE (NOT YET FABRICATED)</strong> — <code>v0.9.3</code> debuts <strong>ZB-ES-4 Rev 0.3</strong> (everything in ZB-2 + isolated Dual-TRNG in a solid guarded shell) alongside <strong>ZB-2</strong> (PCB Rev 0.3 w/ U6 IMU). Product photos are pre-EVT renders; silicon verification precedes manufacturing.
-    <a href="https://github.com/danindiana/zemizdat/releases/tag/v0.9.3" target="_blank" rel="noopener">Inspect v0.9.3 Release →</a>
+    <strong>PRE-EVT OPEN HARDWARE (NOT YET FABRICATED)</strong> — <code>v0.9.3</code> debuts <strong>ZB-ES-4 (PCB Rev 0.2 / Shell Rev 0.3)</strong> (everything in ZB-2 + isolated Dual-TRNG in a solid guarded shell) alongside <strong>ZB-2</strong> (PCB Rev 0.3 w/ U6 IMU). Product photos are pre-EVT renders; silicon verification precedes manufacturing.
+    <a href="https://github.com/danindiana/zemizdat/releases/tag/v0.9.3" target="_blank" rel="noopener noreferrer">Inspect v0.9.3 Release →</a>
   </div>
 
   <!-- Sticky Architectural Header -->
@@ -43,11 +48,11 @@
       </nav>
 
       <div class="header-actions">
-        <button class="btn-cart" id="openCartBtn" type="button" aria-label="Open reservation bag">
-          BAG <span class="cart-badge" id="cartBadge">0</span>
+        <button class="btn-cart" id="openCartBtn" type="button" aria-label="Open reservation bag (0 items)">
+          BAG <span class="cart-badge" id="cartBadge" aria-hidden="true">0</span>
         </button>
         <a class="btn btn-primary" href="#shop">Reserve Hardware</a>
-        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle menu" aria-expanded="false">☰</button>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle menu" aria-controls="navLinks" aria-expanded="false">☰</button>
       </div>
     </div>
   </header>
@@ -58,7 +63,7 @@
       <div class="container hero-grid">
         <div>
           <div class="eyebrow">
-            <span>●</span> Open Hardware · CERN-OHL-P-2.0 · Pre-EVT v0.9.3
+            <span aria-hidden="true">●</span> Open Hardware · CERN-OHL-P-2.0 · Pre-EVT v0.9.3
           </div>
           <h1>
             Publish in the crowd.<br />
@@ -75,8 +80,8 @@
             <a class="btn btn-ghost" href="#simulator">Try Live RF Simulator</a>
           </div>
           <div class="hero-price-note">
-            <span><i class="dot-green"></i> Zero trackers, cookies, or external font/CDN requests</span>
-            <span><i class="dot-green"></i> Full KiCad + OpenSCAD + C99 source public</span>
+            <span><i class="dot-green" aria-hidden="true"></i> Zero trackers, cookies, or external font/CDN requests</span>
+            <span><i class="dot-green" aria-hidden="true"></i> Full KiCad + OpenSCAD + C99 source public</span>
           </div>
         </div>
 
@@ -92,7 +97,7 @@
     </section>
 
     <!-- Product Categories Strip -->
-    <div class="category-strip" aria-label="Product categories">
+    <nav class="category-strip" aria-label="Product categories">
       <div class="container category-grid">
         <a class="category-card" href="#hardware">
           <div>
@@ -100,7 +105,7 @@
             <h3>ZEMIZDAT ZB-2</h3>
             <p>BLE 5.4 anonymous pamphlet radio · nRF54L15 · U6 IMU pocket-guard · From $79</p>
           </div>
-          <img src="assets/img/hero-zb2.jpg?v=0.9.3" alt="ZEMIZDAT ZB-2 Pocket Broadcast Node pre-EVT concept render" />
+          <img src="assets/img/hero-zb2.jpg?v=0.9.3" alt="ZEMIZDAT ZB-2 Pocket Broadcast Node pre-EVT concept render" loading="lazy" decoding="async" />
         </a>
         <a class="category-card cat-new" href="#entropy-sources">
           <div>
@@ -108,10 +113,10 @@
             <h3>ZEMIZDAT ZB-ES-4</h3>
             <p>Full ZB-2 (BL54L15 · LiPo · microSD · IMU) + Isolated Dual-TRNG (Avalanche + STM32U5) · Est. from $139</p>
           </div>
-          <img src="assets/img/hero-zbes4.jpg?v=0.9.3" alt="ZEMIZDAT ZB-ES-4 Enhanced Security Pocket Broadcast Node pre-EVT concept render" />
+          <img src="assets/img/hero-zbes4.jpg?v=0.9.3" alt="ZEMIZDAT ZB-ES-4 Enhanced Security Pocket Broadcast Node pre-EVT concept render" loading="lazy" decoding="async" />
         </a>
       </div>
-    </div>
+    </nav>
 
     <!-- Verified Telemetry Strip -->
     <div class="specs-strip">
@@ -238,12 +243,12 @@
             <div class="sim-bar">
               <span>PLAZA CAROUSEL SIMULATOR · BLE 5.4 EXT-ADV (0 dBm)</span>
               <div class="sim-controls">
-                <button class="toggle-btn active" id="btnModeCourier" type="button">Role: COURIER</button>
-                <button class="toggle-btn" id="btnModeListen" type="button">Role: LISTEN (0 TX)</button>
+                <button class="toggle-btn active" id="btnModeCourier" type="button" aria-pressed="true">Role: COURIER</button>
+                <button class="toggle-btn" id="btnModeListen" type="button" aria-pressed="false">Role: LISTEN (0 TX)</button>
                 <button class="toggle-btn" id="btnPublish" type="button">↻ Publish Pamphlet</button>
               </div>
             </div>
-            <canvas id="crowdCanvas" aria-label="Interactive crowd node broadcast simulation"></canvas>
+            <canvas id="crowdCanvas" role="img" aria-label="Interactive crowd node broadcast simulation"></canvas>
             <div class="sim-metrics">
               <div class="sim-metric">
                 <div class="k">Pamphlet Reach</div>
@@ -270,17 +275,17 @@
             </div>
 
             <div>
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.65rem;gap:0.5rem;">
-                <span class="mono" style="font-size:0.72rem;color:var(--text-muted)">SDR OBSERVER VIEW (ppm)</span>
-                <button class="toggle-btn active" id="btnToggleCfo" type="button">zm_cfo: ON (±15 ppm)</button>
+              <div class="cfo-head">
+                <span class="mono cfo-label">SDR OBSERVER VIEW (ppm)</span>
+                <button class="toggle-btn active" id="btnToggleCfo" type="button" aria-pressed="true">zm_cfo: ON (±15 ppm)</button>
               </div>
-              <canvas id="cfoCanvas" aria-label="Carrier frequency offset session scatter plot"></canvas>
+              <canvas id="cfoCanvas" role="img" aria-label="Carrier frequency offset session scatter plot"></canvas>
               <div class="cfo-legend">
                 <span id="cfoReadout">Per-session INTCAP redraw: W = ±15 ppm inside ±50 ppm BLE limit</span>
               </div>
             </div>
 
-            <div class="mono" style="font-size:0.72rem;color:var(--text-muted);line-height:1.5;border-top:1px solid var(--border-subtle);padding-top:0.85rem;">
+            <div class="mono cfo-footnote">
               *Modeled CFO-only 2-session linkability across 50 nodes (chance = 0.02; modulation-index
               floor pending E-RF2 step 5 silicon measurement). <strong>LISTEN</strong> remains the only
               strictly untrackable role.
@@ -303,19 +308,19 @@
         </div>
 
         <div class="hw-tabs" role="tablist" aria-label="Hardware CAD views">
-          <button class="hw-tab active" data-hw-view="exploded" type="button">01. Exploded Rev 0.3</button>
-          <button class="hw-tab" data-hw-view="pcb" type="button">02. PCB Top (Rev 0.3)</button>
-          <button class="hw-tab" data-hw-view="pcb_bottom" type="button">03. PCB Bottom (U6 IMU)</button>
-          <button class="hw-tab" data-hw-view="shell_iso" type="button">04. Rev 0.4 Guarded Shell</button>
-          <button class="hw-tab" data-hw-view="enclosure" type="button">05. Rev 0.4 Exploded CAD</button>
-          <button class="hw-tab" data-hw-view="internal" type="button">06. Internal &amp; Strain Relief</button>
-          <button class="hw-tab" data-hw-view="ports" type="button">07. TPU Port Cover &amp; Guards</button>
-          <button class="hw-tab" data-hw-view="drawing" type="button">08. 2D Engineering Drawing</button>
+          <button class="hw-tab active" role="tab" aria-selected="true" aria-controls="hwPanel" data-hw-view="exploded" type="button">01. Exploded Rev 0.3</button>
+          <button class="hw-tab" role="tab" aria-selected="false" aria-controls="hwPanel" data-hw-view="pcb" type="button">02. PCB Top (Rev 0.3)</button>
+          <button class="hw-tab" role="tab" aria-selected="false" aria-controls="hwPanel" data-hw-view="pcb_bottom" type="button">03. PCB Bottom (U6 IMU)</button>
+          <button class="hw-tab" role="tab" aria-selected="false" aria-controls="hwPanel" data-hw-view="shell_iso" type="button">04. Rev 0.4 Guarded Shell</button>
+          <button class="hw-tab" role="tab" aria-selected="false" aria-controls="hwPanel" data-hw-view="enclosure" type="button">05. Rev 0.4 Exploded CAD</button>
+          <button class="hw-tab" role="tab" aria-selected="false" aria-controls="hwPanel" data-hw-view="internal" type="button">06. Internal &amp; Strain Relief</button>
+          <button class="hw-tab" role="tab" aria-selected="false" aria-controls="hwPanel" data-hw-view="ports" type="button">07. TPU Port Cover &amp; Guards</button>
+          <button class="hw-tab" role="tab" aria-selected="false" aria-controls="hwPanel" data-hw-view="drawing" type="button">08. 2D Engineering Drawing</button>
         </div>
 
         <div class="hw-grid">
-          <div class="hw-viewport">
-            <img id="hwViewportImg" src="assets/img/zb2-exploded.jpg?v=0.9.3" alt="ZEMIZDAT ZB-2 Rev 0.3 exploded hardware parts diagram (pre-EVT render) with U6 LSM6DSV16X 6-axis IMU" />
+          <div class="hw-viewport" id="hwPanel" role="tabpanel">
+            <img id="hwViewportImg" src="assets/img/zb2-exploded.jpg?v=0.9.3" alt="ZEMIZDAT ZB-2 Rev 0.3 exploded hardware parts diagram (pre-EVT render) with U6 LSM6DSV16X 6-axis IMU" loading="lazy" decoding="async" />
             <div class="hw-caption">
               <span id="hwCapLeft">REV 0.3 ARCHITECTURE (PRE-EVT RENDER): 4-layer ENIG PCB + BL54L15 + nPM1300 + U6 LSM6DSV16X IMU + 8 MB NOR</span>
               <span id="hwCapRight">CERN-OHL-P-2.0 · Pre-EVT v0.9.3</span>
@@ -329,7 +334,7 @@
                 <span class="ref">U1 · BLE 5.4</span>
               </div>
               <p>Pre-certified 2.4 GHz module with 3.4 mA BLE RX, CRACEN hardware TRNG, and software-tunable 4–17 pF HFXO load capacitors.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/datasheets/README.md" target="_blank" rel="noopener">Datasheet &amp; Pin Table ↗</a>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/datasheets/README.md" target="_blank" rel="noopener noreferrer">Datasheet &amp; Pin Table ↗</a>
             </div>
 
             <div class="component-card">
@@ -338,7 +343,7 @@
                 <span class="ref">U2 · 370 nA SHIP</span>
               </div>
               <p>USB-C CC charger with JEITA 10 kΩ NTC thermal protection, 3.0 V high-efficiency buck, dual load switches, fuel gauge, and hardware watchdog.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb2/DESIGN.md" target="_blank" rel="noopener">Power Tree Spec ↗</a>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/zb2/DESIGN.md" target="_blank" rel="noopener noreferrer">Power Tree Spec ↗</a>
             </div>
 
             <div class="component-card">
@@ -347,7 +352,7 @@
                 <span class="ref">U3 · CRASH-SAFE</span>
               </div>
               <p>Ultra-low-power external SPI NOR dedicated solely to the append-only pamphlet store. Physically isolated behind Q1 for E7 power-cut verification.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/03_protocol/storage.md" target="_blank" rel="noopener">Storage Invariants ↗</a>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/03_protocol/storage.md" target="_blank" rel="noopener noreferrer">Storage Invariants ↗</a>
             </div>
 
             <div class="component-card">
@@ -356,7 +361,7 @@
                 <span class="ref">U6 · POCKET-GUARD</span>
               </div>
               <p>Native on-board LGA-14 accelerometer + gyro (I²C <code>0x6A</code>, <code>INT1 → P2.07</code>, 10.5 µA LP FSM) vetoes accidental pocket-jostling presses while passing deliberate picks and emergency wipe chords.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/datasheets/README.md" target="_blank" rel="noopener">ST Datasheet &amp; Rev 0.3 Pinout ↗</a>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/datasheets/README.md" target="_blank" rel="noopener noreferrer">ST Datasheet &amp; Rev 0.3 Pinout ↗</a>
             </div>
 
             <div class="component-card">
@@ -365,7 +370,7 @@
                 <span class="ref">U4 · J1 · J2</span>
               </div>
               <p>USB-UART bridge draws 0 µA on battery (powered strictly from VBUS); microSD card slot stays unpowered via LOADSW1 except during archive/import.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb2/manufacturing/MASTER_BOM_AVL.csv" target="_blank" rel="noopener">Full 71+14 Master BOM/AVL ↗</a>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/zb2/manufacturing/MASTER_BOM_AVL.csv" target="_blank" rel="noopener noreferrer">Full 71+14 Master BOM/AVL ↗</a>
             </div>
 
             <div class="component-card">
@@ -374,7 +379,7 @@
                 <span class="ref">60 × 67.5 × 20.4 mm</span>
               </div>
               <p>Support-free non-conductive matte PA12 / PETG / UL94 V-0 PC-ABS shell with smooth 3-sided recessed button guards (−1.20 / −1.35 mm), optional captive TPU USB-C/microSD dust cover &amp; seam gasket, S-bend battery strain relief, and ≥ 11.28 mm battery / ≥ 12.73 mm metal RF clearance.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb2/enclosure/ENCLOSURE_SPEC.md" target="_blank" rel="noopener">OpenSCAD, 9 STLs &amp; Drawings ↗</a>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/zb2/enclosure/ENCLOSURE_SPEC.md" target="_blank" rel="noopener noreferrer">OpenSCAD, 9 STLs &amp; Drawings ↗</a>
             </div>
           </div>
         </div>
@@ -385,14 +390,14 @@
     <section class="band">
       <div class="container editorial-split">
         <div class="editorial-photo">
-          <img src="assets/img/lifestyle-zb2.jpg?v=0.9.3" alt="ZEMIZDAT ZB-2 pre-EVT concept render on a concrete and dark walnut desk next to a braided USB-C cable, notebook, and black pen" />
+          <img src="assets/img/lifestyle-zb2.jpg?v=0.9.3" alt="ZEMIZDAT ZB-2 pre-EVT concept render on a concrete and dark walnut desk next to a braided USB-C cable, notebook, and black pen" loading="lazy" decoding="async" />
         </div>
         <div>
           <div class="section-kicker">04 // TACTILE MINIMALISM</div>
-          <h2 style="margin:0 0 1rem;font-size:clamp(1.8rem,3vw,2.6rem);line-height:1.1;">
+          <h2 class="editorial-heading">
             No screen to glare.<br />No app store to trust.
           </h2>
-          <p style="color:var(--text-secondary);margin:0;">
+          <p class="editorial-lead">
             Drop ZB-2 in a jacket pocket and forget it for weeks. Two crisp vermilion hardware keys
             and two recessed acrylic light pipes tell you everything you need to know at a glance.
             Plug in via USB-C or pop the microSD card into any computer to read, archive, or compose
@@ -400,8 +405,8 @@
           </p>
           <ul class="editorial-checklist">
             <li><strong>Pocket-proof recessed guarded keys + native IMU:</strong> Oval vermilion <code>USER</code> (−1.20 mm) and round <code>WAKE</code> (−1.35 mm) sit inside smooth 3-sided guard ridges, backed by the native on-board 6-axis IMU (<code>U6 ST LSM6DSV16X</code>, I²C <code>0x6A</code>) motion-veto FSM so pocket jostling never toggles modes.</li>
-            <li><strong>Eyes-free emergency board wipe:</strong> Holding <code>USER + WAKE</code> together for 3.0 s (or 3-tap + 2.0 s hold) overrides pocket-lock, halts RF, overwrites &amp; verifies every SPI NOR sector, scrubs RAM in constant time, and enters 370 nA dark ship mode.</li>
-            <li><strong>Optional rubber port seal &amp; zero serials:</strong> Stepped `-X` port bay accepts a captive 95A TPU USB-C/microSD dust cover and optional seam gasket — with zero serial numbers, IMEIs, or tracking QR codes anywhere.</li>
+            <li><strong>Eyes-free emergency board wipe:</strong> Holding <code>USER + WAKE</code> together for 3.0 s (or 3-tap + 2.0 s hold) overrides pocket-lock, halts RF, scrubs RAM in constant time, sets a power-cut-resumable RRAM wipe flag, chip-erases &amp; 100 % <code>0xFF</code>-verifies SPI NOR flash, and enters 370 nA dark ship mode.</li>
+            <li><strong>Optional rubber port seal &amp; zero serials:</strong> Stepped <code>-X</code> port bay accepts a captive 95A TPU USB-C/microSD dust cover and optional seam gasket — with zero serial numbers, IMEIs, or tracking QR codes anywhere.</li>
           </ul>
         </div>
       </div>
@@ -425,18 +430,18 @@
         </div>
 
         <div class="hw-tabs" role="tablist" aria-label="ZB-ES-4 hardware views">
-          <button class="hw-tab active" data-es4-view="hero" type="button">01. Studio Render</button>
-          <button class="hw-tab" data-es4-view="shell_iso" type="button">02. Rev 0.3 Solid Shell (CAD)</button>
-          <button class="hw-tab" data-es4-view="pcb" type="button">03. PCB Top (Avalanche + BL54L15)</button>
-          <button class="hw-tab" data-es4-view="pcb_bottom" type="button">04. PCB Bottom (microSD + PMIC + IMU)</button>
-          <button class="hw-tab" data-es4-view="internal" type="button">05. Internal LiPo &amp; RF Layout</button>
-          <button class="hw-tab" data-es4-view="enclosure" type="button">06. OpenSCAD Exploded CAD</button>
-          <button class="hw-tab" data-es4-view="cutaway" type="button">07. Button Alignment Cutaway</button>
+          <button class="hw-tab active" role="tab" aria-selected="true" aria-controls="es4Panel" data-es4-view="hero" type="button">01. Studio Render</button>
+          <button class="hw-tab" role="tab" aria-selected="false" aria-controls="es4Panel" data-es4-view="shell_iso" type="button">02. Rev 0.3 Solid Shell (CAD)</button>
+          <button class="hw-tab" role="tab" aria-selected="false" aria-controls="es4Panel" data-es4-view="pcb" type="button">03. PCB Top (Avalanche + BL54L15)</button>
+          <button class="hw-tab" role="tab" aria-selected="false" aria-controls="es4Panel" data-es4-view="pcb_bottom" type="button">04. PCB Bottom (microSD + PMIC + IMU)</button>
+          <button class="hw-tab" role="tab" aria-selected="false" aria-controls="es4Panel" data-es4-view="internal" type="button">05. Internal LiPo &amp; RF Layout</button>
+          <button class="hw-tab" role="tab" aria-selected="false" aria-controls="es4Panel" data-es4-view="enclosure" type="button">06. OpenSCAD Exploded CAD</button>
+          <button class="hw-tab" role="tab" aria-selected="false" aria-controls="es4Panel" data-es4-view="cutaway" type="button">07. Button Alignment Cutaway</button>
         </div>
 
         <div class="hw-grid">
-          <div class="hw-viewport">
-            <img id="es4ViewportImg" src="assets/img/hero-zbes4.jpg?v=0.9.3" alt="ZEMIZDAT ZB-ES-4 Rev 0.3 matte obsidian enhanced security pocket node pre-EVT concept render with solid deck and smooth 3-sided guarded controls" />
+          <div class="hw-viewport" id="es4Panel" role="tabpanel">
+            <img id="es4ViewportImg" src="assets/img/hero-zbes4.jpg?v=0.9.3" alt="ZEMIZDAT ZB-ES-4 Rev 0.3 matte obsidian enhanced security pocket node pre-EVT concept render with solid deck and smooth 3-sided guarded controls" loading="lazy" decoding="async" />
             <div class="hw-caption">
               <span id="es4CapLeft">ZB-ES-4 REV 0.3 CONCEPT RENDER (PRE-EVT): 82 × 88 × 21 mm solid PA12 shell · 1:1 aligned guarded USER/WAKE · Captive TPU Cover</span>
               <span id="es4CapRight">CERN-OHL-P-2.0 · Pre-EVT v0.9.3</span>
@@ -450,7 +455,7 @@
                 <span class="ref">U1 · U2 · U3 · U6 · J2</span>
               </div>
               <p>Full <strong>Ezurio BL54L15</strong> (nRF54L15 BLE 5.4 + <code>INTCAP</code> re-trim) in the far NE RF keep-out, <strong>nPM1300</strong> PMIC + <strong>1200 mAh 103040 LiPo</strong>, <strong>8 MB SPI NOR</strong>, push-push <strong>microSD</strong> (<code>J2</code>), <strong>ST LSM6DSV16X</strong> 6-axis IMU (<code>U6</code>), USB-C + VBUS-only <code>CP2102N</code>, and eyes-free <code>USER + WAKE</code> emergency wipe.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/DESIGN.md" target="_blank" rel="noopener">Dual-Domain Architecture Spec ↗</a>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/DESIGN.md" target="_blank" rel="noopener noreferrer">Dual-Domain Architecture Spec ↗</a>
             </div>
 
             <div class="component-card">
@@ -459,7 +464,7 @@
                 <span class="ref">Q2/Q3 · U8 · U9 · TP1–5</span>
               </div>
               <p>Matched reverse-biased <code>MMBT3904</code> NPN pair (<code>Q2/Q3</code>) fed by a quiet <code>12.2 V</code> boost (<code>U8 TPS61040</code>) into a 4.5 ns differential comparator (<code>U9 TLV3501</code>) in a <code>~1.45 cm²</code> guarded NW bay with 5 direct oscilloscope pads (<code>TP1–TP5</code>) accessible by removing the bottom M2 screws.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/cad/README.md" target="_blank" rel="noopener">4-Layer KiCad 7 CAD (115 Parts · 0 DRC) ↗</a>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/cad/README.md" target="_blank" rel="noopener noreferrer">4-Layer KiCad 7 CAD (115 Parts · 0 DRC) ↗</a>
             </div>
 
             <div class="component-card">
@@ -468,7 +473,7 @@
                 <span class="ref">U7 · LOADSW2 · SPI</span>
               </div>
               <p>Arm Cortex-M33 coprocessor with zero wireless peripherals blends 160 B discrete avalanche + 64 B internal STM32U5 TRNG via <strong>SHA-512</strong> (SP 800-90B-style RCT/APT fail-closed health tests; full entropy assessment pending EVT silicon), feeds <code>U1</code> over internal wired <strong>SPI</strong> (tapped to <code>J5</code>), and is <code>LOADSW2</code>-gated to <strong>0 µA</strong> when idle.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/firmware/README.md" target="_blank" rel="noopener">Reproducible C99 Firmware ↗</a>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/firmware/README.md" target="_blank" rel="noopener noreferrer">Reproducible C99 Firmware ↗</a>
             </div>
 
             <div class="component-card">
@@ -477,7 +482,7 @@
                 <span class="ref">ES4H v1 · NO RF</span>
               </div>
               <p>Plug ZB-ES-4 into Linux, macOS, Raspberry Pi, an air-gapped signing workstation, or any <strong>Arduino IDE</strong> board (ESP32, RP2040, UNO R4, Teensy, STM32) over wired <strong>USB-C UART</strong> (<code>ES4H</code> v1 CRC-32) or <code>J5</code> <strong>SPI</strong> to feed <code>/dev/random</code>, <code>rngd</code>, a local <code>0600</code> Unix socket, offline keygen, or <code>#include &lt;Zemizdat.h&gt;</code> cross-node sketches — with BLE TX forced OFF.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/arduino/Zemizdat/README.md" target="_blank" rel="noopener">Arduino IDE Library &amp; Desktop Bridge ↗</a>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/arduino/Zemizdat/README.md" target="_blank" rel="noopener noreferrer">Arduino IDE Library &amp; Desktop Bridge ↗</a>
             </div>
 
             <div class="component-card">
@@ -486,20 +491,20 @@
                 <span class="ref">SW1–5 · 8 STLs</span>
               </div>
               <p>Continuous solid PA12 top deck (omits acrylic window for lower cost &amp; better pocket sealing), 1:1 KiCad-aligned zero-rattle plungers (<code>SW2/SW3</code> guarded −0.85 mm, <code>SW4/SW5</code> recessed −1.15 mm), sealed internal SWD headers, <code>≥ 31 mm</code> LiPo-to-RF isolation, and captive 95A TPU seals.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/enclosure/ENCLOSURE_SPEC.md" target="_blank" rel="noopener">OpenSCAD Shell &amp; 8 STLs ↗</a>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/enclosure/ENCLOSURE_SPEC.md" target="_blank" rel="noopener noreferrer">OpenSCAD Shell &amp; 8 STLs ↗</a>
             </div>
           </div>
         </div>
 
         <!-- Comparative Auditability Table -->
         <div class="compare-table-wrap">
-          <table class="compare-table">
+          <table class="compare-table" aria-label="Hardware entropy architecture auditability comparison">
             <thead>
               <tr>
-                <th>Hardware Architecture</th>
-                <th>Physical Entropy Mechanism</th>
-                <th>Programmability</th>
-                <th>Independent Auditability</th>
+                <th scope="col">Hardware Architecture</th>
+                <th scope="col">Physical Entropy Mechanism</th>
+                <th scope="col">Programmability</th>
+                <th scope="col">Independent Auditability</th>
               </tr>
             </thead>
             <tbody>
@@ -547,7 +552,7 @@
           <strong>supply voltage variation &amp; glitching</strong>, <strong>near-field EMI/RF injection</strong>,
           <strong>BLE-TX vs. avalanche coexistence (<code>CHAR-COEX</code>)</strong>, and
           <strong>deliberate physical manipulation</strong> — see our public
-          <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/CHARACTERIZATION_PLAN.md" target="_blank" rel="noopener" style="color:var(--accent-signal);">Characterization Plan ↗</a>.
+          <a class="prose-link" href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/CHARACTERIZATION_PLAN.md" target="_blank" rel="noopener noreferrer">Characterization Plan ↗</a>.
         </div>
       </div>
     </section>
@@ -563,45 +568,46 @@
             bag. <strong>No card is charged today</strong> — Stripe Checkout activates only after EVT/DVT
             silicon verification, compliance authorization, and a published landed-cost model clear.
             <em>All prices below are provisional pre-EVT estimates</em> — inspect our transparent
-            <a href="https://github.com/danindiana/zemizdat/blob/main/zb2/manufacturing/COST_MODEL.md" target="_blank" rel="noopener" style="color:var(--accent-signal);">ZB-2 Landed-Cost Model ↗</a>
+            <a class="prose-link" href="https://github.com/danindiana/zemizdat/blob/main/zb2/manufacturing/COST_MODEL.md" target="_blank" rel="noopener noreferrer">ZB-2 Landed-Cost Model ↗</a>
             and
-            <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/manufacturing/COST_MODEL.md" target="_blank" rel="noopener" style="color:var(--accent-signal);">ZB-ES-4 Landed-Cost Model ↗</a>
+            <a class="prose-link" href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/manufacturing/COST_MODEL.md" target="_blank" rel="noopener noreferrer">ZB-ES-4 Landed-Cost Model ↗</a>
             (full BOM, PCBA, enclosure, certified cell, Stripe fees, UN 3481 shipping, 4% RMA &amp; NRE break-even math).
           </p>
         </div>
 
         <!-- Product Category Filter -->
         <div class="cat-filter-bar" role="tablist" aria-label="Filter store by product category">
-          <button class="cat-filter-btn active" type="button" data-shop-cat="all">All Categories (5 SKUs)</button>
-          <button class="cat-filter-btn" type="button" data-shop-cat="broadcast">01. Pocket Broadcast Nodes (ZB-2)</button>
-          <button class="cat-filter-btn" type="button" data-shop-cat="entropy">02. Enhanced Security Flagship (ZB-ES-4)</button>
+          <button class="cat-filter-btn active" role="tab" aria-selected="true" aria-controls="shopCatalog" type="button" data-shop-cat="all">All Categories (5 SKUs)</button>
+          <button class="cat-filter-btn" role="tab" aria-selected="false" aria-controls="shopCatalog" type="button" data-shop-cat="broadcast">01. Pocket Broadcast Nodes (ZB-2)</button>
+          <button class="cat-filter-btn" role="tab" aria-selected="false" aria-controls="shopCatalog" type="button" data-shop-cat="entropy">02. Enhanced Security Flagship (ZB-ES-4)</button>
         </div>
 
         <!-- Finish Selector -->
         <div class="store-controls">
-          <div class="finish-picker">
+          <div class="finish-picker" role="group" aria-label="Enclosure finish">
             <span class="finish-label">Enclosure Finish:</span>
-            <button class="swatch-btn active" type="button" data-finish="Obsidian Matte PA12">
-              <span class="swatch-dot" style="background:#191b20"></span> Obsidian Matte PA12
+            <button class="swatch-btn active" type="button" aria-pressed="true" data-finish="Obsidian Matte PA12">
+              <span class="swatch-dot swatch-obsidian" aria-hidden="true"></span> Obsidian Matte PA12
             </button>
-            <button class="swatch-btn" type="button" data-finish="Signal Graphite">
-              <span class="swatch-dot" style="background:#3a404d"></span> Signal Graphite
+            <button class="swatch-btn" type="button" aria-pressed="false" data-finish="Signal Graphite">
+              <span class="swatch-dot swatch-graphite" aria-hidden="true"></span> Signal Graphite
             </button>
-            <button class="swatch-btn" type="button" data-finish="Translucent Smoke (Lab)">
-              <span class="swatch-dot" style="background:linear-gradient(135deg,#2a2f3a,#626b7d)"></span> Translucent Smoke (Lab)
+            <button class="swatch-btn" type="button" aria-pressed="false" data-finish="Translucent Smoke (Lab)">
+              <span class="swatch-dot swatch-smoke" aria-hidden="true"></span> Translucent Smoke (Lab)
             </button>
           </div>
-          <div class="mono" style="font-size:0.75rem;color:var(--text-muted)">
+          <div class="mono store-ship-note">
             PROVISIONAL EST. · FREE SHIP $149+ (PLANNED) · UN 3481 PACKING
           </div>
         </div>
 
+        <div id="shopCatalog" role="tabpanel">
         <!-- Category 01: Pocket Broadcast Nodes (ZB-2) -->
         <div class="sku-grid">
           <!-- SKU 1 -->
           <article class="sku-card" data-cat="broadcast">
             <div class="sku-thumb">
-              <img src="assets/img/hero-zb2.jpg?v=0.9.3" alt="ZB-2 Pocket Node single unit pre-EVT concept render" />
+              <img src="assets/img/hero-zb2.jpg?v=0.9.3" alt="ZB-2 Pocket Node single unit pre-EVT concept render" loading="lazy" decoding="async" />
             </div>
             <div class="sku-body">
               <div class="sku-kicker">POCKET BROADCAST · SKU: ZB2-NODE-01</div>
@@ -625,7 +631,7 @@
           <article class="sku-card featured" data-cat="broadcast">
             <span class="sku-badge">MOST POPULAR</span>
             <div class="sku-thumb">
-              <img src="assets/img/lifestyle-zb2.jpg?v=0.9.3" alt="ZB-2 Courier Duo two-pack pre-EVT concept render" />
+              <img src="assets/img/lifestyle-zb2.jpg?v=0.9.3" alt="ZB-2 Courier Duo two-pack pre-EVT concept render" loading="lazy" decoding="async" />
             </div>
             <div class="sku-body">
               <div class="sku-kicker">POCKET BROADCAST · SKU: ZB2-DUO-02</div>
@@ -648,7 +654,7 @@
           <!-- SKU 3 -->
           <article class="sku-card" data-cat="broadcast">
             <div class="sku-thumb">
-              <img src="assets/img/kit-zb2.jpg?v=0.9.3" alt="ZB-2 Field and Lab Kit flatlay pre-EVT concept render" />
+              <img src="assets/img/kit-zb2.jpg?v=0.9.3" alt="ZB-2 Field and Lab Kit flatlay pre-EVT concept render" loading="lazy" decoding="async" />
             </div>
             <div class="sku-body">
               <div class="sku-kicker">POCKET BROADCAST · SKU: ZB2-LAB-03</div>
@@ -675,7 +681,7 @@
           <article class="sku-card featured" data-cat="entropy">
             <span class="sku-badge">GEN 4 FLAGSHIP</span>
             <div class="sku-thumb">
-              <img src="assets/img/hero-zbes4.jpg?v=0.9.3" alt="ZEMIZDAT ZB-ES-4 Enhanced Security Pocket Broadcast Node pre-EVT concept render" />
+              <img src="assets/img/hero-zbes4.jpg?v=0.9.3" alt="ZEMIZDAT ZB-ES-4 Enhanced Security Pocket Broadcast Node pre-EVT concept render" loading="lazy" decoding="async" />
             </div>
             <div class="sku-body">
               <div class="sku-kicker">ENHANCED SECURITY · SKU: ZBES4-UNIT-01</div>
@@ -699,7 +705,7 @@
           <!-- SKU 5 -->
           <article class="sku-card" data-cat="entropy">
             <div class="sku-thumb">
-              <img src="assets/img/zbes4-pcb-3d.png?v=0.9.3" alt="ZEMIZDAT ZB-ES-4 Rev 0.2 Auditor Bench Kit matte ENIG PCB render" />
+              <img src="assets/img/zbes4-pcb-3d.png?v=0.9.3" alt="ZEMIZDAT ZB-ES-4 Rev 0.2 Auditor Bench Kit matte ENIG PCB render" loading="lazy" decoding="async" />
             </div>
             <div class="sku-body">
               <div class="sku-kicker">ENHANCED SECURITY · SKU: ZBES4-AUDIT-02</div>
@@ -718,6 +724,7 @@
               <button class="btn btn-ghost" type="button" data-add-sku="zbes4-auditor">Add Auditor Bench Kit — $189</button>
             </div>
           </article>
+        </div>
         </div>
 
         <!-- Optional Add-ons -->
@@ -750,38 +757,38 @@
         </div>
 
         <div class="specs-table-wrap">
-          <table class="specs-table">
+          <table class="specs-table" aria-label="ZEMIZDAT ZB-2 and ZB-ES-4 technical specifications">
             <tbody>
               <tr>
-                <th>Radio &amp; SoC</th>
+                <th scope="row">Radio &amp; SoC</th>
                 <td><strong>Ezurio BL54L15</strong> (Nordic nRF54L15, Arm Cortex-M33, CRACEN hardware TRNG). BLE 5.4 anonymous extended advertising at 0 dBm; 3.4 mA RX / 4.8 mA TX [spec]. Software HFXO load capacitance <code>INTCAP</code> 4.0–17.0 pF in 0.25 pF steps (end-product FCC/CE modular-grant scope under Ezurio review).</td>
               </tr>
               <tr>
-                <th>Pamphlet Storage</th>
+                <th scope="row">Pamphlet Storage</th>
                 <td><strong>Macronix MX25R6435F (8 MB / 64 Mbit)</strong> external ultra-low-power SPI NOR flash. Append-only <code>zm_store</code> with full 32-byte SHA-256 <code>cid</code> index, user tombstone ring, and power-cut-safe GC (5,951 power-cut points + 2,000 mount-corruption fuzz images verified on host).</td>
               </tr>
               <tr>
-                <th>Power &amp; Battery</th>
+                <th scope="row">Power &amp; Battery</th>
                 <td><strong>Nordic nPM1300 PMIC</strong> (3.0 V BUCK2, JEITA 10 kΩ NTC charger, fuel gauge, watchdog, 370 nA ship mode). Sourced <strong>103040 (1200 mAh)</strong> LiPo cell (cell-level UN 38.3 / IEC 62133-2; ~23 days crowd COURIER estimate; up to ~38 days with 2000 mAh pack).</td>
               </tr>
               <tr>
-                <th>Interfaces</th>
+                <th scope="row">Interfaces</th>
                 <td><strong>USB-C</strong> (bus-powered Silicon Labs CP2102N UART bridge — 0 µA draw on battery; blank USB serial descriptor), <strong>microSD push-push</strong> (switched via LOADSW1), internal <strong>STEMMA-QT I²C</strong> (LOADSW2), SWD pads for EOL/lab flashing.</td>
               </tr>
               <tr>
-                <th>Controls, Pocket-Guard &amp; Wipe</th>
+                <th scope="row">Controls, Pocket-Guard &amp; Wipe</th>
                 <td>Deeply recessed <code>SW2 USER</code> (−1.20 mm, N/W/E guard) &amp; <code>SW3 SHPHLD</code> (−1.35 mm, W/N/S guard) inside smooth 3-sided ridges; <code>SW1 RESET</code> 1.5 mm pinhole w/ 45° funnel; dual <code>Ø 1.92 mm</code> light pipes (<code>LED1</code> red, <code>LED2</code> amber). Native on-board <code>U6 ST LSM6DSV16X</code> 6-axis IMU (I²C <code>0x6A</code>, <code>INT1 → P2.07</code>, 10.5 µA LP FSM) vetoes pocket-gait presses; 3.0 s <code>SW2+SW3</code> chord or 3-tap+hold triggers verified SPI NOR + RAM zeroization &amp; dark ship mode.</td>
               </tr>
               <tr>
-                <th>Enclosure &amp; Dimensions</th>
+                <th scope="row">Enclosure &amp; Dimensions</th>
                 <td><strong>60.0 × 67.5 × 20.4 mm</strong> (Rev 0.4, CERN-OHL-P-2.0, 100% support-free 3D printable), non-conductive matte PA12 (EVT) / PETG-PLA (DIY) / UL94 V-0 PC-ABS (PVT), fastener-free top face, 4× bottom-entry M2×10 screws into heat-set inserts or captive hex nuts (≥ 12.73 mm clear of RF keep-out), optional captive 95A TPU USB-C/microSD dust cover &amp; perimeter seam gasket, dual S-bend battery &amp; USB-C strain relief, flush lanyard bar, zero serials.</td>
               </tr>
               <tr>
-                <th>ZB-ES-4 Enhanced Security Flagship</th>
+                <th scope="row">ZB-ES-4 Enhanced Security Flagship</th>
                 <td><strong>All-in-one ZB-2 Rev 0.3 + Isolated Dual-TRNG</strong> on a <code>72 × 44 mm</code> 4-layer matte-obsidian ENIG PCB (<code>114</code> populated / <code>115</code> total parts, <code>0</code> DRC errors). Domain A carries full <code>BL54L15</code> BLE 5.4, <code>nPM1300</code> + <code>1200 mAh</code> LiPo, <code>8 MB</code> NOR, push-push <code>microSD</code>, and <code>U6 LSM6DSV16X</code> IMU. Domain B (<code>LOADSW2</code>-gated to 0 µA idle, zero wireless inside entropy domain) pairs a discrete differential avalanche core (<code>Q2/Q3 MMBT3904</code>, <code>U8 TPS61040</code> 12.2 V boost, <code>U9 TLV3501</code> comparator, <code>TP1–TP5</code> pads, 160 B/block) with <code>U7 STM32U575RIT6</code> internal TRNG (64 B/block) + SHA-512 conditioner (SP 800-90B-style RCT/APT health tests; full entropy assessment pending EVT silicon) over internal wired SPI (<code>J5</code> tap), internal locked SWD (<code>J6/SW5</code>), <code>82 × 88 × 21 mm</code> solid PA12 pocket shell (Rev 0.3, no acrylic window) w/ 1:1 aligned guarded controls &amp; captive TPU seals.</td>
               </tr>
               <tr>
-                <th>Software &amp; Verification</th>
+                <th scope="row">Software &amp; Verification</th>
                 <td>Zero-heap C99 protocol stack (<code>zm_core</code>, <code>zm_store</code>, <code>zm_sched</code>, <code>zm_gov</code>, <code>zm_cfo</code>, <code>zm_guard</code>, <code>zb2_app</code>) + Python reference + 3-of-5 threshold firmware governance. Licensed Apache-2.0 / CERN-OHL-P-2.0.</td>
               </tr>
             </tbody>
@@ -835,9 +842,9 @@
             <div><b>7,951</b>Power-Cut + Corrupt Mounts</div>
             <div><b>50,000</b>Guard Chord Fuzz Steps</div>
           </div>
-          <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
-            <a class="btn btn-ghost" href="https://github.com/danindiana/zemizdat" target="_blank" rel="noopener">View GitHub Repo ↗</a>
-            <a class="btn btn-primary" href="https://github.com/danindiana/zemizdat/releases/tag/v0.9.3" target="_blank" rel="noopener">Download v0.9.3 Release Bundle ↗</a>
+          <div class="action-row">
+            <a class="btn btn-ghost" href="https://github.com/danindiana/zemizdat" target="_blank" rel="noopener noreferrer">View GitHub Repo ↗</a>
+            <a class="btn btn-primary" href="https://github.com/danindiana/zemizdat/releases/tag/v0.9.3" target="_blank" rel="noopener noreferrer">Download v0.9.3 Release Bundle ↗</a>
           </div>
         </div>
       </div>
@@ -855,8 +862,8 @@
           <details class="faq-item" open>
             <summary>When will my card be charged?</summary>
             <div class="faq-answer">
-              Not today. Stripe Checkout is intentionally staged in reservation mode while Gate 0 silicon
-              verification (E-RF2 step 1 on an nRF54L15 DK) completes. When Batch 0 production opens,
+              Not today. Stripe Checkout is intentionally staged in reservation mode while Gate 0 / EVT/DVT
+              silicon verification and end-product compliance authorization complete. When Batch 0 production opens,
               live Stripe Checkout activates and you can complete payment directly on this site.
             </div>
           </details>
@@ -881,7 +888,7 @@
           <details class="faq-item">
             <summary>How does ZB-ES-4 combine full ZB-2 radio hardware with an isolated Dual-TRNG?</summary>
             <div class="faq-answer">
-              ZB-ES-4 (*Enhanced Security, Generation 4*) puts the complete ZB-2 Rev 0.3 broadcast node
+              ZB-ES-4 (<em>Enhanced Security, Generation 4</em>) puts the complete ZB-2 Rev 0.3 broadcast node
               (<code>BL54L15</code> BLE 5.4, <code>1200 mAh</code> LiPo, <code>8 MB</code> NOR, <code>microSD</code>,
               <code>U6</code> IMU) and an independent Dual-TRNG coprocessor on one <code>72 × 44 mm</code>
               board with strict physical and power isolation: the <code>BL54L15</code> radio sits in the
@@ -903,7 +910,7 @@
               <code>/dev/random</code> (<code>RNDADDENTROPY</code>), <code>rngd</code>, a local-only
               <code>0600</code> Unix domain socket shared across local apps, or offline WireGuard/LUKS/BIP-39/Diceware
               key generation. Firmware enforces an <strong>RF-Silent Interlock</strong> refusing host entropy export
-              whenever BLE TX is active. *(Physical avalanche noise characterization on EVT silicon is still pending.)*
+              whenever BLE TX is active. <em>(Physical avalanche noise characterization on EVT silicon is still pending.)</em>
             </div>
           </details>
           <details class="faq-item">
@@ -979,11 +986,11 @@
     <div class="container">
       <div class="footer-grid">
         <div class="footer-col">
-          <div class="brand" style="margin-bottom:0.85rem;">
-            <span class="brand-mark"><span class="brand-dot"></span></span>
+          <div class="brand footer-brand">
+            <span class="brand-mark" aria-hidden="true"><span class="brand-dot"></span></span>
             <span>ZEMIZDAT</span>
           </div>
-          <p style="margin:0;max-width:34ch;line-height:1.6;">
+          <p class="footer-blurb">
             Open-hardware pocket broadcast node for resilient, server-free text circulation.
             Hosted at <strong>alphasort.com</strong> with zero analytics, zero tracking cookies, self-hosted
             WOFF2 fonts, and zero third-party network calls.
@@ -1002,20 +1009,20 @@
         <div class="footer-col">
           <h5>Open Engineering</h5>
           <ul>
-            <li><a href="https://github.com/danindiana/zemizdat" target="_blank" rel="noopener">GitHub Repository ↗</a></li>
-            <li><a href="https://github.com/danindiana/zemizdat/releases/tag/v0.9.3" target="_blank" rel="noopener">v0.9.3 Release Bundles ↗</a></li>
-            <li><a href="https://github.com/danindiana/zemizdat/tree/main/zb_es4" target="_blank" rel="noopener">ZB-ES-4 Hardware &amp; Firmware ↗</a></li>
-            <li><a href="https://github.com/danindiana/zemizdat/tree/main/arduino/Zemizdat" target="_blank" rel="noopener">Arduino IDE Library (Zemizdat) ↗</a></li>
-            <li><a href="https://github.com/danindiana/zemizdat/blob/main/datasheets/README.md" target="_blank" rel="noopener">Component Datasheets ↗</a></li>
+            <li><a href="https://github.com/danindiana/zemizdat" target="_blank" rel="noopener noreferrer">GitHub Repository ↗</a></li>
+            <li><a href="https://github.com/danindiana/zemizdat/releases/tag/v0.9.3" target="_blank" rel="noopener noreferrer">v0.9.3 Release Bundles ↗</a></li>
+            <li><a href="https://github.com/danindiana/zemizdat/tree/main/zb_es4" target="_blank" rel="noopener noreferrer">ZB-ES-4 Hardware &amp; Firmware ↗</a></li>
+            <li><a href="https://github.com/danindiana/zemizdat/tree/main/arduino/Zemizdat" target="_blank" rel="noopener noreferrer">Arduino IDE Library (Zemizdat) ↗</a></li>
+            <li><a href="https://github.com/danindiana/zemizdat/blob/main/datasheets/README.md" target="_blank" rel="noopener noreferrer">Component Datasheets ↗</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h5>Policies &amp; Trust</h5>
           <ul>
             <li><a href="#policies">Privacy, Terms &amp; Refund Policy</a></li>
-            <li><a href="https://github.com/danindiana/zemizdat/blob/main/SECURITY.md" target="_blank" rel="noopener">Security Policy &amp; Contact ↗</a></li>
-            <li><a href="https://github.com/danindiana/zemizdat/blob/main/LICENSING.md" target="_blank" rel="noopener">CERN-OHL-P &amp; Apache-2.0 ↗</a></li>
-            <li><a href="https://github.com/danindiana/zemizdat/blob/main/zb2/manufacturing/CERTIFICATION_AND_COMPLIANCE.md" target="_blank" rel="noopener">FCC / CE / UN 38.3 Plan ↗</a></li>
+            <li><a href="https://github.com/danindiana/zemizdat/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security Policy &amp; Contact ↗</a></li>
+            <li><a href="https://github.com/danindiana/zemizdat/blob/main/LICENSING.md" target="_blank" rel="noopener noreferrer">CERN-OHL-P &amp; Apache-2.0 ↗</a></li>
+            <li><a href="https://github.com/danindiana/zemizdat/blob/main/zb2/manufacturing/CERTIFICATION_AND_COMPLIANCE.md" target="_blank" rel="noopener noreferrer">FCC / CE / UN 38.3 Plan ↗</a></li>
             <li><a href="/keybase.txt">Keybase Domain Proof</a></li>
           </ul>
         </div>
@@ -1030,9 +1037,9 @@
 
   <!-- Slide-out Reservation Bag Drawer -->
   <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true" aria-label="Reservation bag">
+  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle" aria-hidden="true" inert>
     <div class="drawer-head">
-      <h3>RESERVATION BAG // BATCH 0</h3>
+      <h3 id="cartDrawerTitle">RESERVATION BAG // BATCH 0</h3>
       <button class="icon-close" id="closeCartBtn" type="button" aria-label="Close bag">✕</button>
     </div>
     <div class="drawer-body" id="cartItems"></div>
@@ -1040,7 +1047,7 @@
       <div class="summary-row"><span>Subtotal</span><span class="mono" id="cartSubtotal">$0</span></div>
       <div class="summary-row"><span>Est. Shipping (UN 3481)</span><span class="mono" id="cartShipping">$0</span></div>
       <div class="summary-row total"><span>Estimated Total</span><span id="cartTotal">$0 USD</span></div>
-      <button class="btn btn-primary" id="openCheckoutBtn" type="button" style="width:100%;margin-top:0.85rem;" disabled>
+      <button class="btn btn-primary btn-full" id="openCheckoutBtn" type="button" disabled>
         Proceed to Stripe Checkout →
       </button>
       <div class="stripe-note">Staged checkout · No charge today until Stripe live keys are activated</div>
@@ -1048,7 +1055,7 @@
   </aside>
 
   <!-- Stripe-Ready Checkout / Reservation Modal -->
-  <div class="modal-wrap" id="checkoutModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+  <div class="modal-wrap" id="checkoutModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle" inert>
     <div class="modal-card">
       <div class="drawer-head">
         <h3 id="checkoutTitle">STRIPE CHECKOUT // BATCH 0</h3>
@@ -1057,12 +1064,12 @@
       <form class="modal-body" id="checkoutForm">
         <div class="stripe-status-box">
           <strong>STRIPE CHECKOUT STAGED (NO PAYMENT CAPTURED)</strong>
-          Live Stripe payment links / Checkout Sessions will activate once Gate 0 silicon validation
-          clears. Configure <code>js/stripe-config.js</code> to flip live in 60 seconds, or export your
-          Batch 0 reservation manifest below.
+          Live Stripe Checkout Sessions will activate only after EVT/DVT silicon verification,
+          regulatory compliance, and final landed-cost pricing clear. Configure <code>js/stripe-config.js</code>
+          to flip live, or export your Batch 0 reservation manifest below.
         </div>
 
-        <div class="mono" id="modalOrderSummary" style="font-size:0.82rem;color:var(--text-primary)"></div>
+        <div class="mono modal-summary" id="modalOrderSummary"></div>
 
         <div class="field">
           <label for="checkoutEmail">Contact Email (optional — kept strictly in your local JSON)</label>
@@ -1081,12 +1088,12 @@
         </div>
 
         <div>
-          <div class="mono" style="font-size:0.7rem;color:var(--text-muted);margin-bottom:0.4rem;">RESERVATION PAYLOAD (STRIPE-READY SCHEMA)</div>
+          <div class="mono manifest-label">RESERVATION PAYLOAD (STRIPE-READY SCHEMA)</div>
           <pre class="manifest-pre" id="reservationManifest"></pre>
         </div>
 
-        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
-          <button class="btn btn-primary" type="submit" style="flex:1;">Generate / Dispatch Checkout</button>
+        <div class="action-row">
+          <button class="btn btn-primary btn-flex" type="submit">Generate / Dispatch Checkout</button>
           <button class="btn btn-ghost" id="copyManifestBtn" type="button">Copy JSON</button>
           <button class="btn btn-ghost" id="downloadManifestBtn" type="button">Download</button>
         </div>

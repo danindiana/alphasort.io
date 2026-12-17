@@ -11,13 +11,17 @@
 
   const ctx = crowdCanvas.getContext("2d");
   const cctx = cfoCanvas.getContext("2d");
+  if (!ctx || !cctx) return;
+
+  const reducedMotionQuery = window.matchMedia
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : { matches: false };
 
   const state = {
     mode: "COURIER", // "COURIER" | "LISTEN"
     cfoTrim: true,
     pamphletGen: 1,
     txCount: 0,
-    sessionIdx: 1,
     nodes: [],
     pulses: [],
     cfoHistory: [],
@@ -32,9 +36,12 @@
   const M_LINK = document.getElementById("metricLink");
   const CFO_READOUT = document.getElementById("cfoReadout");
 
+  let lastReachedText = "";
+  let lastTxText = "";
+
   function resizeCanvas(canvas, cssHeight) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = canvas.parentElement.clientWidth || 640;
+    const w = Math.max(240, canvas.clientWidth || canvas.parentElement.clientWidth || 640);
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(cssHeight * dpr);
     const context = canvas.getContext("2d");
@@ -44,11 +51,6 @@
 
   let crowdDim = resizeCanvas(crowdCanvas, 360);
   let cfoDim = resizeCanvas(cfoCanvas, 215);
-
-  window.addEventListener("resize", () => {
-    crowdDim = resizeCanvas(crowdCanvas, 360);
-    cfoDim = resizeCanvas(cfoCanvas, 215);
-  });
 
   function initNodes() {
     state.nodes = [];
@@ -60,7 +62,7 @@
         id: i,
         isSelf,
         role: isSelf ? state.mode : isCourier ? "COURIER" : "LISTEN",
-        x: isSelf ? crowdDim.w * 0.28 : 45 + Math.random() * (crowdDim.w - 90),
+        x: isSelf ? crowdDim.w * 0.28 : 45 + Math.random() * Math.max(40, crowdDim.w - 90),
         y: isSelf ? crowdDim.h * 0.5 : 40 + Math.random() * (crowdDim.h - 80),
         vx: (Math.random() - 0.5) * 0.65,
         vy: (Math.random() - 0.5) * 0.65,
@@ -84,40 +86,66 @@
     }
   }
 
+  function pushCfoPoint() {
+    if (state.cfoHistory.length === 0) return;
+    state.cfoHistory.shift();
+    state.cfoHistory.push({
+      session: state.cfoHistory[state.cfoHistory.length - 1].session + 1,
+      fixedPpm: 7.4 + (Math.random() - 0.5) * 0.45,
+      trimPpm: (Math.random() - 0.5) * 29.0,
+    });
+  }
+
   function updateUI() {
     if (MODE_COURIER_BTN) {
-      MODE_COURIER_BTN.classList.toggle("active", state.mode === "COURIER");
+      const isCourier = state.mode === "COURIER";
+      MODE_COURIER_BTN.classList.toggle("active", isCourier);
+      MODE_COURIER_BTN.setAttribute("aria-pressed", String(isCourier));
     }
     if (MODE_LISTEN_BTN) {
-      MODE_LISTEN_BTN.classList.toggle("active-listen", state.mode === "LISTEN");
+      const isListen = state.mode === "LISTEN";
+      MODE_LISTEN_BTN.classList.toggle("active-listen", isListen);
+      MODE_LISTEN_BTN.setAttribute("aria-pressed", String(isListen));
     }
     if (CFO_TOGGLE_BTN) {
       CFO_TOGGLE_BTN.classList.toggle("active", state.cfoTrim);
+      CFO_TOGGLE_BTN.setAttribute("aria-pressed", String(state.cfoTrim));
       CFO_TOGGLE_BTN.textContent = state.cfoTrim ? "zm_cfo: ON (±15 ppm)" : "zm_cfo: OFF (Fixed XTAL)";
     }
     if (M_LINK) {
+      M_LINK.classList.remove("metric-green", "metric-amber", "metric-signal");
       if (state.mode === "LISTEN") {
         M_LINK.textContent = "0.00 (Silent)";
-        M_LINK.style.color = "#2ee59d";
+        M_LINK.classList.add("metric-green");
       } else if (state.cfoTrim) {
         M_LINK.textContent = "~0.06 (Near chance)";
-        M_LINK.style.color = "#ffb020";
+        M_LINK.classList.add("metric-amber");
       } else {
         M_LINK.textContent = "~0.54 (Linkable)";
-        M_LINK.style.color = "#ff4d1a";
+        M_LINK.classList.add("metric-signal");
       }
     }
     if (CFO_READOUT) {
-      CFO_READOUT.textContent = state.cfoTrim
-        ? "Per-session INTCAP redraw: W = ±15 ppm inside ±50 ppm BLE limit"
-        : "Fixed crystal offset (~+7.4 ppm): SDR observer links sightings";
+      if (state.mode === "LISTEN") {
+        CFO_READOUT.textContent = "LISTEN mode (I5 interlock): 0 RF transmissions — SDR observer detects nothing";
+      } else {
+        CFO_READOUT.textContent = state.cfoTrim
+          ? "Per-session INTCAP redraw: W = ±15 ppm inside ±50 ppm BLE limit"
+          : "Fixed crystal offset (~+7.4 ppm): SDR observer links sightings";
+      }
     }
+  }
+
+  function renderOnce() {
+    drawCrowd(0);
+    drawCfo();
   }
 
   function setMode(nextMode) {
     state.mode = nextMode;
     if (state.nodes[0]) state.nodes[0].role = nextMode;
     updateUI();
+    if (!rafId) renderOnce();
   }
 
   if (MODE_COURIER_BTN) MODE_COURIER_BTN.addEventListener("click", () => setMode("COURIER"));
@@ -126,6 +154,7 @@
     CFO_TOGGLE_BTN.addEventListener("click", () => {
       state.cfoTrim = !state.cfoTrim;
       updateUI();
+      if (!rafId) renderOnce();
     });
   }
   if (PUBLISH_BTN) {
@@ -134,23 +163,20 @@
       state.nodes.forEach((n) => {
         n.hasGen = n.isSelf || n.id === 1 ? state.pamphletGen : 0;
       });
-      // Also advance a CFO session redraw point
-      state.cfoHistory.shift();
-      state.cfoHistory.push({
-        session: state.cfoHistory[state.cfoHistory.length - 1].session + 1,
-        fixedPpm: 7.4 + (Math.random() - 0.5) * 0.45,
-        trimPpm: (Math.random() - 0.5) * 29.0,
-      });
+      if (state.mode === "COURIER") {
+        pushCfoPoint();
+      }
+      if (!rafId) renderOnce();
     });
   }
 
-  initNodes();
-  seedCfoHistory();
-  updateUI();
+  window.addEventListener("resize", () => {
+    crowdDim = resizeCanvas(crowdCanvas, 360);
+    cfoDim = resizeCanvas(cfoCanvas, 215);
+    if (!rafId) renderOnce();
+  });
 
-  let frame = 0;
-
-  function drawCrowd() {
+  function drawCrowd(stepScale) {
     const { w, h } = crowdDim;
     ctx.clearRect(0, 0, w, h);
 
@@ -172,17 +198,19 @@
 
     const range = Math.min(135, Math.max(95, w * 0.2));
 
-    // Update node motion & trigger anonymous broadcasts
+    // Update node motion & trigger anonymous broadcasts (dt-normalized to 60 fps baseline)
     for (const n of state.nodes) {
-      n.x += n.vx;
-      n.y += n.vy;
-      if (n.x < 26 || n.x > w - 26) n.vx *= -1;
-      if (n.y < 26 || n.y > h - 26) n.vy *= -1;
+      if (stepScale > 0) {
+        n.x += n.vx * stepScale;
+        n.y += n.vy * stepScale;
+        if (n.x < 26 || n.x > w - 26) n.vx *= -1;
+        if (n.y < 26 || n.y > h - 26) n.vy *= -1;
+      }
       n.x = Math.max(24, Math.min(w - 24, n.x));
       n.y = Math.max(24, Math.min(h - 24, n.y));
 
-      if (n.role === "COURIER" && n.hasGen === state.pamphletGen) {
-        n.cooldown -= 1;
+      if (stepScale > 0 && n.role === "COURIER" && n.hasGen === state.pamphletGen) {
+        n.cooldown -= stepScale;
         if (n.cooldown <= 0) {
           n.cooldown = 75 + Math.floor(Math.random() * 55);
           state.pulses.push({ x: n.x, y: n.y, r: 8, maxR: range, alpha: 0.75, fromSelf: n.isSelf });
@@ -201,8 +229,10 @@
     // Draw RF broadcast pulses
     for (let i = state.pulses.length - 1; i >= 0; i--) {
       const p = state.pulses[i];
-      p.r += 2.2;
-      p.alpha *= 0.965;
+      if (stepScale > 0) {
+        p.r += 2.2 * stepScale;
+        p.alpha *= Math.pow(0.965, stepScale);
+      }
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
       ctx.strokeStyle = p.fromSelf
@@ -236,12 +266,23 @@
         ctx.stroke();
         ctx.font = "600 10px 'JetBrains Mono', monospace";
         ctx.fillStyle = "#f4f2ec";
-        ctx.fillText(`YOU (${n.role})`, n.x + 13, n.y + 4);
+        const label = `YOU (${n.role})`;
+        const labelW = ctx.measureText(label).width;
+        const labelX = n.x + 13 + labelW > w - 8 ? Math.max(8, n.x - 13 - labelW) : n.x + 13;
+        ctx.fillText(label, labelX, n.y + 4);
       }
     }
 
-    if (M_REACHED) M_REACHED.textContent = `${reached}/${state.nodes.length} nodes`;
-    if (M_TX) M_TX.textContent = state.mode === "LISTEN" ? "0 TX (Silent)" : `${state.txCount} anon adv`;
+    const reachedText = `${reached}/${state.nodes.length} nodes`;
+    if (M_REACHED && reachedText !== lastReachedText) {
+      lastReachedText = reachedText;
+      M_REACHED.textContent = reachedText;
+    }
+    const txText = state.mode === "LISTEN" ? "0 TX (Silent)" : `${state.txCount} anon adv`;
+    if (M_TX && txText !== lastTxText) {
+      lastTxText = txText;
+      M_TX.textContent = txText;
+    }
   }
 
   function drawCfo() {
@@ -250,11 +291,11 @@
 
     const padX = 56;
     const padY = 22;
-    const plotW = w - padX - 18;
+    const plotW = Math.max(40, w - padX - 18);
     const plotH = h - padY * 2;
     const midY = padY + plotH / 2;
 
-    // Bluetooth +/-50 ppm outer limit band (scaled to +/-35 ppm display window)
+    // Bluetooth +/-50 ppm outer limit band (scaled to +/-30 ppm display window)
     const yFromPpm = (ppm) => midY - (ppm / 30) * (plotH / 2);
 
     // +/-15 ppm target W band
@@ -277,8 +318,15 @@
       cctx.strokeStyle = r.color;
       cctx.stroke();
       cctx.setLineDash([]);
-      cctx.fillStyle = "#6c7484";
+      cctx.fillStyle = "#8d96a8";
       cctx.fillText(r.label, 4, y + 3);
+    }
+
+    if (state.mode === "LISTEN") {
+      cctx.fillStyle = "#2ee59d";
+      const msg = plotW < 220 ? "0 TX — SILENT (LISTEN)" : "NO RF EMISSIONS — SDR SEES NOTHING (LISTEN)";
+      cctx.fillText(msg, padX + 8, midY - 10);
+      return;
     }
 
     // Plot session CFO points
@@ -309,27 +357,89 @@
       cctx.lineWidth = 1.4;
       cctx.strokeRect(padX - 2, fy - 8, plotW + 4, 16);
       cctx.fillStyle = "#ff4d1a";
-      cctx.fillText("SDR FINGERPRINT LOCK (+7.4 ppm)", padX + 8, fy - 12);
+      const lockMsg = plotW < 210 ? "SDR LOCK (+7.4 ppm)" : "SDR FINGERPRINT LOCK (+7.4 ppm)";
+      cctx.fillText(lockMsg, padX + 8, fy - 12);
     } else {
       cctx.fillStyle = "#2ee59d";
-      cctx.fillText("UNCORRELATED PER-SESSION CFO", padX + 8, padY + 11);
+      const okMsg = plotW < 210 ? "UNCORRELATED CFO" : "UNCORRELATED PER-SESSION CFO";
+      cctx.fillText(okMsg, padX + 8, padY + 11);
     }
   }
 
-  function tick() {
-    frame += 1;
-    drawCrowd();
-    if (frame % 140 === 0) {
-      state.cfoHistory.shift();
-      state.cfoHistory.push({
-        session: state.cfoHistory[state.cfoHistory.length - 1].session + 1,
-        fixedPpm: 7.4 + (Math.random() - 0.5) * 0.45,
-        trimPpm: (Math.random() - 0.5) * 29.0,
-      });
+  let rafId = null;
+  let lastTs = 0;
+  let cfoAccumMs = 0;
+  let isVisible = true;
+
+  function shouldAnimate() {
+    return isVisible && !document.hidden && !reducedMotionQuery.matches;
+  }
+
+  function startLoop() {
+    if (rafId !== null || !shouldAnimate()) return;
+    lastTs = performance.now();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function stopLoop() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function tick(ts) {
+    if (!shouldAnimate()) {
+      rafId = null;
+      return;
+    }
+    const dtMs = Math.min(50, Math.max(0, ts - lastTs));
+    lastTs = ts;
+    const stepScale = dtMs / (1000 / 60);
+
+    drawCrowd(stepScale);
+    if (state.mode === "COURIER") {
+      cfoAccumMs += dtMs;
+      if (cfoAccumMs >= 2300) {
+        cfoAccumMs = 0;
+        pushCfoPoint();
+      }
     }
     drawCfo();
-    requestAnimationFrame(tick);
+    rafId = requestAnimationFrame(tick);
   }
 
-  requestAnimationFrame(tick);
+  if ("IntersectionObserver" in window) {
+    const simSection = document.getElementById("simulator") || crowdCanvas;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries.some((e) => e.isIntersecting);
+        if (shouldAnimate()) startLoop();
+        else stopLoop();
+      },
+      { threshold: 0.05 }
+    );
+    obs.observe(simSection);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (shouldAnimate()) startLoop();
+    else stopLoop();
+  });
+
+  if (typeof reducedMotionQuery.addEventListener === "function") {
+    reducedMotionQuery.addEventListener("change", () => {
+      if (shouldAnimate()) startLoop();
+      else {
+        stopLoop();
+        renderOnce();
+      }
+    });
+  }
+
+  initNodes();
+  seedCfoHistory();
+  updateUI();
+  renderOnce();
+  startLoop();
 })();
