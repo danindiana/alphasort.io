@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZEMIZDAT — Open-Hardware Broadcast Nodes (ZB-2) &amp; Entropy Sources (ZB-ES-4)</title>
-  <meta name="description" content="ZEMIZDAT open hardware: ZB-2 pocket BLE 5.4 pamphlet broadcast node and ZB-ES-4 zero-wireless auditable discrete differential avalanche hardware entropy source. CERN-OHL-P-2.0." />
+  <title>ZEMIZDAT — Pocket Broadcast Nodes (ZB-2) &amp; Enhanced Security Flagship (ZB-ES-4)</title>
+  <meta name="description" content="ZEMIZDAT open hardware: ZB-2 pocket BLE 5.4 pamphlet broadcast node and ZB-ES-4 Enhanced Security Generation-4 flagship combining full ZB-2 hardware with an isolated auditable Dual-TRNG (discrete differential avalanche + STM32U5). CERN-OHL-P-2.0." />
   <meta property="og:title" content="ZEMIZDAT ZB-2 — Pocket Broadcast Node" />
   <meta property="og:description" content="Zero servers. Zero accounts. Zero serial numbers. Publish in the crowd, vanish from the air. Open-source hardware built on Nordic nRF54L15." />
   <meta property="og:type" content="website" />
@@ -20,8 +20,8 @@
 <body>
   <!-- Pre-EVT Honesty Banner -->
   <div class="top-banner">
-    <strong>NEW CATEGORY &amp; BATCH 0 RESERVATIONS</strong> — <code>v0.7.0</code> introduces <strong>ZB-ES-4 Auditable Hardware Entropy Source</strong> (zero wireless · discrete avalanche + STM32U5) alongside <strong>ZB-2</strong> (PCB Rev 0.3 w/ U6 IMU). Pre-EVT; silicon verification precedes manufacturing.
-    <a href="https://github.com/danindiana/zemizdat/releases/tag/v0.7.0" target="_blank" rel="noopener">Inspect v0.7.0 Release →</a>
+    <strong>ENHANCED SECURITY FLAGSHIP &amp; BATCH 0 RESERVATIONS</strong> — <code>v0.8.0</code> debuts <strong>ZB-ES-4 Rev 0.2</strong> (everything in ZB-2 + isolated Dual-TRNG: discrete avalanche + STM32U5) alongside <strong>ZB-2</strong> (PCB Rev 0.3 w/ U6 IMU). Pre-EVT; silicon verification precedes manufacturing.
+    <a href="https://github.com/danindiana/zemizdat/releases/tag/v0.8.0" target="_blank" rel="noopener">Inspect v0.8.0 Release →</a>
   </div>
 
   <!-- Sticky Architectural Header -->
@@ -37,7 +37,7 @@
         <a href="#why">ZB-2 Node</a>
         <a href="#simulator">RF Lab</a>
         <a href="#hardware">ZB-2 CAD</a>
-        <a href="#entropy-sources">ZB-ES-4 Entropy</a>
+        <a href="#entropy-sources">ZB-ES-4 Flagship</a>
         <a href="#shop">Store</a>
         <a href="#specs">Specs</a>
         <a href="#transparency">Roadmap</a>
@@ -59,7 +59,7 @@
       <div class="container hero-grid">
         <div>
           <div class="eyebrow">
-            <span>●</span> Open Hardware · CERN-OHL-P-2.0 · Pre-EVT v0.7.0
+            <span>●</span> Open Hardware · CERN-OHL-P-2.0 · Pre-EVT v0.8.0
           </div>
           <h1>
             Publish in the crowd.<br />
@@ -105,11 +105,11 @@
         </a>
         <a class="category-card cat-new" href="#entropy-sources">
           <div>
-            <div class="cat-kicker">CATEGORY 02 // NEW · HARDWARE ENTROPY SOURCES</div>
+            <div class="cat-kicker">CATEGORY 02 // ENHANCED SECURITY FLAGSHIP (GEN 4)</div>
             <h3>ZEMIZDAT ZB-ES-4</h3>
-            <p>Zero wireless · Discrete differential avalanche + STM32U5 · NIST SP 800-90B · From $89</p>
+            <p>Full ZB-2 (BL54L15 · LiPo · microSD · IMU) + Isolated Dual-TRNG (Avalanche + STM32U5) · From $139</p>
           </div>
-          <img src="assets/img/hero-zbes4.jpg" alt="ZEMIZDAT ZB-ES-4 Hardware Entropy Source" />
+          <img src="assets/img/hero-zbes4.jpg" alt="ZEMIZDAT ZB-ES-4 Enhanced Security Pocket Broadcast Node with Dual-TRNG" />
         </a>
       </div>
     </div>
@@ -408,73 +408,77 @@
       </div>
     </section>
 
-    <!-- NEW PRODUCT CATEGORY: HARDWARE ENTROPY SOURCES (ZB-ES-4) -->
+    <!-- NEW PRODUCT CATEGORY: ENHANCED SECURITY POCKET NODES (ZB-ES-4) -->
     <section class="band" id="entropy-sources">
       <div class="container">
         <div class="section-header">
-          <div class="section-kicker">04B // NEW PRODUCT CATEGORY · HARDWARE ENTROPY SOURCES</div>
-          <h2>ZEMIZDAT ZB-ES-4: Physically auditable true randomness.</h2>
+          <div class="section-kicker">04B // ENHANCED SECURITY FLAGSHIP · GENERATION 4 (ZB-ES-4)</div>
+          <h2>ZEMIZDAT ZB-ES-4: Everything in ZB-2 — plus an auditable Dual-TRNG.</h2>
           <p>
-            Built on the ZEMIZDAT open-hardware lineage for enhanced cryptographic protection — with
-            <strong>zero wireless silicon</strong>. ZB-ES-4 pairs a fully discrete, electrically
-            inspectable differential avalanche noise circuit (following Lampert et al., Stanford SING Lab)
-            with an independent <strong>STM32U575RIT6</strong> hardware TRNG, SHA-512/SHA-256
-            conditioning, and continuous NIST SP 800-90B fail-closed health enforcement over wired SPI.
+            <strong>ES</strong> stands for <em>Enhanced Security</em>, and <strong>4</strong> because it
+            skips a generation. ZB-ES-4 Rev 0.2 integrates the complete <strong>ZB-2 pocket broadcast
+            node</strong> (Ezurio BL54L15 BLE 5.4, 1200 mAh LiPo + nPM1300, 8 MB SPI NOR, push-push
+            microSD, ST LSM6DSV16X 6-axis IMU, guarded keys &amp; emergency wipe) together with an
+            isolated, <code>LOADSW2</code>-power-gated <strong>Dual-TRNG coprocessor</strong> pairing a
+            discrete differential avalanche circuit (Lampert et al., Stanford SING Lab) and an
+            independent <strong>STM32U575RIT6</strong> hardware TRNG over internal wired SPI.
           </p>
         </div>
 
         <div class="hw-tabs" role="tablist" aria-label="ZB-ES-4 hardware views">
           <button class="hw-tab active" data-es4-view="hero" type="button">01. Studio Render</button>
-          <button class="hw-tab" data-es4-view="exploded" type="button">02. Exploded Rev 0.1</button>
-          <button class="hw-tab" data-es4-view="pcb" type="button">03. Matte ENIG PCB (3D)</button>
-          <button class="hw-tab" data-es4-view="enclosure" type="button">04. OpenSCAD Enclosure</button>
-          <button class="hw-tab" data-es4-view="cutaway" type="button">05. Audit Window Cutaway</button>
+          <button class="hw-tab" data-es4-view="exploded" type="button">02. Exploded Rev 0.2</button>
+          <button class="hw-tab" data-es4-view="pcb" type="button">03. PCB Top (Avalanche + BL54L15)</button>
+          <button class="hw-tab" data-es4-view="pcb_bottom" type="button">04. PCB Bottom (microSD + PMIC + IMU)</button>
+          <button class="hw-tab" data-es4-view="internal" type="button">05. Internal LiPo &amp; RF Layout</button>
+          <button class="hw-tab" data-es4-view="enclosure" type="button">06. OpenSCAD Exploded</button>
+          <button class="hw-tab" data-es4-view="cutaway" type="button">07. Guarded Controls Cutaway</button>
         </div>
 
         <div class="hw-grid">
           <div class="hw-viewport">
-            <img id="es4ViewportImg" src="assets/img/hero-zbes4.jpg" alt="ZEMIZDAT ZB-ES-4 matte obsidian hardware entropy source showing clear audit window over discrete avalanche core" />
+            <img id="es4ViewportImg" src="assets/img/hero-zbes4.jpg" alt="ZEMIZDAT ZB-ES-4 Rev 0.2 matte obsidian enhanced security pocket node with clear audit window over discrete avalanche core" />
             <div class="hw-caption">
-              <span id="es4CapLeft">ZB-ES-4 STUDIO RENDER: 70 × 50 × 18 mm PA12 shell · Clear polycarbonate audit window · Guarded WIPE · ZERO wireless</span>
-              <span id="es4CapRight">CERN-OHL-P-2.0 · Pre-EVT v0.7.0</span>
+              <span id="es4CapLeft">ZB-ES-4 REV 0.2 STUDIO RENDER: 82 × 88 × 21 mm PA12 shell · Clear Audit Window · Guarded USER/WAKE · Captive TPU Cover</span>
+              <span id="es4CapRight">CERN-OHL-P-2.0 · Pre-EVT v0.8.0</span>
             </div>
           </div>
 
           <div class="component-list">
             <div class="component-card">
               <div class="component-card-head">
-                <h4>Discrete Differential Avalanche Core</h4>
-                <span class="ref">PRIMARY · &lt; 25 PARTS</span>
+                <h4>Domain A: Complete ZB-2 Rev 0.3 Pocket Node</h4>
+                <span class="ref">U1 · U2 · U3 · U6 · J2</span>
               </div>
-              <p>Matched reverse-biased <code>MMBT3904</code> NPN pair (<code>Q1/Q2</code>) fed by a quiet <code>12.2 V</code> boost (<code>U3 TPS61040</code>) into a 4.5 ns differential comparator (<code>U4 TLV3501</code>) in a <code>~1.45 cm²</code> guarded bay with live oscilloscope pads (<code>TP1–TP5</code>) under a snap-in clear audit window.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/DESIGN.md" target="_blank" rel="noopener">Lampert et al. Core &amp; Schematic ↗</a>
+              <p>Full <strong>Ezurio BL54L15</strong> (nRF54L15 BLE 5.4 + <code>INTCAP</code> re-trim) in the far NE RF keep-out, <strong>nPM1300</strong> PMIC + <strong>1200 mAh 103040 LiPo</strong>, <strong>8 MB SPI NOR</strong>, push-push <strong>microSD</strong> (<code>J2</code>), <strong>ST LSM6DSV16X</strong> 6-axis IMU (<code>U6</code>), USB-C + VBUS-only <code>CP2102N</code>, and eyes-free <code>USER + WAKE</code> emergency wipe.</p>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/DESIGN.md" target="_blank" rel="noopener">Dual-Domain Architecture Spec ↗</a>
             </div>
 
             <div class="component-card">
               <div class="component-card-head">
-                <h4>STM32U575RIT6 Controller &amp; TRNG</h4>
-                <span class="ref">SECONDARY · NO RADIO</span>
+                <h4>Domain B Primary: Discrete Differential Avalanche Core</h4>
+                <span class="ref">Q2/Q3 · U8 · U9 · TP1–5</span>
               </div>
-              <p>Arm Cortex-M33 MCU combines its internal NIST SP 800-90B hardware TRNG with the external avalanche stream via vetted <strong>SHA-512</strong> (default) or <strong>SHA-256</strong> conditioning, continuous RCT/APT health checks, and 14-bit ADC bias-rail monitoring.</p>
+              <p>Matched reverse-biased <code>MMBT3904</code> NPN pair (<code>Q2/Q3</code>) fed by a quiet <code>12.2 V</code> boost (<code>U8 TPS61040</code>) into a 4.5 ns differential comparator (<code>U9 TLV3501</code>) in a <code>~1.45 cm²</code> guarded NW bay with oscilloscope pads (<code>TP1–TP5</code>) under a flush snap-in clear polycarbonate Audit Window.</p>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/cad/README.md" target="_blank" rel="noopener">4-Layer KiCad 7 CAD (115 Parts · 0 DRC) ↗</a>
+            </div>
+
+            <div class="component-card">
+              <div class="component-card-head">
+                <h4>Domain B Secondary: STM32U575RIT6 + Power Gate</h4>
+                <span class="ref">U7 · LOADSW2 · SPI</span>
+              </div>
+              <p>Arm Cortex-M33 coprocessor with zero wireless peripherals blends its internal NIST SP 800-90B TRNG + avalanche stream via <strong>SHA-512/256</strong>, enforces continuous RCT/APT fail-closed health tests, feeds <code>U1</code> over internal wired <strong>SPI</strong> (tapped to <code>J5</code>), and is <code>LOADSW2</code>-gated to <strong>0 µA</strong> when idle.</p>
               <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/firmware/README.md" target="_blank" rel="noopener">Reproducible C99 Firmware ↗</a>
             </div>
 
             <div class="component-card">
               <div class="component-card-head">
-                <h4>Wired SPI + Physical SWD Interlock</h4>
-                <span class="ref">J1 · J2 · J3 · ZERO RF</span>
+                <h4>Physical Interlocks &amp; 82 × 88 × 21 mm Shell</h4>
+                <span class="ref">SW1–5 · 9 STLs</span>
               </div>
-              <p>Zero RF ICs, zero antennas. USB-C (<code>J2</code>) is strictly <strong>5 V power-only</strong> (<code>D+/D−</code> unconnected). Host entropy delivery runs over a keyed 2×5 SPI header (<code>J1</code>) with fail-closed <code>FAULT_N</code>; 10-pin SWD (<code>J3</code>) requires holding recessed <code>SW4 FW_UNLOCK</code>.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/cad/README.md" target="_blank" rel="noopener">4-Layer KiCad 7 CAD (0 DRC Errors) ↗</a>
-            </div>
-
-            <div class="component-card">
-              <div class="component-card-head">
-                <h4>Fail-Closed Health &amp; Instant Zeroize</h4>
-                <span class="ref">SP 800-90B · SW2 WIPE</span>
-              </div>
-              <p>Startup (&ge; 1,024 samples) and continuous RCT/APT faults immediately latch fail-closed, assert <code>FAULT_N</code>, and refuse output. Raw samples are exposed only when physically holding recessed <code>SW3 RAW_DIAG</code>. Zero persistent secret storage; guarded vermilion <code>SW2 WIPE</code> zeroes SRAM.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/enclosure/ENCLOSURE_SPEC.md" target="_blank" rel="noopener">OpenSCAD Shell &amp; 8 STLs ↗</a>
+              <p>Raw sample readout requires physically holding recessed <code>SW4 RAW_DIAG</code>; coprocessor SWD (<code>J6</code>) requires holding recessed <code>SW5 FW_UNLOCK</code>. Zero persistent secrets. Support-free OpenSCAD shell keeps LiPo <code>≥ 31 mm</code> clear of the NE RF antenna with captive 95A TPU port &amp; seam seals.</p>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/enclosure/ENCLOSURE_SPEC.md" target="_blank" rel="noopener">OpenSCAD Shell &amp; 9 STLs ↗</a>
             </div>
           </div>
         </div>
@@ -516,10 +520,10 @@
                 <td>High at logic level</td>
               </tr>
               <tr class="highlight-row">
-                <td>ZEMIZDAT ZB-ES-4 (Custom Discrete + STM32U5)</td>
-                <td>Matched differential avalanche + internal TRNG (SHA-512/256)</td>
-                <td>External MCU (physically locked SWD, reproducible builds)</td>
-                <td>Very High — single-sided SMT, clear audit window &amp; TP1–TP5 scope pads</td>
+                <td>ZEMIZDAT ZB-ES-4 (Full ZB-2 + Isolated Discrete Avalanche &amp; STM32U5)</td>
+                <td>Matched differential avalanche + internal TRNG (SHA-512/256, LOADSW2 gated)</td>
+                <td>Isolated STM32U5 coprocessor (physically locked SWD, reproducible builds)</td>
+                <td>Very High — clear audit window, TP1–TP5 scope pads &amp; J5 SPI bench tap</td>
               </tr>
             </tbody>
           </table>
@@ -529,11 +533,12 @@
           <strong>Engineering Honesty &amp; EVT Characterization Mandate:</strong> Passing statistical
           randomness tests alone does not establish cryptographic unpredictability. Following the
           Stanford SING Lab discrete differential avalanche methodology (~1.45 cm² footprint, &lt; 25
-          core components, ~25 ms PRNG seed target), ZB-ES-4 Rev 0.1 is currently <strong>pre-EVT
+          core components, ~25 ms PRNG seed target), ZB-ES-4 Rev 0.2 is currently <strong>pre-EVT
           (not yet fabricated)</strong>. Before any production cryptographic trust, EVT boards must
           complete full characterization against <strong>temperature extremes (−20 °C to +70 °C)</strong>,
           <strong>supply voltage variation &amp; glitching</strong>, <strong>near-field EMI/RF injection</strong>,
-          and <strong>deliberate physical manipulation</strong> — see our public
+          <strong>BLE-TX vs. avalanche coexistence (<code>CHAR-COEX</code>)</strong>, and
+          <strong>deliberate physical manipulation</strong> — see our public
           <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/CHARACTERIZATION_PLAN.md" target="_blank" rel="noopener" style="color:var(--accent-signal);">Characterization Plan ↗</a>.
         </div>
       </div>
@@ -556,7 +561,7 @@
         <div class="cat-filter-bar" role="tablist" aria-label="Filter store by product category">
           <button class="cat-filter-btn active" type="button" data-shop-cat="all">All Categories (5 SKUs)</button>
           <button class="cat-filter-btn" type="button" data-shop-cat="broadcast">01. Pocket Broadcast Nodes (ZB-2)</button>
-          <button class="cat-filter-btn" type="button" data-shop-cat="entropy">02. Hardware Entropy Sources (ZB-ES-4)</button>
+          <button class="cat-filter-btn" type="button" data-shop-cat="entropy">02. Enhanced Security Flagship (ZB-ES-4)</button>
         </div>
 
         <!-- Finish Selector -->
@@ -651,52 +656,52 @@
           </article>
         </div>
 
-        <!-- Category 02: Hardware Entropy Sources (ZB-ES-4) -->
+        <!-- Category 02: Enhanced Security Pocket Nodes (ZB-ES-4) -->
         <div class="sku-grid-2">
           <!-- SKU 4 -->
           <article class="sku-card featured" data-cat="entropy">
-            <span class="sku-badge">NEW CATEGORY</span>
+            <span class="sku-badge">GEN 4 FLAGSHIP</span>
             <div class="sku-thumb">
-              <img src="assets/img/hero-zbes4.jpg" alt="ZEMIZDAT ZB-ES-4 Auditable Hardware Entropy Source" />
+              <img src="assets/img/hero-zbes4.jpg" alt="ZEMIZDAT ZB-ES-4 Enhanced Security Pocket Broadcast Node with Dual-TRNG" />
             </div>
             <div class="sku-body">
-              <div class="sku-kicker">HARDWARE ENTROPY · SKU: ZBES4-UNIT-01</div>
-              <h3>ZB-ES-4 Hardware Entropy Source</h3>
+              <div class="sku-kicker">ENHANCED SECURITY · SKU: ZBES4-UNIT-01</div>
+              <h3>ZB-ES-4 Enhanced Security Node</h3>
               <div class="sku-price">
-                <span class="amount">$89</span>
-                <span class="unit">USD EST. · ZERO WIRELESS</span>
+                <span class="amount">$139</span>
+                <span class="unit">USD EST. · FULL ZB-2 + DUAL-TRNG</span>
               </div>
               <ul class="sku-features">
-                <li>1× Assembled ZB-ES-4 (60 × 40 mm 4-layer matte-black ENIG PCB)</li>
-                <li>Discrete differential avalanche core + STM32U575RIT6 TRNG + SHA-512</li>
-                <li>70 × 50 × 18 mm PA12 enclosure w/ flush snap-in clear polycarbonate audit window</li>
-                <li>Keyed 2×5 SPI host ribbon cable + 95A TPU USB-C 5V port dust plug</li>
-                <li>Reproducible open-source C99 firmware · NIST SP 800-90B · Zero serials</li>
+                <li>1× Assembled ZB-ES-4 Rev 0.2 (72 × 44 mm 4-layer matte-obsidian ENIG PCB)</li>
+                <li>Complete ZB-2 hardware: Ezurio BL54L15 BLE 5.4, 1200 mAh NTC LiPo, 8 MB NOR, microSD &amp; U6 IMU</li>
+                <li>Isolated LOADSW2-gated Dual-TRNG: Discrete avalanche core + STM32U575RIT6 + SHA-512</li>
+                <li>82 × 88 × 21 mm PA12 pocket shell w/ clear Audit Window, guarded USER/WAKE &amp; captive TPU seals</li>
+                <li>Reproducible C99 firmware · NIST SP 800-90B · Eyes-free wipe · Zero serials</li>
               </ul>
-              <button class="btn btn-primary" type="button" data-add-sku="zbes4-unit">Add ZB-ES-4 Entropy Source — $89</button>
+              <button class="btn btn-primary" type="button" data-add-sku="zbes4-unit">Add ZB-ES-4 Flagship Node — $139</button>
             </div>
           </article>
 
           <!-- SKU 5 -->
           <article class="sku-card" data-cat="entropy">
             <div class="sku-thumb">
-              <img src="assets/img/zbes4-pcb-3d.png" alt="ZEMIZDAT ZB-ES-4 Auditor Bench Kit matte ENIG PCB" />
+              <img src="assets/img/zbes4-pcb-3d.png" alt="ZEMIZDAT ZB-ES-4 Rev 0.2 Auditor Bench Kit matte ENIG PCB" />
             </div>
             <div class="sku-body">
-              <div class="sku-kicker">HARDWARE ENTROPY · SKU: ZBES4-AUDIT-02</div>
+              <div class="sku-kicker">ENHANCED SECURITY · SKU: ZBES4-AUDIT-02</div>
               <h3>ZB-ES-4 Auditor Bench Kit</h3>
               <div class="sku-price">
-                <span class="amount">$129</span>
+                <span class="amount">$189</span>
                 <span class="unit">USD EST. · FOR LAB CHARACTERIZATION</span>
               </div>
               <ul class="sku-features">
-                <li>1× Assembled ZB-ES-4 unit with snap-in clear audit window</li>
-                <li>1× Unenclosed bare ZB-ES-4 Rev 0.1 PCB for thermal/EMI/oscilloscope bench testing</li>
-                <li>10-pin 1.27 mm Cortex SWD debug ribbon + keyed 2×5 SPI host ribbon</li>
+                <li>1× Assembled ZB-ES-4 Rev 0.2 pocket node with flush snap-in clear Audit Window</li>
+                <li>1× Unenclosed bare ZB-ES-4 Rev 0.2 PCB for thermal / EMI / CHAR-COEX oscilloscope testing</li>
+                <li>10-pin 1.27 mm Cortex ES_SWD &amp; J5 ES_SPI tap ribbons + 4-pin BL54L15 SWD cable</li>
                 <li>Spring-loaded probe clips for live <code>TP1–TP5</code> avalanche &amp; bias verification</li>
                 <li>Full open-source characterization scripts &amp; NIST SP 800-90B diagnostic guide</li>
               </ul>
-              <button class="btn btn-ghost" type="button" data-add-sku="zbes4-auditor">Add Auditor Bench Kit — $129</button>
+              <button class="btn btn-ghost" type="button" data-add-sku="zbes4-auditor">Add Auditor Bench Kit — $189</button>
             </div>
           </article>
         </div>
@@ -727,7 +732,7 @@
         <div class="section-header">
           <div class="section-kicker">06 // TECHNICAL SPECIFICATION</div>
           <h2>Every rail, pin, and protocol parameter — published.</h2>
-          <p>Zero mystery silicon. Every value below matches the verified <code>v0.7.0</code> CAD (ZB-2 PCB Rev 0.3 / Shell Rev 0.4 + ZB-ES-4 Rev 0.1), firmware, and turnkey BOMs.</p>
+          <p>Zero mystery silicon. Every value below matches the verified <code>v0.8.0</code> CAD (ZB-2 PCB Rev 0.3 / Shell Rev 0.4 + ZB-ES-4 Rev 0.2), firmware, and turnkey BOMs.</p>
         </div>
 
         <div class="specs-table-wrap">
@@ -758,8 +763,8 @@
                 <td><strong>60.0 × 67.5 × 20.4 mm</strong> (Rev 0.4, CERN-OHL-P-2.0, 100% support-free 3D printable), non-conductive matte PA12 (EVT) / PETG-PLA (DIY) / UL94 V-0 PC-ABS (PVT), fastener-free top face, 4× bottom-entry M2×10 screws into heat-set inserts or captive hex nuts (≥ 12.73 mm clear of RF keep-out), optional captive 95A TPU USB-C/microSD dust cover &amp; perimeter seam gasket, dual S-bend battery &amp; USB-C strain relief, flush lanyard bar, zero serials.</td>
               </tr>
               <tr>
-                <th>ZB-ES-4 Companion Entropy Module</th>
-                <td><strong>Zero wireless</strong> (no RF IC, no antenna; USB-C 5 V power-only). Primary discrete differential avalanche core (<code>Q1/Q2 MMBT3904</code>, <code>U3 TPS61040</code> 12.2 V boost, <code>U4 TLV3501</code> 4.5 ns comparator, <code>TP1–TP5</code> audit pads) + secondary <code>STM32U575RIT6</code> NIST SP 800-90B TRNG, SHA-512/SHA-256 conditioning, startup/continuous RCT+APT fail-closed SPI (<code>J1</code>), physically locked SWD (<code>J3/SW4</code>), <code>60 × 40 mm</code> 4-layer matte-obsidian ENIG PCB (<code>0</code> DRC errors), <code>70 × 50 × 18 mm</code> PA12 enclosure w/ clear audit window.</td>
+                <th>ZB-ES-4 Enhanced Security Flagship</th>
+                <td><strong>All-in-one ZB-2 Rev 0.3 + Isolated Dual-TRNG</strong> on a <code>72 × 44 mm</code> 4-layer matte-obsidian ENIG PCB (<code>114</code> populated / <code>115</code> total parts, <code>0</code> DRC errors). Domain A carries full <code>BL54L15</code> BLE 5.4, <code>nPM1300</code> + <code>1200 mAh</code> LiPo, <code>8 MB</code> NOR, push-push <code>microSD</code>, and <code>U6 LSM6DSV16X</code> IMU. Domain B (<code>LOADSW2</code>-gated to 0 µA idle, zero wireless inside entropy domain) pairs a discrete differential avalanche core (<code>Q2/Q3 MMBT3904</code>, <code>U8 TPS61040</code> 12.2 V boost, <code>U9 TLV3501</code> comparator, <code>TP1–TP5</code> pads) with <code>U7 STM32U575RIT6</code> NIST SP 800-90B TRNG + SHA-512/256 over internal wired SPI (<code>J5</code> tap), physically locked SWD (<code>J6/SW5</code>), <code>82 × 88 × 21 mm</code> PA12 pocket shell w/ clear Audit Window &amp; captive TPU seals.</td>
               </tr>
               <tr>
                 <th>Software &amp; Verification</th>
@@ -780,7 +785,7 @@
           <p>
             We refuse to fake hardware specs or sell vaporware. All software, formal models, KiCad CAD,
             enclosure STLs, and turnkey CM RFQ packages for both <strong>ZB-2</strong> and <strong>ZB-ES-4</strong>
-            are public and CI-tested at <code>v0.7.0</code>.
+            are public and CI-tested at <code>v0.8.0</code>.
             No PCB has been fabricated yet until Gate 0 / EVT silicon characterization passes.
           </p>
         </div>
@@ -818,7 +823,7 @@
           </div>
           <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
             <a class="btn btn-ghost" href="https://github.com/danindiana/zemizdat" target="_blank" rel="noopener">View GitHub Repo ↗</a>
-            <a class="btn btn-primary" href="https://github.com/danindiana/zemizdat/releases/tag/v0.7.0" target="_blank" rel="noopener">Download v0.7.0 Release Bundle ↗</a>
+            <a class="btn btn-primary" href="https://github.com/danindiana/zemizdat/releases/tag/v0.8.0" target="_blank" rel="noopener">Download v0.8.0 Release Bundle ↗</a>
           </div>
         </div>
       </div>
@@ -860,15 +865,18 @@
             </div>
           </details>
           <details class="faq-item">
-            <summary>Why does ZB-ES-4 combine a discrete avalanche circuit with an STM32U5 TRNG — and have zero wireless?</summary>
+            <summary>How does ZB-ES-4 combine full ZB-2 radio hardware with an isolated Dual-TRNG?</summary>
             <div class="faq-answer">
-              Integrated chip TRNGs are opaque silicon blocks you cannot probe with an oscilloscope.
-              ZB-ES-4 pairs a fully discrete, single-sided differential avalanche core (inspired by
-              Lampert et al., Stanford SING Lab, inspectable live through the snap-in clear audit window
-              at <code>TP1–TP5</code>) with the independent <code>STM32U575RIT6</code> hardware TRNG,
-              conditioned via SHA-512/SHA-256 under NIST SP 800-90B RCT+APT fail-closed monitoring.
-              Omitting all wireless silicon and disconnecting USB-C data lines eliminates remote attack
-              surfaces while serving entropy over deterministic wired SPI.
+              ZB-ES-4 (*Enhanced Security, Generation 4*) puts the complete ZB-2 Rev 0.3 broadcast node
+              (<code>BL54L15</code> BLE 5.4, <code>1200 mAh</code> LiPo, <code>8 MB</code> NOR, <code>microSD</code>,
+              <code>U6</code> IMU) and an independent Dual-TRNG coprocessor on one <code>72 × 44 mm</code>
+              board with strict physical and power isolation: the <code>BL54L15</code> radio sits in the
+              far-east RF keep-out, while the discrete differential avalanche core (<code>Q2/Q3/U8/U9</code>
+              + <code>TP1–TP5</code> under the clear Audit Window) and <code>STM32U575RIT6</code> sit in a
+              <code>LOADSW2</code>-power-gated northwest bay with zero wireless peripherals. When idle or
+              transmitting BLE, Domain B is powered off (<code>0 µA</code>); when entropy is needed,
+              <code>U1</code> wakes <code>U7</code> for ~25 ms and pulls NIST SP 800-90B validated,
+              SHA-512 conditioned seeds over deterministic internal SPI.
             </div>
           </details>
           <details class="faq-item">
@@ -877,7 +885,7 @@
               Yes. Every KiCad schematic, 4-layer Gerber archive, OpenSCAD enclosure model, STL mesh,
               multi-source Master BOM/AVL, and verification test script for both ZB-2 and ZB-ES-4 is
               released under permissive open licenses (CERN-OHL-P-2.0 and Apache-2.0). Download the
-              complete fabrication bundles directly from the <code>v0.7.0</code> GitHub Release.
+              complete fabrication bundles directly from the <code>v0.8.0</code> GitHub Release.
             </div>
           </details>
           <details class="faq-item">
@@ -915,7 +923,7 @@
             <li><a href="#shop">ZB-2 Pocket Node</a></li>
             <li><a href="#shop">ZB-2 Courier Duo</a></li>
             <li><a href="#shop">ZB-2 Field &amp; Lab Kit</a></li>
-            <li><a href="#entropy-sources">ZB-ES-4 Entropy Source (New)</a></li>
+            <li><a href="#entropy-sources">ZB-ES-4 Enhanced Security Flagship</a></li>
             <li><a href="#specs">Technical Specs</a></li>
           </ul>
         </div>
@@ -923,7 +931,7 @@
           <h5>Open Engineering</h5>
           <ul>
             <li><a href="https://github.com/danindiana/zemizdat" target="_blank" rel="noopener">GitHub Repository ↗</a></li>
-            <li><a href="https://github.com/danindiana/zemizdat/releases/tag/v0.7.0" target="_blank" rel="noopener">v0.7.0 Release Bundles ↗</a></li>
+            <li><a href="https://github.com/danindiana/zemizdat/releases/tag/v0.8.0" target="_blank" rel="noopener">v0.8.0 Release Bundles ↗</a></li>
             <li><a href="https://github.com/danindiana/zemizdat/tree/main/zb_es4" target="_blank" rel="noopener">ZB-ES-4 Hardware &amp; Firmware ↗</a></li>
             <li><a href="https://github.com/danindiana/zemizdat/blob/main/datasheets/README.md" target="_blank" rel="noopener">Component Datasheets ↗</a></li>
           </ul>
@@ -941,7 +949,7 @@
 
       <div class="footer-bottom">
         <span>© 2026 ZEMIZDAT / ALPHASORT.COM · HARDWARE DESIGN CERN-OHL-P-2.0</span>
-        <span>SPEC v0.7.0 · PRE-EVT HARDWARE · ZERO COOKIES</span>
+        <span>SPEC v0.8.0 · PRE-EVT HARDWARE · ZERO COOKIES</span>
       </div>
     </div>
   </footer>
