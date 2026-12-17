@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZEMIZDAT — Pocket Broadcast Nodes (ZB-2) &amp; Enhanced Security Flagship (ZB-ES-4)</title>
   <meta name="description" content="ZEMIZDAT open hardware: ZB-2 pocket BLE 5.4 pamphlet broadcast node and ZB-ES-4 Enhanced Security Generation-4 flagship combining full ZB-2 hardware with an isolated auditable Dual-TRNG (discrete differential avalanche + STM32U5). CERN-OHL-P-2.0." />
-  <meta property="og:title" content="ZEMIZDAT ZB-2 — Pocket Broadcast Node" />
-  <meta property="og:description" content="Zero servers. Zero accounts. Zero serial numbers. Publish in the crowd, vanish from the air. Open-source hardware built on Nordic nRF54L15." />
+  <meta property="og:title" content="ZEMIZDAT — ZB-2 &amp; ZB-ES-4 Open-Hardware Pocket Broadcast Nodes" />
+  <meta property="og:description" content="Zero servers. Zero accounts. Zero serial numbers. ZB-2 BLE 5.4 pocket broadcast node &amp; ZB-ES-4 Enhanced Security flagship with isolated Dual-TRNG. CERN-OHL-P-2.0." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.alphasort.com/" />
   <meta property="og:image" content="https://www.alphasort.com/assets/img/hero-zb2.jpg" />
@@ -15,13 +15,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css?v=0.8.4" />
 </head>
 <body>
   <!-- Pre-EVT Honesty Banner -->
   <div class="top-banner">
-    <strong>ENHANCED SECURITY FLAGSHIP &amp; BATCH 0 RESERVATIONS</strong> — <code>v0.8.0</code> debuts <strong>ZB-ES-4 Rev 0.2</strong> (everything in ZB-2 + isolated Dual-TRNG: discrete avalanche + STM32U5) alongside <strong>ZB-2</strong> (PCB Rev 0.3 w/ U6 IMU). Pre-EVT; silicon verification precedes manufacturing.
-    <a href="https://github.com/danindiana/zemizdat/releases/tag/v0.8.0" target="_blank" rel="noopener">Inspect v0.8.0 Release →</a>
+    <strong>ENHANCED SECURITY FLAGSHIP &amp; BATCH 0 RESERVATIONS</strong> — <code>v0.8.1</code> debuts <strong>ZB-ES-4 Rev 0.3</strong> (everything in ZB-2 + isolated Dual-TRNG in a solid guarded shell) alongside <strong>ZB-2</strong> (PCB Rev 0.3 w/ U6 IMU). Pre-EVT; silicon verification precedes manufacturing.
+    <a href="https://github.com/danindiana/zemizdat/releases/tag/v0.8.1" target="_blank" rel="noopener">Inspect v0.8.1 Release →</a>
   </div>
 
   <!-- Sticky Architectural Header -->
@@ -59,7 +59,7 @@
       <div class="container hero-grid">
         <div>
           <div class="eyebrow">
-            <span>●</span> Open Hardware · CERN-OHL-P-2.0 · Pre-EVT v0.8.0
+            <span>●</span> Open Hardware · CERN-OHL-P-2.0 · Pre-EVT v0.8.1
           </div>
           <h1>
             Publish in the crowd.<br />
@@ -319,7 +319,7 @@
             <img id="hwViewportImg" src="assets/img/zb2-exploded.jpg" alt="ZEMIZDAT ZB-2 Rev 0.3 exploded hardware parts diagram with U6 LSM6DSV16X 6-axis IMU" />
             <div class="hw-caption">
               <span id="hwCapLeft">REV 0.3 ARCHITECTURE: 4-layer ENIG PCB + BL54L15 + nPM1300 + U6 LSM6DSV16X IMU + 8 MB NOR</span>
-              <span id="hwCapRight">CERN-OHL-P-2.0 · Pre-EVT v0.6.0</span>
+              <span id="hwCapRight">CERN-OHL-P-2.0 · Pre-EVT v0.8.1</span>
             </div>
           </div>
 
@@ -440,7 +440,7 @@
             <img id="es4ViewportImg" src="assets/img/hero-zbes4.jpg?v=0.8.3" alt="ZEMIZDAT ZB-ES-4 Rev 0.3 matte obsidian enhanced security pocket node with solid deck and smooth 3-sided guarded controls" />
             <div class="hw-caption">
               <span id="es4CapLeft">ZB-ES-4 REV 0.3 STUDIO RENDER: 82 × 88 × 21 mm solid PA12 shell · 1:1 aligned guarded USER/WAKE · Captive TPU Cover</span>
-              <span id="es4CapRight">CERN-OHL-P-2.0 · Pre-EVT v0.8.0</span>
+              <span id="es4CapRight">CERN-OHL-P-2.0 · Pre-EVT v0.8.1</span>
             </div>
           </div>
 
@@ -732,7 +732,7 @@
         <div class="section-header">
           <div class="section-kicker">06 // TECHNICAL SPECIFICATION</div>
           <h2>Every rail, pin, and protocol parameter — published.</h2>
-          <p>Zero mystery silicon. Every value below matches the verified <code>v0.8.0</code> CAD (ZB-2 PCB Rev 0.3 / Shell Rev 0.4 + ZB-ES-4 Rev 0.2), firmware, and turnkey BOMs.</p>
+          <p>Zero mystery silicon. Every value below matches the verified <code>v0.8.1</code> CAD (ZB-2 PCB Rev 0.3 / Shell Rev 0.4 + ZB-ES-4 PCB Rev 0.2 / Shell Rev 0.3), firmware, and turnkey BOMs.</p>
         </div>
 
         <div class="specs-table-wrap">
@@ -785,7 +785,7 @@
           <p>
             We refuse to fake hardware specs or sell vaporware. All software, formal models, KiCad CAD,
             enclosure STLs, and turnkey CM RFQ packages for both <strong>ZB-2</strong> and <strong>ZB-ES-4</strong>
-            are public and CI-tested at <code>v0.8.0</code>.
+            are public and CI-tested at <code>v0.8.1</code>.
             No PCB has been fabricated yet until Gate 0 / EVT silicon characterization passes.
           </p>
         </div>
@@ -799,7 +799,7 @@
           <div class="gate-card">
             <span class="gate-status">PHASE 1 · EVT (10 u)</span>
             <h4>Lab Spin &amp; Bench Proof</h4>
-            <p>Close 2 open PCB nets &amp; BL54L15 DXF check; build 10 boards (MHF4 + trace antenna); measure real CFO linking (E-RF2), power (E6), and 10k flash power cuts (E7).</p>
+            <p>Confirm Ezurio BL54L15 DXF land pattern; spin 10 EVT boards (ZB-2 + ZB-ES-4); measure real CFO linking (E-RF2), power (E6), 10k flash power cuts (E7), and BLE/avalanche coexistence (CHAR-COEX).</p>
           </div>
           <div class="gate-card">
             <span class="gate-status">PHASE 2 · DVT (50 u)</span>
@@ -823,7 +823,7 @@
           </div>
           <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
             <a class="btn btn-ghost" href="https://github.com/danindiana/zemizdat" target="_blank" rel="noopener">View GitHub Repo ↗</a>
-            <a class="btn btn-primary" href="https://github.com/danindiana/zemizdat/releases/tag/v0.8.0" target="_blank" rel="noopener">Download v0.8.0 Release Bundle ↗</a>
+            <a class="btn btn-primary" href="https://github.com/danindiana/zemizdat/releases/tag/v0.8.1" target="_blank" rel="noopener">Download v0.8.1 Release Bundle ↗</a>
           </div>
         </div>
       </div>
@@ -885,7 +885,7 @@
               Yes. Every KiCad schematic, 4-layer Gerber archive, OpenSCAD enclosure model, STL mesh,
               multi-source Master BOM/AVL, and verification test script for both ZB-2 and ZB-ES-4 is
               released under permissive open licenses (CERN-OHL-P-2.0 and Apache-2.0). Download the
-              complete fabrication bundles directly from the <code>v0.8.0</code> GitHub Release.
+              complete fabrication bundles directly from the <code>v0.8.1</code> GitHub Release.
             </div>
           </details>
           <details class="faq-item">
@@ -931,7 +931,7 @@
           <h5>Open Engineering</h5>
           <ul>
             <li><a href="https://github.com/danindiana/zemizdat" target="_blank" rel="noopener">GitHub Repository ↗</a></li>
-            <li><a href="https://github.com/danindiana/zemizdat/releases/tag/v0.8.0" target="_blank" rel="noopener">v0.8.0 Release Bundles ↗</a></li>
+            <li><a href="https://github.com/danindiana/zemizdat/releases/tag/v0.8.1" target="_blank" rel="noopener">v0.8.1 Release Bundles ↗</a></li>
             <li><a href="https://github.com/danindiana/zemizdat/tree/main/zb_es4" target="_blank" rel="noopener">ZB-ES-4 Hardware &amp; Firmware ↗</a></li>
             <li><a href="https://github.com/danindiana/zemizdat/blob/main/datasheets/README.md" target="_blank" rel="noopener">Component Datasheets ↗</a></li>
           </ul>
@@ -949,7 +949,7 @@
 
       <div class="footer-bottom">
         <span>© 2026 ZEMIZDAT / ALPHASORT.COM · HARDWARE DESIGN CERN-OHL-P-2.0</span>
-        <span>SPEC v0.8.0 · PRE-EVT HARDWARE · ZERO COOKIES</span>
+        <span>SPEC v0.8.1 · PRE-EVT HARDWARE · ZERO COOKIES</span>
       </div>
     </div>
   </footer>
@@ -1022,8 +1022,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/stripe-config.js?v=0.8.3"></script>
-  <script src="js/simulator.js?v=0.8.3"></script>
-  <script src="js/store.js?v=0.8.3"></script>
+  <script src="js/stripe-config.js?v=0.8.4"></script>
+  <script src="js/simulator.js?v=0.8.4"></script>
+  <script src="js/store.js?v=0.8.4"></script>
 </body>
 </html>

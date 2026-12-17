@@ -60,7 +60,7 @@
       src: "assets/img/zb2-exploded.jpg",
       alt: "ZEMIZDAT ZB-2 Rev 0.3 exploded hardware parts diagram with U6 LSM6DSV16X 6-axis IMU",
       left: "REV 0.3 ARCHITECTURE: 4-layer ENIG PCB + BL54L15 + nPM1300 + U6 LSM6DSV16X IMU + 8 MB NOR",
-      right: "CERN-OHL-P-2.0 · Pre-EVT v0.6.0",
+      right: "CERN-OHL-P-2.0 · Pre-EVT v0.8.1",
     },
     pcb: {
       src: "assets/img/zb2-pcb-3d.png",
@@ -111,7 +111,7 @@
       src: "assets/img/hero-zbes4.jpg?v=0.8.3",
       alt: "ZEMIZDAT ZB-ES-4 Rev 0.3 matte obsidian enhanced security pocket node with solid deck and smooth 3-sided guarded controls",
       left: "ZB-ES-4 REV 0.3 STUDIO RENDER: 82 × 88 × 21 mm solid PA12 shell · 1:1 aligned guarded USER/WAKE · Captive TPU Cover",
-      right: "CERN-OHL-P-2.0 · Pre-EVT v0.8.0",
+      right: "CERN-OHL-P-2.0 · Pre-EVT v0.8.1",
     },
     shell_iso: {
       src: "assets/img/zbes4-cad-iso.png?v=0.8.3",
@@ -343,7 +343,7 @@
 
     if (!cartItemsEl) return;
     if (cart.length === 0) {
-      cartItemsEl.innerHTML = `<div class="cart-empty">Your Batch 0 reservation bag is empty.<br><br>Select a ZB-2 kit to configure your hardware order.</div>`;
+      cartItemsEl.innerHTML = `<div class="cart-empty">Your Batch 0 reservation bag is empty.<br><br>Select a ZB-2 or ZB-ES-4 kit to configure your hardware order.</div>`;
       return;
     }
 
@@ -386,7 +386,7 @@
     return {
       product: "ZEMIZDAT Hardware",
       batch: "Batch-0-PreEVT",
-      release_spec: "v0.8.0",
+      release_spec: "v0.8.1",
       currency: "USD",
       region,
       email: email || "(not provided)",
