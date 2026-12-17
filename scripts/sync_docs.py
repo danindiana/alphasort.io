@@ -601,7 +601,7 @@ def render_page(
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'none'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <link rel="stylesheet" href="../css/fonts.css?v={SITE_VERSION}" />
-  <link rel="stylesheet" href="../css/styles.css?v={SITE_VERSION}" />
+  <link rel="stylesheet" href="../css/styles.css?v={SITE_VERSION}-1" />
   <link rel="stylesheet" href="../css/docs.css?v={SITE_VERSION}" />
 </head>
 <body>

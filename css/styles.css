@@ -98,6 +98,7 @@ code {
 
 img {
   max-width: 100%;
+  height: auto;
   display: block;
 }
 
@@ -418,6 +419,7 @@ button:disabled {
 
 .hero-media img {
   width: 100%;
+  height: auto;
   aspect-ratio: 3 / 2;
   object-fit: cover;
 }
@@ -960,6 +962,14 @@ canvas#cfoCanvas {
   overflow: hidden;
   border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-card);
+  background: #050608;
+}
+
+.editorial-photo img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
 }
 
 .editorial-checklist {
