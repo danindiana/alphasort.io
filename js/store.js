@@ -29,7 +29,7 @@
       id: "zbes4-unit",
       name: "ZB-ES-4 Enhanced Security Node",
       price: 139,
-      img: "assets/img/hero-zbes4.jpg?v=rev03",
+      img: "assets/img/hero-zbes4.jpg?v=0.8.3",
       meta: "Full ZB-2 (BL54L15 · LiPo · microSD · IMU) + Isolated Dual-TRNG · Solid PA12 Shell",
     },
     "zbes4-auditor": {
@@ -108,52 +108,46 @@
 
   const ES4_VIEWS = {
     hero: {
-      src: "assets/img/hero-zbes4.jpg?v=rev03",
+      src: "assets/img/hero-zbes4.jpg?v=0.8.3",
       alt: "ZEMIZDAT ZB-ES-4 Rev 0.3 matte obsidian enhanced security pocket node with solid deck and smooth 3-sided guarded controls",
       left: "ZB-ES-4 REV 0.3 STUDIO RENDER: 82 × 88 × 21 mm solid PA12 shell · 1:1 aligned guarded USER/WAKE · Captive TPU Cover",
       right: "CERN-OHL-P-2.0 · Pre-EVT v0.8.0",
     },
     shell_iso: {
-      src: "assets/img/zbes4-cad-iso.png?v=rev03",
+      src: "assets/img/zbes4-cad-iso.png?v=0.8.3",
       alt: "ZEMIZDAT ZB-ES-4 Rev 0.3 OpenSCAD assembled solid-deck pocket enclosure showing non-overlapping 3-sided guarded buttons and 4 LED pipes",
       left: "REV 0.3 SOLID SHELL (CAD): 82 × 88 × 21 mm continuous top deck (no acrylic window) · 1:1 aligned SW1–SW5 & LED1–LED4",
       right: "Support-free 3D printable",
     },
     pcb: {
-      src: "assets/img/zbes4-pcb-3d.png?v=rev03",
+      src: "assets/img/zbes4-pcb-3d.png?v=0.8.3",
       alt: "ZEMIZDAT ZB-ES-4 Rev 0.2 KiCad 7 3D matte-black ENIG PCB top isometric render",
       left: "KICAD 7 PCB TOP (REV 0.2): 72 × 44 mm 4-layer · 115 parts · NW Avalanche Core + U7 STM32U5 + NE BL54L15 · 0 DRC errors",
       right: "Gerbers + 11.3 MB STEP in repo",
     },
     pcb_bottom: {
-      src: "assets/img/zbes4-pcb-bottom.png?v=rev03",
+      src: "assets/img/zbes4-pcb-bottom.png?v=0.8.3",
       alt: "ZEMIZDAT ZB-ES-4 Rev 0.2 KiCad 7 3D PCB bottom render showing microSD, nPM1300 PMIC, 8 MB NOR, U6 IMU, and J5 SPI tap",
       left: "KICAD 7 PCB BOTTOM (REV 0.2): Push-push microSD (J2) + nPM1300 (U2) + 8 MB NOR (U3) + U6 LSM6DSV16X IMU + J5 ES_SPI tap",
       right: "0 unconnected · 0 missing STEP",
     },
     internal: {
-      src: "assets/img/zbes4-cad-internal.png?v=rev03",
+      src: "assets/img/zbes4-cad-internal.png?v=0.8.3",
       alt: "ZEMIZDAT ZB-ES-4 Rev 0.3 internal layout showing PCB-North and 103040 LiPo-South RF isolation",
       left: "INTERNAL LAYOUT: PCB-North / 103040 LiPo-South · 5.0/4.8 mm RF air gaps · ≥ 31 mm LiPo→BL54L15 · S-bend wire relief",
       right: "OpenSCAD + 8 STLs in repo",
     },
     enclosure: {
-      src: "assets/img/zbes4-cad-exploded.png?v=rev03",
+      src: "assets/img/zbes4-cad-exploded.png?v=0.8.3",
       alt: "ZEMIZDAT ZB-ES-4 Rev 0.3 OpenSCAD parametric 3D-printable solid-deck pocket enclosure exploded view",
       left: "OPENSCAD EXPLODED (REV 0.3): 82 × 88 × 21 mm support-free solid shell (no window) · Zero-rattle plungers · 95A TPU seals",
       right: "8 manifold STLs verified",
     },
     cutaway: {
-      src: "assets/img/zbes4-cad-cutaway.png?v=rev03",
+      src: "assets/img/zbes4-cad-cutaway.png?v=0.8.3",
       alt: "ZEMIZDAT ZB-ES-4 Rev 0.3 OpenSCAD switch centerline cutaway proving 1:1 plunger-to-KMR2 alignment",
       left: "BUTTON ALIGNMENT CUTAWAY: Exact 1:1 KMR2 alignment · Stepped 45° zero-rattle plungers · Non-overlapping 3-sided guards",
       right: "Pocket-safe + eyes-free wipe",
-    },
-    print_plate: {
-      src: "assets/img/zbes4-cad-print-plate.png?v=rev03",
-      alt: "ZEMIZDAT ZB-ES-4 Rev 0.3 OpenSCAD flat-bed support-free 3D print plate showing bottom shell, inverted solid top shell, and 4 stepped button caps",
-      left: "SUPPORT-FREE PRINT PLATE: Flat-bed bottom shell + inverted solid top deck + 4× 45°-flared zero-rattle button plungers",
-      right: "FDM / MJF PA12 / SLA ready",
     },
   };
 
@@ -203,16 +197,16 @@
     });
   }
 
-  // Hardware Inspector tabs
+  // Hardware Inspector tabs (scoped strictly to [data-hw-view] so ZB-ES-4 tabs stay independent!)
   const hwImg = document.getElementById("hwViewportImg");
   const hwCapLeft = document.getElementById("hwCapLeft");
   const hwCapRight = document.getElementById("hwCapRight");
-  document.querySelectorAll(".hw-tab").forEach((btn) => {
+  document.querySelectorAll("[data-hw-view]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const key = btn.dataset.hwView;
       const view = HW_VIEWS[key];
       if (!view || !hwImg) return;
-      document.querySelectorAll(".hw-tab").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll("[data-hw-view]").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       hwImg.src = view.src;
       hwImg.alt = view.alt;
@@ -392,7 +386,7 @@
     return {
       product: "ZEMIZDAT Hardware",
       batch: "Batch-0-PreEVT",
-      release_spec: "v0.7.0",
+      release_spec: "v0.8.0",
       currency: "USD",
       region,
       email: email || "(not provided)",
