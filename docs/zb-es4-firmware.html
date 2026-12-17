@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZB-ES-4 Auditable Reproducible C99 Firmware — ZEMIZDAT Docs</title>
+  <meta name="description" content="SHA-512/SHA-256 conditioning, SP 800-90B-style RCT/APT health tests, fail-closed lockout, and ES4H bridge." />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#090a0d" />
+  <link rel="canonical" href="https://www.alphasort.com/docs/zb-es4-firmware.html" />
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'none'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <link rel="stylesheet" href="../css/fonts.css?v=0.9.3" />
+  <link rel="stylesheet" href="../css/styles.css?v=0.9.3" />
+  <link rel="stylesheet" href="../css/docs.css?v=0.9.3" />
+</head>
+<body>
+  <a class="skip-link" href="#doc-content">Skip to documentation</a>
+  <div class="top-banner">
+    <strong>PRE-EVT OPEN HARDWARE ARCHIVE (v0.9.3)</strong> — Self-hosted engineering mirror at <strong>www.alphasort.com</strong>. Zero trackers, zero third-party requests; silicon verification precedes manufacturing.
+    <a href="../index.html">Back to Storefront →</a>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true"><span class="brand-dot"></span></span>
+        <span>ZEMIZDAT</span>
+        <span class="brand-sub">DOCS MIRROR</span>
+      </a>
+      <nav class="nav-links" aria-label="Documentation shortcuts">
+        <a href="index.html">Archive Hub</a>
+        <a href="release-v0.9.3.html">v0.9.3 Release</a>
+        <a href="zb2-design.html">ZB-2</a>
+        <a href="zb-es4.html">ZB-ES-4</a>
+        <a href="zb2-bom.html">BOMs</a>
+        <a href="../index.html#shop">Store</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="doc-content" class="container">
+    <div class="doc-shell">
+      <aside class="doc-sidebar" aria-label="Documentation navigation">
+<div class="doc-nav-group">
+<div class="doc-nav-heading">Overview &amp; Releases</div>
+<ul class="doc-nav-list">
+<li><a href="index.html">Engineering Archive Hub</a></li>
+<li><a href="release-v0.9.3.html">v0.9.3 Release &amp; Evidence</a></li>
+</ul></div>
+<div class="doc-nav-group">
+<div class="doc-nav-heading">ZB-2 Pocket Node</div>
+<ul class="doc-nav-list">
+<li><a href="zb2-design.html">ZB-2 Architecture &amp; Power Tree</a></li>
+<li><a href="zb2-enclosure.html">ZB-2 Enclosure Spec (Rev 0.4)</a></li>
+<li><a href="zb2-printing.html">ZB-2 3D Printing &amp; DIY Guide</a></li>
+<li><a href="zb2-pcb-spec.html">ZB-2 PCB Fab &amp; SMT Spec</a></li>
+<li><a href="zb2-bom.html">ZB-2 Master BOM &amp; AVL (CSV)</a></li>
+<li><a href="zb2-cost-model.html">ZB-2 Landed Cost &amp; Margin Model</a></li>
+<li><a href="zb2-compliance.html">FCC / CE / UN 38.3 Compliance</a></li>
+</ul></div>
+<div class="doc-nav-group">
+<div class="doc-nav-heading">ZB-ES-4 Flagship</div>
+<ul class="doc-nav-list">
+<li><a href="zb-es4.html">ZB-ES-4 Overview</a></li>
+<li><a href="zb-es4-design.html">ZB-ES-4 Dual-Domain Design</a></li>
+<li><a href="zb-es4-characterization.html">EVT Characterization Plan</a></li>
+<li><a href="zb-es4-cad.html">ZB-ES-4 KiCad 7 PCB (Rev 0.2)</a></li>
+<li><a href="zb-es4-enclosure.html">ZB-ES-4 Enclosure Spec (Rev 0.3)</a></li>
+<li><a href="zb-es4-firmware.html" aria-current="page">ZB-ES-4 Reproducible Firmware</a></li>
+<li><a href="zb-es4-host-bridge.html">USB-C Desktop Entropy Bridge</a></li>
+<li><a href="zb-es4-pcb-spec.html">ZB-ES-4 PCB Fab &amp; SMT Spec</a></li>
+<li><a href="zb-es4-bom.html">ZB-ES-4 Master BOM &amp; AVL (CSV)</a></li>
+<li><a href="zb-es4-cost-model.html">ZB-ES-4 Landed Cost Model</a></li>
+</ul></div>
+<div class="doc-nav-group">
+<div class="doc-nav-heading">Protocol, Software &amp; Trust</div>
+<ul class="doc-nav-list">
+<li><a href="storage.html">Crash-Safe SPI NOR Storage</a></li>
+<li><a href="arduino-zemizdat.html">Arduino IDE Library (Zemizdat)</a></li>
+<li><a href="datasheets.html">Component Datasheets Index</a></li>
+<li><a href="licensing.html">Open Licenses (CERN-OHL-P)</a></li>
+<li><a href="security.html">Security Policy &amp; Disclosures</a></li>
+</ul></div>
+</aside>
+      <article class="doc-article">
+        <div class="doc-meta-bar">
+          <span>MIRRORED SPEC // zb_es4/firmware/README.md · v0.9.3</span>
+          <div class="doc-meta-actions"><a href="index.html">Archive Index</a> · <a href="../index.html">← Storefront</a></div>
+        </div>
+        <h1>ZB-ES-4 Auditable Reproducible C99 Firmware</h1>
+        <p>Open-source (<code>Apache-2.0</code>), zero-dependency C99 core implementing:</p>
+<ul><li><strong>Vetted Conditioning (<code>src/zbes4_sha512.[ch]</code>):</strong> Self-contained FIPS 180-4 <strong>SHA-512</strong> (default) and <strong>SHA-256</strong> conditioner plus compiler-proof <code>volatile</code> <code>zbes4_secure_zero()</code>.</li><li><strong>NIST SP 800-90B Health Monitor (<code>src/zbes4_health.[ch]</code>):</strong></li><li><strong>Repetition Count Test (RCT, §4.4.1):</strong> Cutoff <code>C = 41</code> (<code>H_min = 0.50</code>, <code>alpha = 2^-20</code>).</li><li><strong>Adaptive Proportion Test (APT, §4.4.2):</strong> Binary window <code>W = 1024</code>, cutoff <code>C = 795</code>.</li><li><strong>Startup gate (<code>≥ 1024</code> consecutive samples)</strong> on both sources + <code>V_BIAS</code> voltage window (<code>10.5–13.5 V</code>).</li><li><strong>Fail-Closed Dual-Source Core (<code>src/zbes4_core.[ch]</code>):</strong></li><li>Combines <strong><code>160</code> bytes (<code>1,280</code> raw bits)</strong> primary discrete avalanche (<code>640</code> bits min-entropy alone at <code>H_min = 0.50</code>, giving a <strong>+64-bit margin</strong> above SP 800-90B §3.1.5.1.1&#x27;s <code>576</code>-bit SHA-512 floor; noise source unmeasured until EVT) + <strong><code>64</code> bytes (<code>512</code> raw bits)</strong> <code>STM32U5</code> internal TRNG per conditioned block.</li><li><strong>Hardware-gated <code>RAW_DIAG</code> &amp; <code>SET_COND</code>:</strong> Both <code>CMD_READ_RAW_DIAG</code> and <code>CMD_SET_COND</code> return <code>ZBES4_RSP_ERR_LOCKED</code> unless physical switch <strong><code>SW4 (RAW_DIAG)</code></strong> is engaged (preventing unauthenticated SPI downgrade from SHA-512 to SHA-256).</li><li><strong>Zero persistent secret storage:</strong> All raw buffers reside strictly in volatile SRAM and are scrubbed immediately after each output block, fault, or <strong><code>ES_WIPE</code></strong> (<code>SW2 + SW3</code> wipe chord / <code>CMD_ZEROIZE</code>). <code>block_counter</code> is volatile per-session.</li><li><strong>Fail-closed &amp; distinct <code>WIPED</code> state:</strong> Any health, bias-rail, or peripheral fault latches <code>ZBES4_STATE_FAULT_LOCKED</code>, cuts <code>BOOST_EN</code>, asserts <strong><code>ES_FAULT_N</code></strong> LOW, scrubs SRAM, and outputs <code>0</code> entropy bytes; emergency wipe enters a distinct <code>ZBES4_STATE_WIPED</code> (<code>0xE5</code>) state distinguishable from hardware noise faults until reset/power-cycle.</li></ul>
+<h2>Running Host Tests &amp; Reproducibility Verification</h2>
+<pre><code>make -C zb_es4/firmware test
+make -C zb_es4/firmware repro-check</code></pre>
+<h2>Physically Controlled Target Firmware Updates (<code>U7 STM32U575RIT6</code>)</h2>
+<p>Because the entropy coprocessor domain (<code>U7</code>) has <strong>zero wireless peripherals</strong> and is isolated from <code>U1</code> (<code>BL54L15</code>) behind wired SPI + <code>nPM1300 LOADSW2</code>, its firmware cannot be updated remotely:</p>
+<ol><li>Power down the device, remove the 6 bottom M2 fasteners to open the solid pocket shell, and hold/engage recessed <strong><code>SW5 (FW_UNLOCK / BOOT0)</code></strong>.</li><li>Connect an SWD programmer (ST-LINK / J-Link / Black Magic Probe) to the internal 10-pin 1.27 mm Cortex header <strong><code>J6</code> (<code>ES_SWD</code>)</strong>.</li><li>Rebuild from pinned source with <code>SOURCE_DATE_EPOCH</code>, verify the image <code>SHA-256</code> against the signed release manifest, flash over SWD, release <code>SW5</code>, and verify <strong><code>LED3 (ES_OK)</code></strong> illuminates after cold-boot startup self-test.</li></ol>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>© 2026 ZEMIZDAT / WWW.ALPHASORT.COM · HARDWARE CERN-OHL-P-2.0 · FIRMWARE APACHE-2.0 · DOCS CC-BY-4.0</span>
+        <span>SPEC v0.9.3 · ZERO COOKIES · SELF-HOSTED MIRROR</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

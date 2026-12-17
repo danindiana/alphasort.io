@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZEMIZDAT Regulatory, Radio &amp; Battery Compliance Plan — ZEMIZDAT Docs</title>
+  <meta name="description" content="FCC Part 15, ISED, CE RED, UKCA, Bluetooth SIG, Ezurio INTCAP review, and UN 38.3 / UN 3481 plan." />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#090a0d" />
+  <link rel="canonical" href="https://www.alphasort.com/docs/zb2-compliance.html" />
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'none'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <link rel="stylesheet" href="../css/fonts.css?v=0.9.3" />
+  <link rel="stylesheet" href="../css/styles.css?v=0.9.3" />
+  <link rel="stylesheet" href="../css/docs.css?v=0.9.3" />
+</head>
+<body>
+  <a class="skip-link" href="#doc-content">Skip to documentation</a>
+  <div class="top-banner">
+    <strong>PRE-EVT OPEN HARDWARE ARCHIVE (v0.9.3)</strong> — Self-hosted engineering mirror at <strong>www.alphasort.com</strong>. Zero trackers, zero third-party requests; silicon verification precedes manufacturing.
+    <a href="../index.html">Back to Storefront →</a>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true"><span class="brand-dot"></span></span>
+        <span>ZEMIZDAT</span>
+        <span class="brand-sub">DOCS MIRROR</span>
+      </a>
+      <nav class="nav-links" aria-label="Documentation shortcuts">
+        <a href="index.html">Archive Hub</a>
+        <a href="release-v0.9.3.html">v0.9.3 Release</a>
+        <a href="zb2-design.html">ZB-2</a>
+        <a href="zb-es4.html">ZB-ES-4</a>
+        <a href="zb2-bom.html">BOMs</a>
+        <a href="../index.html#shop">Store</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="doc-content" class="container">
+    <div class="doc-shell">
+      <aside class="doc-sidebar" aria-label="Documentation navigation">
+<div class="doc-nav-group">
+<div class="doc-nav-heading">Overview &amp; Releases</div>
+<ul class="doc-nav-list">
+<li><a href="index.html">Engineering Archive Hub</a></li>
+<li><a href="release-v0.9.3.html">v0.9.3 Release &amp; Evidence</a></li>
+</ul></div>
+<div class="doc-nav-group">
+<div class="doc-nav-heading">ZB-2 Pocket Node</div>
+<ul class="doc-nav-list">
+<li><a href="zb2-design.html">ZB-2 Architecture &amp; Power Tree</a></li>
+<li><a href="zb2-enclosure.html">ZB-2 Enclosure Spec (Rev 0.4)</a></li>
+<li><a href="zb2-printing.html">ZB-2 3D Printing &amp; DIY Guide</a></li>
+<li><a href="zb2-pcb-spec.html">ZB-2 PCB Fab &amp; SMT Spec</a></li>
+<li><a href="zb2-bom.html">ZB-2 Master BOM &amp; AVL (CSV)</a></li>
+<li><a href="zb2-cost-model.html">ZB-2 Landed Cost &amp; Margin Model</a></li>
+<li><a href="zb2-compliance.html" aria-current="page">FCC / CE / UN 38.3 Compliance</a></li>
+</ul></div>
+<div class="doc-nav-group">
+<div class="doc-nav-heading">ZB-ES-4 Flagship</div>
+<ul class="doc-nav-list">
+<li><a href="zb-es4.html">ZB-ES-4 Overview</a></li>
+<li><a href="zb-es4-design.html">ZB-ES-4 Dual-Domain Design</a></li>
+<li><a href="zb-es4-characterization.html">EVT Characterization Plan</a></li>
+<li><a href="zb-es4-cad.html">ZB-ES-4 KiCad 7 PCB (Rev 0.2)</a></li>
+<li><a href="zb-es4-enclosure.html">ZB-ES-4 Enclosure Spec (Rev 0.3)</a></li>
+<li><a href="zb-es4-firmware.html">ZB-ES-4 Reproducible Firmware</a></li>
+<li><a href="zb-es4-host-bridge.html">USB-C Desktop Entropy Bridge</a></li>
+<li><a href="zb-es4-pcb-spec.html">ZB-ES-4 PCB Fab &amp; SMT Spec</a></li>
+<li><a href="zb-es4-bom.html">ZB-ES-4 Master BOM &amp; AVL (CSV)</a></li>
+<li><a href="zb-es4-cost-model.html">ZB-ES-4 Landed Cost Model</a></li>
+</ul></div>
+<div class="doc-nav-group">
+<div class="doc-nav-heading">Protocol, Software &amp; Trust</div>
+<ul class="doc-nav-list">
+<li><a href="storage.html">Crash-Safe SPI NOR Storage</a></li>
+<li><a href="arduino-zemizdat.html">Arduino IDE Library (Zemizdat)</a></li>
+<li><a href="datasheets.html">Component Datasheets Index</a></li>
+<li><a href="licensing.html">Open Licenses (CERN-OHL-P)</a></li>
+<li><a href="security.html">Security Policy &amp; Disclosures</a></li>
+</ul></div>
+</aside>
+      <article class="doc-article">
+        <div class="doc-meta-bar">
+          <span>MIRRORED SPEC // zb2/manufacturing/CERTIFICATION_AND_COMPLIANCE.md · v0.9.3</span>
+          <div class="doc-meta-actions"><a href="index.html">Archive Index</a> · <a href="../index.html">← Storefront</a></div>
+        </div>
+        <h1>ZEMIZDAT Regulatory, Radio &amp; Battery Compliance Plan</h1>
+        <p>Moving ZEMIZDAT ZB-2 from bench prototypes to distributed production units requires clearing five non-engineering regulatory and administrative dependencies. None affect the open protocol design, but all gate legal distribution.</p>
+<hr />
+<h2>1. Radio Regulatory (FCC / ISED / CE RED)</h2>
+<ul><li><strong>Modular approval baseline:</strong> Ezurio <code>BL54L15</code> (<code>453-00001</code> PCB trace antenna) carries FCC, ISED, and CE modular certifications.</li><li><strong>Conditions for modular reuse on ZB-2:</strong> 1. Strictly maintain the antenna keep-out zone on all four layers (<code>x &gt; 45.85 mm, y &lt; 15.2 mm</code>, no metal enclosure or battery behind the antenna). 2. Do not exceed the certified TX power (+8 dBm; ZB-2 operates at <strong>0 dBm</strong>). 3. <strong>Critical check for <code>zm_cfo</code> (<code>INTCAP</code> re-trim, Risk R3):</strong> although per-session <code>INTCAP</code> trimming stays strictly inside Bluetooth&#x27;s ±50 ppm active-clock tolerance (the same band edge the module was certified to meet), confirm in writing with Ezurio and an accredited test lab whether runtime <code>INTCAP</code> changes remain covered under the existing modular grant or require a Class II Permissive Change (C2PC) spot check of occupied bandwidth / band-edge emissions.</li><li><strong>Unintentional radiator (FCC Part 15B / EN 55032):</strong> even with a pre-certified radio module, the complete host board (nPM1300 switching buck + CP2102N USB bridge + microSD clock) requires host-level unintentional-radiator EMC testing (radiated &amp; conducted emissions) at DVT.</li></ul>
+<hr />
+<h2>2. Bluetooth SIG Qualification &amp; Company Identifier (<code>0xFFFF</code>)</h2>
+<ul><li><strong>Prototype Company ID:</strong> <code>03_protocol/wire_format.md</code> §4 uses <code>0xFFFF</code> inside Manufacturer Specific Data (<code>AD type 0xFF</code>). <code>0xFFFF</code> is reserved by the Bluetooth SIG strictly for internal interoperability testing and <strong>MUST NOT ship in distributed products</strong>.</li><li><strong>Two production paths:</strong> 1. <strong>Assigned Bluetooth SIG Company Identifier:</strong> join Bluetooth SIG (Adopter level) and obtain an assigned 16-bit Company ID, keeping exact wire-format framing (<code>len | 0xFF | CID(2) | frame</code>). Also complete Bluetooth SIG Declaration / QDID referencing Nordic&#x27;s SoftDevice Controller and Ezurio&#x27;s module QDIDs. 2. <strong>Zero-fee alternative (Service Data — 128-bit UUID, <code>AD type 0x21</code>):</strong> requires no SIG Company ID fee, costs 14 extra bytes per AD structure (reducing max frame payload from 236 B to 222 B, or <code>CHUNK = 206 B</code>, which would be a v2 wire format).</li></ul>
+<hr />
+<h2>3. USB Vendor &amp; Product ID (VID / PID)</h2>
+<ul><li><strong>ZB-2 (<code>CP2102N</code>):</strong> Silicon Labs allows OEMs to request a free unique PID under Silicon Labs&#x27; VID (<code>0x10C4</code>) for shipped products (programmed into CP2102N OTP via Simplicity Studio), or use a dedicated open-hardware PID (e.g. <code>pid.codes</code> under VID <code>0x1209</code>).</li><li><strong>ZB-1 (<code>ESP32-S3</code>):</strong> Espressif allocates free PIDs under VID <code>0x303A</code> on request (replacing the development default <code>0x1001</code>).</li><li><strong>Privacy note:</strong> USB serial-number descriptors MUST remain blank or non-unique (<code>&quot;&quot;</code>) so host OS USB logs do not record a persistent per-device hardware serial.</li></ul>
+<hr />
+<h2>4. Environmental &amp; Battery Safety Compliance</h2>
+<ul><li><strong>RoHS 3 (EU 2015/863) &amp; REACH:</strong> specify lead-free ENIG PCB finish, lead-free SAC305 solder, and RoHS-compliant BOM reels (every part in <code>zb2/cad/fab/zb2_bom.csv</code> has RoHS-compliant ordering codes; collect manufacturer CoCs at PVT).</li><li><strong>Li-ion battery (UN 38.3 / IEC 62133-2):</strong></li><li>Procure cells with an existing <strong>UN 38.3</strong> transport test report and <strong>IEC 62133-2</strong> safety certification, an integrated protection PCM, and an integrated <strong>10 kΩ NTC thermistor</strong> wired to <code>J3</code> pin 3 for the nPM1300&#x27;s JEITA thermal charger control.</li><li>Never populate the <code>R8</code> (10 kΩ fixed resistor) DNP bypass on shipping units.</li><li>Ship units in nPM1300 <strong>ship mode</strong> (370 nA) at ~30 % state of charge per IATA PI 967.</li></ul>
+<hr />
+<h2>5. Cryptographic &amp; Governance Provenance</h2>
+<ul><li><strong>Reproducible firmware builds:</strong> every tagged release (<code>vX.Y.Z</code>) builds deterministically inside a pinned container image; publish the container digest, binary SHA-256, and the <code>zm_gov</code> threshold manifest (signed by <code>t = 3</code> of <code>n = 5</code> offline hardware-backed maintainer keys) in a public append-only release log.</li><li><strong>No remote kill switch / no network dependency:</strong> verify at PVT that <code>zm_gov</code> accepts updates over USB only and requires physical <code>SW2 USER</code> confirmation (<code>test_zm_gov.c</code>).</li></ul>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>© 2026 ZEMIZDAT / WWW.ALPHASORT.COM · HARDWARE CERN-OHL-P-2.0 · FIRMWARE APACHE-2.0 · DOCS CC-BY-4.0</span>
+        <span>SPEC v0.9.3 · ZERO COOKIES · SELF-HOSTED MIRROR</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

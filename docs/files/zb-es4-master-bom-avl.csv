@@ -1,0 +1,84 @@
+Level,Line,Qty,RefDes,Value,Footprint,Populate,Primary_Mfr,Primary_MPN,Alt_Mfr,Alt_MPN,Notes
+L1-PCB,ES4-L1-01,1,C1,4.7nF,C_0402_1005Metric,yes,Murata / Samsung,GRM/CL 4.7nF X7R/X5R,Yageo,CC 4.7nF X7R,
+L1-PCB,ES4-L1-02,3,C2 C4 C16,4.7uF,C_0603_1608Metric,yes,Murata / Samsung,GRM/CL 4.7uF X7R/X5R,Yageo,CC 4.7uF X7R,
+L1-PCB,ES4-L1-03,1,C21,4.7uF,C_0603_1608Metric,yes,Murata / Samsung,GRM/CL 4.7uF X7R/X5R,Yageo,CC 4.7uF X7R,
+L1-PCB,ES4-L1-04,2,C28 C29,1uF 25V,C_0603_1608Metric,yes,Murata / Samsung,GRM/CL 1uF 25V X7R/X5R,Yageo,CC 1uF 25V X7R,
+L1-PCB,ES4-L1-05,13,C3 C5 C12 C14 C15 C17 C19 C20 C27 C22 C23 C24 C25,100nF,C_0402_1005Metric,yes,Murata / Samsung,GRM/CL 100nF X7R/X5R,Yageo,CC 100nF X7R,
+L1-PCB,ES4-L1-06,1,C30,100nF 25V,C_0603_1608Metric,yes,Murata / Samsung,GRM/CL 100nF 25V X7R/X5R,Yageo,CC 100nF 25V X7R,
+L1-PCB,ES4-L1-07,3,C31 C32 C33,100nF,C_0603_1608Metric,yes,Murata / Samsung,GRM/CL 100nF X7R/X5R,Yageo,CC 100nF X7R,
+L1-PCB,ES4-L1-08,4,C6 C7 C18 C26,1uF,C_0402_1005Metric,yes,Murata / Samsung,GRM/CL 1uF X7R/X5R,Yageo,CC 1uF X7R,
+L1-PCB,ES4-L1-09,5,C8 C9 C10 C11 C13,10uF,C_0603_1608Metric,yes,Murata / Samsung,GRM/CL 10uF X7R/X5R,Yageo,CC 10uF X7R,
+L1-PCB,ES4-L1-10,1,D1,MBR0520L,D_SOD-123,yes,onsemi,MBR0520LT1G,Diodes Inc.,B0520LW-7-F,
+L1-PCB,ES4-L1-11,1,FB1,600R@100MHz,R_0603_1608Metric,yes,Murata,BLM18PG601SN1D,TDK,MPZ1608S601ATA00,
+L1-PCB,ES4-L1-12,1,J1,USB-C,USB_C_Receptacle_HRO_TYPE-C-31-M-12,yes,Korean Hroparts,TYPE-C-31-M-12,GCT,USB4105-GF-A (check footprint),
+L1-PCB,ES4-L1-13,1,J2,microSD,microSD_HC_Hirose_DM3AT-SF-PEJM5,yes,Hirose,DM3AT-SF-PEJM5,Amphenol,101-00660-68-6 (check footprint),
+L1-PCB,ES4-L1-14,1,J3,BATT+NTC,JST_PH_B3B-PH-SM4-TB_1x03-1MP_P2.00mm_Vertical,yes,JST,B3B-PH-SM4-TB(LF)(SN),JST,B3B-PH-SM4-TB,
+L1-PCB,ES4-L1-15,1,J4,STEMMA-QT,JST_SH_BM04B-SRSS-TB_1x04-1MP_P1.00mm_Vertical,yes,JST,BM04B-SRSS-TB(LF)(SN),JST,BM04B-SRSS-TB,
+L1-PCB,ES4-L1-16,1,J5,ES_SPI_TAP,PinHeader_2x05_P1.27mm_Vertical,yes,Samtec / Harwin,1.27mm SMT/TH ES_SPI_TAP,Amphenol,20021121 ES_SPI_TAP,
+L1-PCB,ES4-L1-17,1,J6,ES_SWD,PinHeader_2x05_P1.27mm_Vertical,yes,Samtec / Harwin,1.27mm SMT/TH ES_SWD,Amphenol,20021121 ES_SWD,
+L1-PCB,ES4-L1-18,1,J7,BL54_SWD,PinHeader_1x04_P1.27mm_Vertical,yes,Samtec / Harwin,1.27mm SMT/TH BL54_SWD,Amphenol,20021121 BL54_SWD,
+L1-PCB,ES4-L1-19,1,L1,2.2uH,L_1008_2520Metric,yes,Murata,DFE252012F-2R2M=P2,TDK,VLS252012HBX-2R2M-1,
+L1-PCB,ES4-L1-20,1,L2,10uH,L_1008_2520Metric,yes,Murata,LQH2MCN100K02L,TDK,MLZ2012M100WT000,
+L1-PCB,ES4-L1-21,1,LED1,STAT red,LED_0603_1608Metric,yes,Lite-On,LTST-C191 STAT red,Kingbright,APT1608 STAT red,
+L1-PCB,ES4-L1-22,1,LED2,CHG amber,LED_0603_1608Metric,yes,Lite-On,LTST-C191 CHG amber,Kingbright,APT1608 CHG amber,
+L1-PCB,ES4-L1-23,1,LED3,ES_OK green,LED_0603_1608Metric,yes,Lite-On,LTST-C191 ES_OK green,Kingbright,APT1608 ES_OK green,
+L1-PCB,ES4-L1-24,1,LED4,ES_FLT red,LED_0603_1608Metric,yes,Lite-On,LTST-C191 ES_FLT red,Kingbright,APT1608 ES_FLT red,
+L1-PCB,ES4-L1-25,1,Q1,DMG2305UX,SOT-23,yes,Diodes Inc.,DMG2305UX-7,AOS,AO3401A,
+L1-PCB,ES4-L1-26,1,Q2,MMBT3904,SOT-23,yes,onsemi,MMBT3904LT1G,Diodes Inc.,MMBT3904-7-F (MUST match Q3 lot),MUST source Q2 & Q3 from same manufacturing lot/reel
+L1-PCB,ES4-L1-27,1,Q3,MMBT3904,SOT-23,yes,onsemi,MMBT3904LT1G,Diodes Inc.,MMBT3904-7-F (MUST match Q2 lot),MUST source Q2 & Q3 from same manufacturing lot/reel
+L1-PCB,ES4-L1-28,1,R1,1M,R_0402_1005Metric,yes,Yageo,RC 1M 1%,Vishay / Panasonic,CRCW/ERJ 1M 1%,
+L1-PCB,ES4-L1-29,5,R10 R12 R13 R14 R21,100k,R_0402_1005Metric,yes,Yageo,RC 100k 1%,Vishay / Panasonic,CRCW/ERJ 100k 1%,
+L1-PCB,ES4-L1-30,1,R15,33,R_0402_1005Metric,yes,Yageo,RC 33 1%,Vishay / Panasonic,CRCW/ERJ 33 1%,
+L1-PCB,ES4-L1-31,5,R16 R17 R18 R19 R20,10k,R_0402_1005Metric,yes,Yageo,RC 10k 1%,Vishay / Panasonic,CRCW/ERJ 10k 1%,
+L1-PCB,ES4-L1-32,1,R2,22.1k,R_0402_1005Metric,yes,Yageo,RC 22.1k 1%,Vishay / Panasonic,CRCW/ERJ 22.1k 1%,
+L1-PCB,ES4-L1-33,2,R22 R23,4.7k,R_0402_1005Metric,yes,Yageo,RC 4.7k 1%,Vishay / Panasonic,CRCW/ERJ 4.7k 1%,
+L1-PCB,ES4-L1-34,1,R24,10k,R_0402_1005Metric,yes,Yageo,RC 10k 1%,Vishay / Panasonic,CRCW/ERJ 10k 1%,
+L1-PCB,ES4-L1-35,1,R25,10k,R_0402_1005Metric,yes,Yageo,RC 10k 1%,Vishay / Panasonic,CRCW/ERJ 10k 1%,
+L1-PCB,ES4-L1-36,1,R28,887k,R_0603_1608Metric,yes,Yageo,RC 887k 1%,Vishay / Panasonic,CRCW/ERJ 887k 1%,
+L1-PCB,ES4-L1-37,8,R29 R31 R33 R34 R35 R36 R37 R38,100k,R_0603_1608Metric,yes,Yageo,RC 100k 1%,Vishay / Panasonic,CRCW/ERJ 100k 1%,
+L1-PCB,ES4-L1-38,1,R3,47.5k,R_0402_1005Metric,yes,Yageo,RC 47.5k 1%,Vishay / Panasonic,CRCW/ERJ 47.5k 1%,
+L1-PCB,ES4-L1-39,1,R30,100,R_0603_1608Metric,yes,Yageo,RC 100 1%,Vishay / Panasonic,CRCW/ERJ 100 1%,
+L1-PCB,ES4-L1-40,1,R32,20k,R_0603_1608Metric,yes,Yageo,RC 20k 1%,Vishay / Panasonic,CRCW/ERJ 20k 1%,
+L1-PCB,ES4-L1-41,2,R39 R40,10k,R_0603_1608Metric,yes,Yageo,RC 10k 1%,Vishay / Panasonic,CRCW/ERJ 10k 1%,
+L1-PCB,ES4-L1-42,6,R4 R5 R6 R11 R26 R27,1k,R_0402_1005Metric,yes,Yageo,RC 1k 1%,Vishay / Panasonic,CRCW/ERJ 1k 1%,
+L1-PCB,ES4-L1-43,1,R7,150k,R_0402_1005Metric,yes,Yageo,RC 150k 1%,Vishay / Panasonic,CRCW/ERJ 150k 1%,
+L1-PCB,ES4-L1-44,1,R8,10k,R_0402_1005Metric,DNP,Yageo,RC 10k 1%,Vishay / Panasonic,CRCW/ERJ 10k 1%,STRICT DNP (only if cell lacks NTC)
+L1-PCB,ES4-L1-45,1,R9,100,R_0402_1005Metric,yes,Yageo,RC 100 1%,Vishay / Panasonic,CRCW/ERJ 100 1%,
+L1-PCB,ES4-L1-46,1,SJ1,I_MEAS,SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm,yes,PCB Feature,N/A,N/A,N/A,
+L1-PCB,ES4-L1-47,1,SW1,RESET,SW_Push_1P1T_NO_CK_KMR2,yes,C&K,KMR221GLFS,C&K,KMR231GLFS (higher force),
+L1-PCB,ES4-L1-48,1,SW2,USER,SW_Push_1P1T_NO_CK_KMR2,yes,C&K,KMR221GLFS,C&K,KMR231GLFS (higher force),
+L1-PCB,ES4-L1-49,1,SW3,SHPHLD,SW_Push_1P1T_NO_CK_KMR2,yes,C&K,KMR221GLFS,C&K,KMR231GLFS (higher force),
+L1-PCB,ES4-L1-50,1,SW4,RAW_DIAG,SW_Push_1P1T_NO_CK_KMR2,yes,C&K,KMR221GLFS,C&K,KMR231GLFS (higher force),
+L1-PCB,ES4-L1-51,1,SW5,FW_UNLOCK,SW_Push_1P1T_NO_CK_KMR2,yes,C&K,KMR221GLFS,C&K,KMR231GLFS (higher force),
+L1-PCB,ES4-L1-52,1,TP1,TP_AVAL_A,TestPoint_Pad_D1.0mm,yes,PCB Feature,N/A,N/A,N/A,
+L1-PCB,ES4-L1-53,1,TP2,TP_AVAL_B,TestPoint_Pad_D1.0mm,yes,PCB Feature,N/A,N/A,N/A,
+L1-PCB,ES4-L1-54,1,TP3,TP_BIT,TestPoint_Pad_D1.0mm,yes,PCB Feature,N/A,N/A,N/A,
+L1-PCB,ES4-L1-55,1,TP4,TP_VAVAL,TestPoint_Pad_D1.0mm,yes,PCB Feature,N/A,N/A,N/A,
+L1-PCB,ES4-L1-56,1,TP5,TP_GND,TestPoint_Pad_D1.0mm,yes,PCB Feature,N/A,N/A,N/A,
+L1-PCB,ES4-L1-57,1,TP6,TP_CUT,TestPoint_Pad_D1.0mm,yes,PCB Feature,N/A,N/A,N/A,
+L1-PCB,ES4-L1-58,1,TP7,TP_VBAT,TestPoint_Pad_D1.0mm,yes,PCB Feature,N/A,N/A,N/A,
+L1-PCB,ES4-L1-59,1,TP8,TP_VSYS,TestPoint_Pad_D1.0mm,yes,PCB Feature,N/A,N/A,N/A,
+L1-PCB,ES4-L1-60,1,U1,BL54L15 453-00001,BL54Lxx-LGA-39_14x10mm,yes,Ezurio,453-00001,Ezurio,453-00044 (MHF4 lab variant),X-Ray (AXI) mandatory
+L1-PCB,ES4-L1-61,1,U2,nPM1300-QEAA,QFN-32-1EP_5x5mm_P0.5mm_EP3.6x3.6mm,yes,Nordic Semiconductor,NPM1300-QEAA-R7,Nordic Semiconductor,NPM1300-QEAA-R (reel),X-Ray (AXI) mandatory
+L1-PCB,ES4-L1-62,1,U3,MX25R6435F,SOP-8_5.28x5.23mm_P1.27mm,yes,Macronix,MX25R6435FM2IL0,Macronix,MX25R6435FZAIH0 (verify footprint),
+L1-PCB,ES4-L1-63,1,U4,CP2102N-A02,QFN-24-1EP_4x4mm_P0.5mm_EP2.6x2.6mm,yes,Silicon Labs,CP2102N-A02-GQFN24R,Silicon Labs,CP2102N-A02-GQFN24,X-Ray (AXI) mandatory
+L1-PCB,ES4-L1-64,1,U5,USBLC6-2SC6,SOT-23-6,yes,STMicroelectronics,USBLC6-2SC6,STMicroelectronics,USBLC6-2SC6Y,
+L1-PCB,ES4-L1-65,1,U6,LSM6DSV16X,LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y,yes,STMicroelectronics,LSM6DSV16XTR,STMicroelectronics,LSM6DSV16X (tray),X-Ray (AXI) mandatory
+L1-PCB,ES4-L1-66,1,U7,STM32U575RIT6,LQFP-64_10x10mm_P0.5mm,yes,STMicroelectronics,STM32U575RIT6,STMicroelectronics,STM32U575RIT6Q,X-Ray (AXI) mandatory
+L1-PCB,ES4-L1-67,1,U8,TPS61040,SOT-23-5,yes,Texas Instruments,TPS61040DBVR,Texas Instruments,TPS61040DBVT,
+L1-PCB,ES4-L1-68,1,U9,TLV3501AID,SOIC-8_3.9x4.9mm_P1.27mm,yes,Texas Instruments,TLV3501AID,Texas Instruments,TLV3501AIDR,
+L1-PCB,ES4-L1-69,1,Y1,32.768kHz,Crystal_SMD_2012-2Pin_2.0x1.2mm,yes,Epson,FC-12M 32.7680KA-A3,Abracon,ABS06-32.768KHZ-9-T,
+L2-BOX,ES4-L2-01,1,PCB-ES4,72.0x44.0x1.6mm 4L ENIG,4L FR-4 Tg150 Matte Black,yes,Turnkey Fab,ZB-ES-4 Rev 0.2 Gerbers,PCBWay / Seeed / JLCPCB,ENIG + plugged vias under U1,Zero serial/order silkscreen on PCB
+L2-BOX,ES4-L2-02,1,ENC-BOT,Solid Pocket Shell Bottom,PA12 MJF Matte Black,yes,HP MJF / Mold,zb_es4_bottom.stl (Rev 0.3),SLS PA12 / UL94 V-0 PC-ABS,Non-conductive only,Must be non-conductive RF-transparent
+L2-BOX,ES4-L2-03,1,ENC-TOP,Solid Pocket Shell Top,PA12 MJF Matte Black,yes,HP MJF / Mold,zb_es4_top.stl (Rev 0.3),SLS PA12 / UL94 V-0 PC-ABS,No acrylic window (Rev 0.3),Continuous solid deck w/ 3-sided guards
+L2-BOX,ES4-L2-04,1,ENC-BTN,Stepped Guarded Button Set,PA12 MJF Vermilion/Black,yes,HP MJF / Mold,zb_es4_button_caps.stl (Rev 0.3),PETG / PC-ABS,45-deg zero-rattle stepped plungers,"SW2 USER, SW3 WAKE, SW4 RAW_DIAG, SW5 FW_UNLOCK"
+L2-BOX,ES4-L2-05,4,ENC-LP,Acrylic Light Pipes,Ø1.80mm Clear PMMA,yes,Bivar / Custom,zb_es4_light_pipes.stl,Mentor / Clear PETG,LED1-LED4 optical pipes,Press-fit into Ø1.92 mm internal baffles
+L2-BOX,ES4-L2-06,1,ENC-PLUG,Captive USB-C/SD Cover,95A TPU Matte Black,yes,3D Print / LSR,zb_es4_port_plug_tpu.stl,Shore 85A-95A TPU,Optional dust/pocket seal,Tethered inside -X port recess
+L2-BOX,ES4-L2-07,1,ENC-GASK,Perimeter Seam Gasket,95A TPU Matte Black,yes,3D Print / Silicone,zb_es4_seam_gasket_tpu.stl,Shore 85A-95A TPU,Optional 0.75 mm lip seal,Seats in top shell perimeter rabbet groove
+L2-BOX,ES4-L2-08,6,HW-INS,M2x3.5mm Heat-Set Inserts,Brass M2x3.5 OD3.5,yes,Ruthex / CNCKitchen,RX-M2x3.5,McMaster 94180A312,Installed in top shell Ø3.20 mm bosses,>=12.1 mm metal clear of NE BL54L15 antenna
+L2-BOX,ES4-L2-09,6,HW-SCR,M2x10mm SHCS Black Oxide,Stainless/Black M2x10,yes,McMaster,91290A018,DIN 912 M2x10 Black,Bottom-entry shell & PCB-through fasteners (H1-H4 + S1-S2),Remove for TP1-TP5 & J6/J7 bench audit
+L2-BOX,ES4-L2-10,1,BAT-1,103040 1200mAh LiPo+NTC,3.7V 1S1P + 10k NTC + JST-PHR-3,yes,PKCELL / BatterySpace,LP103040-1200mAh-NTC-PH3,EEMB / PowerStream,UN 38.3 + IEC 62133-2 mandatory,"Pin1=GND, Pin2=VBAT, Pin3=NTC; ship <=30% SoC"
+L2-BOX,ES4-L2-11,1,PAD-BAT,Battery Cushion Foam,Poron 4701-30 1.0mm,yes,Rogers Corp,PORON-4701-30-1.0mm,3M 4910 VHB / EPDM,Secures 103040 cell in South bay,Zero sharp edges on cell pouch
+L2-BOX,ES4-L2-12,1,CBL-1,1.0m USB-C Braided Cable,USB-A/C to USB-C 2.0,yes,Approved Accessory,Matte Black 1.0m USB-C,Equivalent,Data + 5V/1A rated,Included in retail kit
+L2-BOX,ES4-L2-13,1,PKG-BOX,Kraft Box + Molded Pulp Tray,Zero-Serial Matte Kraft,yes,Custom Packaging,ZB-ES-4 Batch-0 Box,Equivalent,IATA PI 967 / UN 3481 compliant,ZERO serial numbers or tracking barcodes
+L2-BOX,ES4-L2-14,1,PKG-CARD,Archival Quick-Start & Audit Card,350gsm Uncoated Card,yes,Print Vendor,ZB-ES-4 Privacy & TP1-TP5 Card,Equivalent,Documents wipe chord & TP1-TP5 map,No device-unique identifiers

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZB-ES-4 Wired USB-C Desktop &amp; Server Entropy Bridge — ZEMIZDAT Docs</title>
+  <meta name="description" content="ES4H v1 CRC-32 framed USB-UART entropy client for /dev/random, rngd, Unix sockets, and offline keygen." />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#090a0d" />
+  <link rel="canonical" href="https://www.alphasort.com/docs/zb-es4-host-bridge.html" />
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'none'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <link rel="stylesheet" href="../css/fonts.css?v=0.9.3" />
+  <link rel="stylesheet" href="../css/styles.css?v=0.9.3" />
+  <link rel="stylesheet" href="../css/docs.css?v=0.9.3" />
+</head>
+<body>
+  <a class="skip-link" href="#doc-content">Skip to documentation</a>
+  <div class="top-banner">
+    <strong>PRE-EVT OPEN HARDWARE ARCHIVE (v0.9.3)</strong> — Self-hosted engineering mirror at <strong>www.alphasort.com</strong>. Zero trackers, zero third-party requests; silicon verification precedes manufacturing.
+    <a href="../index.html">Back to Storefront →</a>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true"><span class="brand-dot"></span></span>
+        <span>ZEMIZDAT</span>
+        <span class="brand-sub">DOCS MIRROR</span>
+      </a>
+      <nav class="nav-links" aria-label="Documentation shortcuts">
+        <a href="index.html">Archive Hub</a>
+        <a href="release-v0.9.3.html">v0.9.3 Release</a>
+        <a href="zb2-design.html">ZB-2</a>
+        <a href="zb-es4.html">ZB-ES-4</a>
+        <a href="zb2-bom.html">BOMs</a>
+        <a href="../index.html#shop">Store</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="doc-content" class="container">
+    <div class="doc-shell">
+      <aside class="doc-sidebar" aria-label="Documentation navigation">
+<div class="doc-nav-group">
+<div class="doc-nav-heading">Overview &amp; Releases</div>
+<ul class="doc-nav-list">
+<li><a href="index.html">Engineering Archive Hub</a></li>
+<li><a href="release-v0.9.3.html">v0.9.3 Release &amp; Evidence</a></li>
+</ul></div>
+<div class="doc-nav-group">
+<div class="doc-nav-heading">ZB-2 Pocket Node</div>
+<ul class="doc-nav-list">
+<li><a href="zb2-design.html">ZB-2 Architecture &amp; Power Tree</a></li>
+<li><a href="zb2-enclosure.html">ZB-2 Enclosure Spec (Rev 0.4)</a></li>
+<li><a href="zb2-printing.html">ZB-2 3D Printing &amp; DIY Guide</a></li>
+<li><a href="zb2-pcb-spec.html">ZB-2 PCB Fab &amp; SMT Spec</a></li>
+<li><a href="zb2-bom.html">ZB-2 Master BOM &amp; AVL (CSV)</a></li>
+<li><a href="zb2-cost-model.html">ZB-2 Landed Cost &amp; Margin Model</a></li>
+<li><a href="zb2-compliance.html">FCC / CE / UN 38.3 Compliance</a></li>
+</ul></div>
+<div class="doc-nav-group">
+<div class="doc-nav-heading">ZB-ES-4 Flagship</div>
+<ul class="doc-nav-list">
+<li><a href="zb-es4.html">ZB-ES-4 Overview</a></li>
+<li><a href="zb-es4-design.html">ZB-ES-4 Dual-Domain Design</a></li>
+<li><a href="zb-es4-characterization.html">EVT Characterization Plan</a></li>
+<li><a href="zb-es4-cad.html">ZB-ES-4 KiCad 7 PCB (Rev 0.2)</a></li>
+<li><a href="zb-es4-enclosure.html">ZB-ES-4 Enclosure Spec (Rev 0.3)</a></li>
+<li><a href="zb-es4-firmware.html">ZB-ES-4 Reproducible Firmware</a></li>
+<li><a href="zb-es4-host-bridge.html" aria-current="page">USB-C Desktop Entropy Bridge</a></li>
+<li><a href="zb-es4-pcb-spec.html">ZB-ES-4 PCB Fab &amp; SMT Spec</a></li>
+<li><a href="zb-es4-bom.html">ZB-ES-4 Master BOM &amp; AVL (CSV)</a></li>
+<li><a href="zb-es4-cost-model.html">ZB-ES-4 Landed Cost Model</a></li>
+</ul></div>
+<div class="doc-nav-group">
+<div class="doc-nav-heading">Protocol, Software &amp; Trust</div>
+<ul class="doc-nav-list">
+<li><a href="storage.html">Crash-Safe SPI NOR Storage</a></li>
+<li><a href="arduino-zemizdat.html">Arduino IDE Library (Zemizdat)</a></li>
+<li><a href="datasheets.html">Component Datasheets Index</a></li>
+<li><a href="licensing.html">Open Licenses (CERN-OHL-P)</a></li>
+<li><a href="security.html">Security Policy &amp; Disclosures</a></li>
+</ul></div>
+</aside>
+      <article class="doc-article">
+        <div class="doc-meta-bar">
+          <span>MIRRORED SPEC // zb_es4/host_bridge/README.md · v0.9.3</span>
+          <div class="doc-meta-actions"><a href="index.html">Archive Index</a> · <a href="../index.html">← Storefront</a></div>
+        </div>
+        <h1>ZB-ES-4 Wired USB-C Desktop &amp; Server Entropy Bridge</h1>
+        <p>Plug <strong>ZEMIZDAT ZB-ES-4</strong> into any Linux, macOS, BSD, Raspberry Pi, or air-gapped signing workstation over <strong>USB-C</strong> to draw auditable, CRC-32-protected Dual-TRNG hardware entropy directly from its isolated discrete differential avalanche + STM32U575 core.</p>
+<blockquote><p><strong>Security Boundary — Strictly Wired USB-C Only (NEVER Over BLE):</strong><br />ZB-ES-4&#x27;s firmware (<code>zbes4_host_bridge.c</code>) enforces an <strong>RF-Silent Interlock</strong> (<code>ZBES4_BRIDGE_ERR_RF_ACTIVE = 0xE6</code>): it refuses to stream host entropy whenever BLE transmission is active. Secret entropy is <strong>never</strong> transmitted wirelessly and <strong>never</strong> written to flash.<br /><strong>Pre-EVT Notice:</strong> Firmware &amp; host bridge are host-tested under ASan/UBSan and pytest; physical avalanche entropy characterization on EVT silicon is still pending (<a href="zb-es4-characterization.html"><code>../CHARACTERIZATION_PLAN.md</code></a>).</p></blockquote>
+<hr />
+<h2>1. Wire Protocol (<code>ES4H</code> v1 over USB-C <code>CP2102N</code> UART)</h2>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th scope="col">Direction</th><th scope="col">Frame Layout</th><th scope="col">Protection</th></tr></thead><tbody><tr><td>Host → ZB-ES-4</td><td><code>&quot;ES4R&quot;</code> + <code>ver=1</code> + <code>op</code> (<code>0x01 STATUS</code>, <code>0x02 GET_ENTROPY</code>)</td><td>6 bytes fixed</td></tr><tr><td>ZB-ES-4 → Host</td><td><code>&quot;ES4H&quot;</code> + <code>ver=1</code> + <code>status</code> + <code>fault_mask</code> + <code>cond_mode</code> + <code>vbias_mv</code> + <code>seq</code> + <code>len</code> + <code>payload (0/32/64 B)</code> + <strong><code>CRC-32</code></strong></td><td>IEEE 802.3 CRC-32 + fail-closed <code>FAULT</code>/<code>WIPED</code>/<code>RF_ACTIVE</code> status</td></tr></tbody></table></div>
+<p>On the host side, <code>zbes4_entropy.py</code> adds a second independent fail-closed layer: it immediately aborts on any CRC mismatch, non-<code>OK</code> status, <code>V_BIAS</code> outside <code>10.5–13.5 V</code>, all-<code>0x00</code>/all-<code>0xFF</code> block, or duplicate block within the last <code>1,024</code> blocks.</p>
+<hr />
+<h2>2. Quick-Start Recipes</h2>
+<h3>Check live health &amp; avalanche bias (<code>V_BIAS</code>)</h3>
+<pre><code>python3 zb_es4/host_bridge/zbes4_entropy.py --device /dev/ttyUSB0 status</code></pre>
+<h3>Feed Linux kernel <code>/dev/random</code> (desktop / server / Raspberry Pi)</h3>
+<pre><code># Mix 1 KB of verified ZB-ES-4 entropy with conservative 4 bits/byte credit:
+sudo python3 zb_es4/host_bridge/zbes4_entropy.py --device /dev/ttyUSB0 \
+  feed-linux --blocks 16 --credit-bits-per-byte 4
+
+# Or pipe continuously into rng-tools (rngd):
+python3 zb_es4/host_bridge/zbes4_entropy.py --device /dev/ttyUSB0 \
+  stream --bytes 65536 | sudo rngd -f -r /dev/stdin</code></pre>
+<h3>Generate offline keys, WireGuard PSKs, BIP-39 seeds &amp; passphrases</h3>
+<pre><code># 256-bit WireGuard / LUKS key (base64):
+python3 zb_es4/host_bridge/zbes4_entropy.py --device /dev/ttyUSB0 keygen --format base64 --bits 256
+
+# 24-word BIP-39 hardware seed entropy + SHA-256 checksum bits:
+python3 zb_es4/host_bridge/zbes4_entropy.py --device /dev/ttyUSB0 keygen --format bip39-hex --bits 256
+
+# Unbiased rejection-sampled 6-word passphrase:
+python3 zb_es4/host_bridge/zbes4_entropy.py --device /dev/ttyUSB0 keygen --format diceware --words 6</code></pre>
+<h3>Share one ZB-ES-4 across local desktop apps / containers (<code>0600</code> Unix socket — zero TCP)</h3>
+<pre><code>python3 zb_es4/host_bridge/zbes4_entropy.py --device /dev/zbes4-trng \
+  serve-socket --socket /run/zbes4/entropy.sock</code></pre>
+<p>Drop <span class="doc-repo-ref"><code>99-zbes4-entropy.rules</code></span> into <code>/etc/udev/rules.d/</code> and <span class="doc-repo-ref"><code>zbes4-entropyd.service</code></span> into <code>/etc/systemd/system/</code> for automatic plug-and-play bring-up (<code>PrivateNetwork=yes</code>, <code>ProtectSystem=strict</code>).</p>
+<p><em>(Use <code>--simulate</code> instead of <code>--device</code> for software-only smoke testing; never use <code>--simulate</code> for real keys.)</em></p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>© 2026 ZEMIZDAT / WWW.ALPHASORT.COM · HARDWARE CERN-OHL-P-2.0 · FIRMWARE APACHE-2.0 · DOCS CC-BY-4.0</span>
+        <span>SPEC v0.9.3 · ZERO COOKIES · SELF-HOSTED MIRROR</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -30,6 +30,7 @@ class PageAuditParser(HTMLParser):
         self.headings: list[int] = []
         self.imgs: list[dict[str, str]] = []
         self.inline_scripts: list[tuple[str | None, str]] = []
+        self.private_repo_links: list[str] = []
         self._in_script = False
         self._script_type: str | None = None
         self._script_has_src = False
@@ -65,7 +66,9 @@ class PageAuditParser(HTMLParser):
 
         if tag == "a" and "href" in amap:
             href = amap["href"].strip()
-            if href.startswith("#") and len(href) > 1:
+            if href.startswith("https://github.com/danindiana/zemizdat"):
+                self.private_repo_links.append(href)
+            elif href.startswith("#") and len(href) > 1:
                 self.fragment_refs.append((f"<a href={href}>", href[1:]))
             elif href and not href.startswith(("http://", "https://", "mailto:", "#")):
                 self.local_refs.append((f"<a href={href}>", href))
@@ -112,70 +115,75 @@ class PageAuditParser(HTMLParser):
             self._script_buf = []
 
 
-def resolve_local(url: str) -> Path:
+def resolve_local(url: str, page_path: Path) -> Path:
     parsed = urlparse(url)
-    rel = parsed.path.lstrip("/")
-    if not rel:
-        rel = "index.html"
-    return (ROOT / rel).resolve()
+    p = parsed.path
+    if not p or p == "/":
+        return (ROOT / "index.html").resolve()
+    if p.startswith("/"):
+        return (ROOT / p.lstrip("/")).resolve()
+    return (page_path.parent / p).resolve()
 
 
 def audit_html(path: Path, errors: list[str]) -> None:
+    rel_name = str(path.relative_to(ROOT))
     text = path.read_text(encoding="utf-8")
     p = PageAuditParser()
     p.feed(text)
 
     if p.dup_ids:
-        errors.append(f"{path.name}: duplicate id(s): {p.dup_ids}")
+        errors.append(f"{rel_name}: duplicate id(s): {p.dup_ids}")
     if p.inline_styles:
-        errors.append(f"{path.name}: inline style attribute(s) forbidden by CSP: {p.inline_styles}")
+        errors.append(f"{rel_name}: inline style attribute(s) forbidden by CSP: {p.inline_styles}")
     if p.inline_handlers:
-        errors.append(f"{path.name}: inline event handler(s) forbidden by CSP: {p.inline_handlers}")
+        errors.append(f"{rel_name}: inline event handler(s) forbidden by CSP: {p.inline_handlers}")
     if p.third_party_assets:
-        errors.append(f"{path.name}: third-party asset URL(s) forbidden: {p.third_party_assets}")
+        errors.append(f"{rel_name}: third-party asset URL(s) forbidden: {p.third_party_assets}")
+    if p.private_repo_links:
+        errors.append(f"{rel_name}: dead private-repo GitHub link(s) found (mirror locally instead): {p.private_repo_links}")
 
     for stype, body in p.inline_scripts:
         if stype != "application/ld+json":
-            errors.append(f"{path.name}: executable inline <script> (type={stype!r}) forbidden by CSP")
+            errors.append(f"{rel_name}: executable inline <script> (type={stype!r}) forbidden by CSP")
         else:
             try:
                 json.loads(body)
             except json.JSONDecodeError as exc:
-                errors.append(f"{path.name}: invalid JSON-LD block: {exc}")
+                errors.append(f"{rel_name}: invalid JSON-LD block: {exc}")
 
     for ctx, frag in p.fragment_refs:
         if frag not in p.id_set:
-            errors.append(f"{path.name}: broken fragment target {ctx} -> #{frag}")
+            errors.append(f"{rel_name}: broken fragment target {ctx} -> #{frag}")
 
     for ctx, ref in p.id_refs:
         if ref not in p.id_set:
-            errors.append(f"{path.name}: broken ID reference {ctx} -> {ref}")
+            errors.append(f"{rel_name}: broken ID reference {ctx} -> {ref}")
 
     for ctx, ref in p.local_refs:
-        target = resolve_local(ref)
+        target = resolve_local(ref, path)
         try:
             target.relative_to(ROOT)
         except ValueError:
-            errors.append(f"{path.name}: path escapes site root: {ctx}")
+            errors.append(f"{rel_name}: path escapes site root: {ctx}")
             continue
         if not target.exists():
-            errors.append(f"{path.name}: missing local asset {ctx} -> {target.relative_to(ROOT)}")
+            errors.append(f"{rel_name}: missing local asset {ctx} -> {target.relative_to(ROOT)}")
 
     h1_count = p.headings.count(1)
     if h1_count != 1:
-        errors.append(f"{path.name}: expected exactly 1 <h1>, found {h1_count}")
+        errors.append(f"{rel_name}: expected exactly 1 <h1>, found {h1_count}")
     prev = 0
     for lvl in p.headings:
         if prev and lvl > prev + 1:
-            errors.append(f"{path.name}: skipped heading level h{prev} -> h{lvl}")
+            errors.append(f"{rel_name}: skipped heading level h{prev} -> h{lvl}")
         prev = lvl
 
     for img in p.imgs:
         src = img.get("src", "(no src)")
         if not img.get("alt", "").strip():
-            errors.append(f"{path.name}: <img> missing non-empty alt: {src}")
+            errors.append(f"{rel_name}: <img> missing non-empty alt: {src}")
         if not img.get("width") or not img.get("height"):
-            errors.append(f"{path.name}: <img> missing explicit width/height: {src}")
+            errors.append(f"{rel_name}: <img> missing explicit width/height: {src}")
 
 
 def audit_css(errors: list[str]) -> None:
@@ -225,8 +233,11 @@ def main() -> int:
     if cname != "www.alphasort.com":
         errors.append(f"unexpected CNAME content: {cname!r}")
 
-    for html_name in ("index.html", "404.html"):
-        audit_html(ROOT / html_name, errors)
+    html_pages = [ROOT / "index.html", ROOT / "404.html"] + sorted((ROOT / "docs").glob("*.html"))
+    if len(html_pages) < 3:
+        errors.append("expected mirrored HTML pages under docs/")
+    for page in html_pages:
+        audit_html(page, errors)
 
     audit_css(errors)
     audit_js(errors)
@@ -237,7 +248,7 @@ def main() -> int:
             print(f"  - {err}", file=sys.stderr)
         return 1
 
-    print("alphasort-site verification OK: HTML/CSP/ARIA/headings/assets/CSS/JS all clean")
+    print(f"alphasort-site verification OK: {len(html_pages)} HTML pages, CSP/ARIA/headings/assets/CSS/JS all clean")
     return 0
 
 

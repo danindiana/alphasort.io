@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZEMIZDAT ZB-ES-4 Enhanced Security Flagship — ZEMIZDAT Docs</title>
+  <meta name="description" content="All-in-one ZB-2 pocket broadcast node + isolated Dual-TRNG coprocessor (avalanche + STM32U575)." />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#090a0d" />
+  <link rel="canonical" href="https://www.alphasort.com/docs/zb-es4.html" />
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'none'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <link rel="stylesheet" href="../css/fonts.css?v=0.9.3" />
+  <link rel="stylesheet" href="../css/styles.css?v=0.9.3" />
+  <link rel="stylesheet" href="../css/docs.css?v=0.9.3" />
+</head>
+<body>
+  <a class="skip-link" href="#doc-content">Skip to documentation</a>
+  <div class="top-banner">
+    <strong>PRE-EVT OPEN HARDWARE ARCHIVE (v0.9.3)</strong> — Self-hosted engineering mirror at <strong>www.alphasort.com</strong>. Zero trackers, zero third-party requests; silicon verification precedes manufacturing.
+    <a href="../index.html">Back to Storefront →</a>
+  </div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark" aria-hidden="true"><span class="brand-dot"></span></span>
+        <span>ZEMIZDAT</span>
+        <span class="brand-sub">DOCS MIRROR</span>
+      </a>
+      <nav class="nav-links" aria-label="Documentation shortcuts">
+        <a href="index.html">Archive Hub</a>
+        <a href="release-v0.9.3.html">v0.9.3 Release</a>
+        <a href="zb2-design.html">ZB-2</a>
+        <a href="zb-es4.html">ZB-ES-4</a>
+        <a href="zb2-bom.html">BOMs</a>
+        <a href="../index.html#shop">Store</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="doc-content" class="container">
+    <div class="doc-shell">
+      <aside class="doc-sidebar" aria-label="Documentation navigation">
+<div class="doc-nav-group">
+<div class="doc-nav-heading">Overview &amp; Releases</div>
+<ul class="doc-nav-list">
+<li><a href="index.html">Engineering Archive Hub</a></li>
+<li><a href="release-v0.9.3.html">v0.9.3 Release &amp; Evidence</a></li>
+</ul></div>
+<div class="doc-nav-group">
+<div class="doc-nav-heading">ZB-2 Pocket Node</div>
+<ul class="doc-nav-list">
+<li><a href="zb2-design.html">ZB-2 Architecture &amp; Power Tree</a></li>
+<li><a href="zb2-enclosure.html">ZB-2 Enclosure Spec (Rev 0.4)</a></li>
+<li><a href="zb2-printing.html">ZB-2 3D Printing &amp; DIY Guide</a></li>
+<li><a href="zb2-pcb-spec.html">ZB-2 PCB Fab &amp; SMT Spec</a></li>
+<li><a href="zb2-bom.html">ZB-2 Master BOM &amp; AVL (CSV)</a></li>
+<li><a href="zb2-cost-model.html">ZB-2 Landed Cost &amp; Margin Model</a></li>
+<li><a href="zb2-compliance.html">FCC / CE / UN 38.3 Compliance</a></li>
+</ul></div>
+<div class="doc-nav-group">
+<div class="doc-nav-heading">ZB-ES-4 Flagship</div>
+<ul class="doc-nav-list">
+<li><a href="zb-es4.html" aria-current="page">ZB-ES-4 Overview</a></li>
+<li><a href="zb-es4-design.html">ZB-ES-4 Dual-Domain Design</a></li>
+<li><a href="zb-es4-characterization.html">EVT Characterization Plan</a></li>
+<li><a href="zb-es4-cad.html">ZB-ES-4 KiCad 7 PCB (Rev 0.2)</a></li>
+<li><a href="zb-es4-enclosure.html">ZB-ES-4 Enclosure Spec (Rev 0.3)</a></li>
+<li><a href="zb-es4-firmware.html">ZB-ES-4 Reproducible Firmware</a></li>
+<li><a href="zb-es4-host-bridge.html">USB-C Desktop Entropy Bridge</a></li>
+<li><a href="zb-es4-pcb-spec.html">ZB-ES-4 PCB Fab &amp; SMT Spec</a></li>
+<li><a href="zb-es4-bom.html">ZB-ES-4 Master BOM &amp; AVL (CSV)</a></li>
+<li><a href="zb-es4-cost-model.html">ZB-ES-4 Landed Cost Model</a></li>
+</ul></div>
+<div class="doc-nav-group">
+<div class="doc-nav-heading">Protocol, Software &amp; Trust</div>
+<ul class="doc-nav-list">
+<li><a href="storage.html">Crash-Safe SPI NOR Storage</a></li>
+<li><a href="arduino-zemizdat.html">Arduino IDE Library (Zemizdat)</a></li>
+<li><a href="datasheets.html">Component Datasheets Index</a></li>
+<li><a href="licensing.html">Open Licenses (CERN-OHL-P)</a></li>
+<li><a href="security.html">Security Policy &amp; Disclosures</a></li>
+</ul></div>
+</aside>
+      <article class="doc-article">
+        <div class="doc-meta-bar">
+          <span>MIRRORED SPEC // zb_es4/README.md · v0.9.3</span>
+          <div class="doc-meta-actions"><a href="index.html">Archive Index</a> · <a href="../index.html">← Storefront</a></div>
+        </div>
+        <h1>ZEMIZDAT ZB-ES-4 Enhanced Security Flagship</h1>
+        <p><strong>ZB-ES-4</strong> (<em>Enhanced Security, Generation 4</em>) is the flagship <strong>all-in-one enhanced-security ZEMIZDAT pocket node</strong>. It combines <strong>everything in ZB-2 Rev 0.3</strong> — anonymous BLE 5.4 pamphlet broadcasting (<code>Ezurio BL54L15</code> / <code>Nordic nRF54L15</code>), <code>1200 mAh</code> LiPo battery + <code>nPM1300</code> PMIC (<code>370 nA</code> ship mode), <code>8 MB</code> crash-safe SPI NOR log, <code>microSD</code> archive slot, native <code>ST LSM6DSV16X</code> 6-axis IMU pocket-guard, and eyes-free emergency board wipe — <strong>PLUS an isolated, physically auditable Dual-Source Hardware Entropy Coprocessor</strong>:</p>
+<ol><li><strong>Primary Entropy:</strong> Fully discrete, electrically inspectable <strong>differential avalanche breakdown circuit</strong> (following Lampert et al., Stanford SING Lab — <code>&lt; 25</code> discrete core components in a <code>~1.45 cm²</code> guarded bay with live oscilloscope pads <code>TP_AVAL_A</code>, <code>TP_AVAL_B</code>, <code>TP_BIT</code>, <code>TP_VAVAL</code>, <code>TP_GND</code>, accessed directly by removing the bottom M2 fasteners).</li><li><strong>Secondary Entropy &amp; Coprocessor:</strong> Dedicated <strong><code>STM32U575RIT6</code></strong> (Cortex-M33, integrated NIST SP 800-90B hardware TRNG, HW SHA-512/SHA-256 conditioning, 14-bit ADC <code>V_BIAS</code> monitor, <strong>zero wireless peripherals inside the entropy domain</strong>, <strong>zero persistent secret storage</strong>).</li><li><strong>Internal Wired SPI &amp; Power Isolation:</strong> <code>U1</code> (<code>BL54L15</code>) talks to <code>U7</code> (<code>STM32U575</code>) strictly over an internal wired <strong>SPI</strong> bus (<code>ES_CS/SCK/MOSI/MISO/DRDY/FAULT_N</code>, tapped to <code>J5</code> for bench audits). The entire entropy domain is power-gated by <code>nPM1300 LOADSW2</code> (<code>3.0 V</code> logic-matched) so it draws <strong>0 µA</strong> in <code>LISTEN</code> and <code>370 nA</code> ship mode and wakes in <code>~25 ms</code> to seed per-session <code>INTCAP</code> crystal re-trim, anonymous BLE addresses, and cryptographic nonces.</li><li><strong>Wired USB-C Desktop &amp; Companion Device Entropy Bridge (<a href="zb-es4-host-bridge.html"><code>host_bridge/</code></a>):</strong> Plug ZB-ES-4 into a Linux, macOS, Raspberry Pi, or air-gapped signing host over USB-C (<code>CP2102N</code> UART, <code>ES4H</code> v1 CRC-32 framed protocol) to feed <code>/dev/random</code> (<code>RNDADDENTROPY</code>), <code>rngd</code>, a local <code>0600</code> Unix domain socket, or offline key / BIP-39 / passphrase generation — strictly <strong>wired USB-C only</strong> with an enforced <strong>RF-Silent Interlock</strong> (<code>0xE6</code> if BLE TX is active).</li></ol>
+<blockquote><p><strong>Engineering Honesty Status (Pre-EVT):</strong> ZB-ES-4 Rev 0.2 is a complete, DRC-clean KiCad 7 4-layer hardware design, parametric OpenSCAD pocket enclosure, and host-tested C99 reference firmware (ASan/UBSan + byte-reproducible builds verified in CI). <strong>No physical ZB-ES-4 boards have been fabricated or characterized on silicon yet.</strong> Statistical randomness tests alone do not prove cryptographic unpredictability — physical environmental, RF/EMI coupling, and adversarial characterization (<a href="zb-es4-characterization.html"><code>CHARACTERIZATION_PLAN.md</code></a>) must be executed on EVT hardware before trusting ZB-ES-4 for production security.</p></blockquote>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th scope="col">3D PCB Render (<code>72.0 × 44.0 mm</code>, 4-Layer Matte Obsidian ENIG)</th><th scope="col">OpenSCAD 3D-Printable Solid Pocket Enclosure (<code>82.0 × 88.0 × 21.0 mm</code>, Rev 0.3)</th></tr></thead><tbody><tr><td>&lt;figure class=&quot;doc-figure&quot;&gt;&lt;img src=&quot;../assets/img/zbes4-pcb-3d.png?v=0.9.3&quot; width=&quot;2400&quot; height=&quot;1500&quot; alt=&quot;ZB-ES-4 3D PCB&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; /&gt;&lt;figcaption&gt;ZB-ES-4 3D PCB&lt;/figcaption&gt;&lt;/figure&gt;</td><td>&lt;figure class=&quot;doc-figure&quot;&gt;&lt;img src=&quot;../assets/img/zbes4-cad-iso.png?v=0.9.3&quot; width=&quot;1600&quot; height=&quot;1100&quot; alt=&quot;ZB-ES-4 Enclosure&quot; loading=&quot;lazy&quot; decoding=&quot;async&quot; /&gt;&lt;figcaption&gt;ZB-ES-4 Enclosure&lt;/figcaption&gt;&lt;/figure&gt;</td></tr></tbody></table></div>
+<hr />
+<h2>1. Unified Architecture Summary (ZB-2 Core + Dual-TRNG Subsystem)</h2>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th scope="col">Domain / Component</th><th scope="col">Implementation</th></tr></thead><tbody><tr><td><strong>Broadcast Radio &amp; Host SoC</strong></td><td><code>U1</code> <strong>Ezurio BL54L15</strong> (<code>Nordic nRF54L15</code>, BLE 5.4 extended advertising, <code>3.4 mA</code> RX, software <code>INTCAP</code> crystal re-trim against CFO fingerprinting)</td></tr><tr><td><strong>Power &amp; Battery</strong></td><td><code>U2</code> <strong>Nordic nPM1300</strong> PMIC (<code>BUCK2</code> 3.0 V, <code>LOADSW1</code> microSD, <code>LOADSW2</code> Entropy Coprocessor power gate, USB-C charger + JEITA NTC, <code>370 nA</code> ship mode) + <code>J3</code> <strong>1200 mAh <code>103040</code> LiPo</strong></td></tr><tr><td><strong>Pamphlet Storage &amp; Archive</strong></td><td><code>U3</code> <strong>Macronix MX25R6435F 8 MB SPI NOR</strong> (crash-safe append-only log, <code>Q1</code> E7 power-cut test switch) + <code>J2</code> <strong>Hirose DM3AT push-push microSD</strong> slot</td></tr><tr><td><strong>Pocket-Guard IMU &amp; USB</strong></td><td><code>U6</code> <strong>ST LSM6DSV16X</strong> 6-axis IMU (<code>I²C 0x6A</code>, <code>INT1</code>, <code>10.5 µA</code> LP FSM pocket-press veto) + <code>J1</code> <strong>USB-C</strong> + <code>U4</code> VBUS-only <strong>CP2102N</strong> UART bridge + <code>U5</code> ESD + <code>J4</code> STEMMA-QT</td></tr><tr><td><strong>Primary Entropy (Auditable)</strong></td><td><strong>Discrete differential avalanche core</strong> (<code>Q2</code>/<code>Q3</code> <code>MMBT3904</code> + <code>U8</code> <code>TPS61040</code> quiet <code>12.2 V</code> boost + <code>U9</code> <code>TLV3501AID</code> <code>4.5 ns</code> comparator; <code>&lt; 25</code> core parts in <code>~1.45 cm²</code> bay + <code>TP_AVAL_A..TP_GND</code> scope pads)</td></tr><tr><td><strong>Secondary Entropy &amp; Coprocessor</strong></td><td><code>U7</code> <strong><code>STM32U575RIT6</code></strong> (Arm Cortex-M33, integrated NIST SP 800-90B hardware TRNG, HW SHA-512/SHA-256, 14-bit ADC <code>V_BIAS</code> monitor; <strong>zero wireless inside entropy domain</strong>)</td></tr><tr><td><strong>Conditioning &amp; Health Validation</strong></td><td>Vetted <strong>SHA-512</strong> (default) or <strong>SHA-256</strong> (NIST SP 800-90B §3.1.5) + startup (<code>≥ 1024</code> samples) &amp; continuous <strong>RCT + APT</strong> health tests + fail-closed <code>ES_FAULT_N</code> lockout</td></tr><tr><td><strong>Inter-Domain &amp; Audit Interfaces</strong></td><td>Internal wired <strong>SPI</strong> (<code>U1 ↔ U7</code>, tapped on <code>J5</code> 2×5 bench header); 10-pin Cortex <strong>SWD</strong> (<code>J6</code>) physically gated by recessed <strong><code>SW5 FW_UNLOCK</code> (<code>BOOT0</code>)</strong>; recessed <strong><code>SW4 RAW_DIAG</code></strong> raw sample gate</td></tr><tr><td><strong>Emergency Wipe &amp; Controls</strong></td><td>Smooth 3-sided guarded vermilion <code>SW2 USER</code> &amp; <code>SW3 SHPHLD</code> (eyes-free chord wipes <code>U3</code> NOR, <code>U1</code> RAM, and asserts <code>ES_WIPE</code> to scrub <code>U7</code> entropy SRAM before dark ship mode), <code>SW1 RESET</code> pinhole, 4× LED light pipes</td></tr><tr><td><strong>Open Hardware &amp; Firmware</strong></td><td>Published KiCad 7 schematics, 4-layer Gerbers, BOM, STEP, OpenSCAD enclosure (<code>CERN-OHL-P-2.0</code>); reproducible C99 firmware (<code>Apache-2.0</code>); zero serial numbers or QR codes</td></tr></tbody></table></div>
+<hr />
+<h2>2. Comparative Auditability Assessment (Entropy Core)</h2>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th scope="col">Hardware</th><th scope="col">Physical Entropy</th><th scope="col">Programmability</th><th scope="col">Auditability</th></tr></thead><tbody><tr><td><strong>MicroRNG</strong></td><td>Avalanche</td><td>Configurable</td><td>Moderate</td></tr><tr><td><strong>OneRNG</strong></td><td>Avalanche / RF</td><td>Firmware</td><td>High</td></tr><tr><td><strong>STM32U5 (internal only)</strong></td><td>Oscillator noise</td><td>Firmware</td><td>Moderate</td></tr><tr><td><strong>iCE40 FPGA</strong></td><td>Custom</td><td>RTL</td><td>High at logic level</td></tr><tr><td><strong>Custom discrete circuit (ZB-ES-4 primary)</strong></td><td><strong>Differential avalanche</strong></td><td><strong>External MCU (<code>STM32U5</code>)</strong></td><td><strong>Very high (electrically &amp; visually inspectable)</strong></td></tr></tbody></table></div>
+<p>By physically isolating the <strong>discrete differential avalanche core + STM32U575</strong> inside its own power-gated, GND-ring-guarded bay <code>≥ 22 mm</code> west of the BL54L15 2.4 GHz radio antenna — housed in a solid, low-cost, support-free pocket enclosure — ZB-ES-4 delivers both full pocket ZB-2 autonomy and direct bench-level cryptographic auditability.</p>
+<hr />
+<h2>3. Repository Contents</h2>
+<ul><li><a href="zb-es4-design.html"><code>DESIGN.md</code></a> — Complete dual-domain hardware, RF/EMI isolation, SPI bridge protocol, power gating, and physical-security architecture.</li><li><a href="zb-es4-characterization.html"><code>CHARACTERIZATION_PLAN.md</code></a> — Required EVT physical characterization plan (temperature, voltage glitching, BLE TX self-EMI &amp; external RF injection, deliberate manipulation).</li><li><span class="doc-repo-ref"><code>bom.csv</code></span> — Costed high-level BOM (ZB-2 core + Dual-TRNG subsystem).</li><li><a href="zb-es4-cad.html"><code>cad/</code></a> — KiCad 7 schematic, 4-layer matte-obsidian ENIG PCB (<code>72.0 × 44.0 × 1.6 mm</code>, <code>0</code> DRC errors, <code>0</code> unconnected pads), Gerbers, centroids, BOM, 3D STEP, and renders.</li><li><a href="zb-es4-enclosure.html"><code>enclosure/</code></a> — Parametric OpenSCAD 3D-printable pocket enclosure (<code>82.0 × 88.0 × 21.0 mm</code>, Rev 0.3) housing the PCB + <code>103040</code> <code>1200 mAh</code> LiPo battery with RF keep-out, S-bend strain relief, solid continuous top deck (no acrylic window), 1:1 aligned guarded recessed switches &amp; zero-rattle plungers, and captive 95A TPU USB-C/microSD dust cover.</li><li><a href="zb-es4-firmware.html"><code>firmware/</code></a> — Auditable, byte-reproducible C99 firmware implementing SHA-512/SHA-256 conditioning, NIST SP 800-90B RCT &amp; APT, dual-source fail-closed state machine, ZB-2 SPI host bridge, <code>ES_WIPE</code> zeroization, and ASan/UBSan host tests.</li><li><span class="doc-repo-ref"><code>diagrams/</code></span> — Dual-domain architecture block diagram and entropy conditioning/health-test pipeline diagrams.</li></ul>
+<hr />
+<p><em>Licences: Hardware &amp; enclosure CAD under <a href="files/CERN-OHL-P-2.0.txt">CERN-OHL-P-2.0</a>; firmware &amp; scripts under <a href="files/Apache-2.0.txt">Apache-2.0</a>; documentation under <a href="files/CC-BY-4.0.txt">CC-BY-4.0</a>.</em></p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>© 2026 ZEMIZDAT / WWW.ALPHASORT.COM · HARDWARE CERN-OHL-P-2.0 · FIRMWARE APACHE-2.0 · DOCS CC-BY-4.0</span>
+        <span>SPEC v0.9.3 · ZERO COOKIES · SELF-HOSTED MIRROR</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

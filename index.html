@@ -90,7 +90,7 @@
   <!-- Pre-EVT Honesty Banner -->
   <div class="top-banner">
     <strong>PRE-EVT OPEN HARDWARE (NOT YET FABRICATED)</strong> — <code>v0.9.3</code> debuts <strong>ZB-ES-4 (PCB Rev 0.2 / Shell Rev 0.3)</strong> (everything in ZB-2 + isolated Dual-TRNG in a solid guarded shell) alongside <strong>ZB-2</strong> (PCB Rev 0.3 w/ U6 IMU). Product photos are pre-EVT renders; silicon verification precedes manufacturing.
-    <a href="https://github.com/danindiana/zemizdat/releases/tag/v0.9.3" target="_blank" rel="noopener noreferrer">Inspect v0.9.3 Release →</a>
+    <a href="docs/release-v0.9.3.html">Inspect v0.9.3 Release &amp; Specs →</a>
   </div>
 
   <!-- Sticky Architectural Header -->
@@ -109,7 +109,7 @@
         <a href="#entropy-sources">ZB-ES-4 Flagship</a>
         <a href="#shop">Store</a>
         <a href="#specs">Specs</a>
-        <a href="#transparency">Roadmap</a>
+        <a href="docs/index.html">Docs</a>
       </nav>
 
       <div class="header-actions">
@@ -146,7 +146,7 @@
           </div>
           <div class="hero-price-note">
             <span><i class="dot-green" aria-hidden="true"></i> Zero trackers, cookies, or external font/CDN requests</span>
-            <span><i class="dot-green" aria-hidden="true"></i> Full KiCad + OpenSCAD + C99 source public</span>
+            <span><i class="dot-green" aria-hidden="true"></i> Full KiCad, OpenSCAD &amp; BOM specs mirrored on-site</span>
           </div>
         </div>
 
@@ -399,7 +399,7 @@
                 <span class="ref">U1 · BLE 5.4</span>
               </div>
               <p>Pre-certified 2.4 GHz module with 3.4 mA BLE RX, CRACEN hardware TRNG, and software-tunable 4–17 pF HFXO load capacitors.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/datasheets/README.md" target="_blank" rel="noopener noreferrer">Datasheet &amp; Pin Table ↗</a>
+              <a href="docs/datasheets.html">Datasheet &amp; Pin Table →</a>
             </div>
 
             <div class="component-card">
@@ -408,7 +408,7 @@
                 <span class="ref">U2 · 370 nA SHIP</span>
               </div>
               <p>USB-C CC charger with JEITA 10 kΩ NTC thermal protection, 3.0 V high-efficiency buck, dual load switches, fuel gauge, and hardware watchdog.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb2/DESIGN.md" target="_blank" rel="noopener noreferrer">Power Tree Spec ↗</a>
+              <a href="docs/zb2-design.html">Power Tree Spec →</a>
             </div>
 
             <div class="component-card">
@@ -417,7 +417,7 @@
                 <span class="ref">U3 · CRASH-SAFE</span>
               </div>
               <p>Ultra-low-power external SPI NOR dedicated solely to the append-only pamphlet store. Physically isolated behind Q1 for E7 power-cut verification.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/03_protocol/storage.md" target="_blank" rel="noopener noreferrer">Storage Invariants ↗</a>
+              <a href="docs/storage.html">Storage Invariants →</a>
             </div>
 
             <div class="component-card">
@@ -426,7 +426,7 @@
                 <span class="ref">U6 · POCKET-GUARD</span>
               </div>
               <p>Native on-board LGA-14 accelerometer + gyro (I²C <code>0x6A</code>, <code>INT1 → P2.07</code>, 10.5 µA LP FSM) vetoes accidental pocket-jostling presses while passing deliberate picks and emergency wipe chords.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/datasheets/README.md" target="_blank" rel="noopener noreferrer">ST Datasheet &amp; Rev 0.3 Pinout ↗</a>
+              <a href="docs/datasheets.html">ST Datasheet &amp; Rev 0.3 Pinout →</a>
             </div>
 
             <div class="component-card">
@@ -435,7 +435,7 @@
                 <span class="ref">U4 · J1 · J2</span>
               </div>
               <p>USB-UART bridge draws 0 µA on battery (powered strictly from VBUS); microSD card slot stays unpowered via LOADSW1 except during archive/import.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb2/manufacturing/MASTER_BOM_AVL.csv" target="_blank" rel="noopener noreferrer">Full 71 Elec + 14 Box-Build BOM/AVL ↗</a>
+              <a href="docs/zb2-bom.html">Full 71 Elec + 14 Box-Build BOM/AVL →</a>
             </div>
 
             <div class="component-card">
@@ -444,7 +444,7 @@
                 <span class="ref">60 × 67.5 × 20.4 mm</span>
               </div>
               <p>Support-free non-conductive matte PA12 / PETG / UL94 V-0 PC-ABS shell with smooth 3-sided recessed button guards (−1.20 / −1.35 mm), optional captive TPU USB-C/microSD dust cover &amp; seam gasket, S-bend battery strain relief, and ≥ 11.28 mm battery / ≥ 12.73 mm metal RF clearance.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb2/enclosure/ENCLOSURE_SPEC.md" target="_blank" rel="noopener noreferrer">OpenSCAD, 9 STLs &amp; Drawings ↗</a>
+              <a href="docs/zb2-enclosure.html">OpenSCAD, 9 STLs &amp; Drawings →</a>
             </div>
           </div>
         </div>
@@ -520,7 +520,7 @@
                 <span class="ref">U1 · U2 · U3 · U6 · J2</span>
               </div>
               <p>Full <strong>Ezurio BL54L15</strong> (nRF54L15 BLE 5.4 + <code>INTCAP</code> re-trim) in the far NE RF keep-out, <strong>nPM1300</strong> PMIC + <strong>1200 mAh 103040 LiPo</strong>, <strong>8 MB SPI NOR</strong>, push-push <strong>microSD</strong> (<code>J2</code>), <strong>ST LSM6DSV16X</strong> 6-axis IMU (<code>U6</code>), USB-C + VBUS-only <code>CP2102N</code>, and eyes-free <code>USER + WAKE</code> emergency wipe.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/DESIGN.md" target="_blank" rel="noopener noreferrer">Dual-Domain Architecture Spec ↗</a>
+              <a href="docs/zb-es4-design.html">Dual-Domain Architecture Spec →</a>
             </div>
 
             <div class="component-card">
@@ -529,7 +529,7 @@
                 <span class="ref">Q2/Q3 · U8 · U9 · TP1–5</span>
               </div>
               <p>Matched reverse-biased <code>MMBT3904</code> NPN pair (<code>Q2/Q3</code>) fed by a quiet <code>12.2 V</code> boost (<code>U8 TPS61040</code>) into a 4.5 ns differential comparator (<code>U9 TLV3501</code>) in a <code>~1.45 cm²</code> guarded NW bay with 5 direct oscilloscope pads (<code>TP1–TP5</code>) accessible by removing the bottom M2 screws.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/cad/README.md" target="_blank" rel="noopener noreferrer">4-Layer KiCad 7 CAD (115 Parts · 0 DRC) ↗</a>
+              <a href="docs/zb-es4-cad.html">4-Layer KiCad 7 CAD (115 Parts · 0 DRC) →</a>
             </div>
 
             <div class="component-card">
@@ -538,7 +538,7 @@
                 <span class="ref">U7 · LOADSW2 · SPI</span>
               </div>
               <p>Arm Cortex-M33 coprocessor with zero wireless peripherals blends 160 B discrete avalanche + 64 B internal STM32U5 TRNG via <strong>SHA-512 / SHA-256</strong> (default SHA-512; SP 800-90B-style RCT/APT fail-closed health tests; full entropy assessment pending EVT silicon), feeds <code>U1</code> over internal wired <strong>SPI</strong> (tapped to <code>J5</code>), and is <code>LOADSW2</code>-gated to <strong>0 µA</strong> when idle.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/firmware/README.md" target="_blank" rel="noopener noreferrer">Reproducible C99 Firmware ↗</a>
+              <a href="docs/zb-es4-firmware.html">Reproducible C99 Firmware →</a>
             </div>
 
             <div class="component-card">
@@ -547,7 +547,7 @@
                 <span class="ref">ES4H v1 · NO RF</span>
               </div>
               <p>Plug ZB-ES-4 into Linux, macOS, Raspberry Pi, an air-gapped signing workstation, or any <strong>Arduino IDE</strong> board (ESP32, RP2040, UNO R4, Teensy, STM32) over wired <strong>USB-C UART</strong> (<code>ES4H</code> v1 CRC-32) or <code>J5</code> <strong>SPI</strong> to feed <code>/dev/random</code>, <code>rngd</code>, a local <code>0600</code> Unix socket, offline keygen, or <code>#include &lt;Zemizdat.h&gt;</code> cross-node sketches — with BLE TX forced OFF.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/arduino/Zemizdat/README.md" target="_blank" rel="noopener noreferrer">Arduino IDE Library &amp; Desktop Bridge ↗</a>
+              <a href="docs/arduino-zemizdat.html">Arduino IDE Library &amp; Desktop Bridge →</a>
             </div>
 
             <div class="component-card">
@@ -556,7 +556,7 @@
                 <span class="ref">SW1–5 · 8 STLs</span>
               </div>
               <p>Continuous solid PA12 top deck (omits acrylic window for lower cost &amp; better pocket sealing), 1:1 KiCad-aligned zero-rattle plungers (<code>SW2/SW3</code> guarded −0.85 mm, <code>SW4/SW5</code> recessed −1.15 mm), sealed internal SWD headers, <code>≥ 31 mm</code> LiPo-to-RF isolation, and captive 95A TPU seals.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/enclosure/ENCLOSURE_SPEC.md" target="_blank" rel="noopener noreferrer">OpenSCAD Shell &amp; 8 STLs ↗</a>
+              <a href="docs/zb-es4-enclosure.html">OpenSCAD Shell &amp; 8 STLs →</a>
             </div>
           </div>
         </div>
@@ -617,7 +617,7 @@
           <strong>supply voltage variation &amp; glitching</strong>, <strong>near-field EMI/RF injection</strong>,
           <strong>BLE-TX vs. avalanche coexistence (<code>CHAR-COEX</code>)</strong>, and
           <strong>deliberate physical manipulation</strong> — see our public
-          <a class="prose-link" href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/CHARACTERIZATION_PLAN.md" target="_blank" rel="noopener noreferrer">Characterization Plan ↗</a>.
+          <a class="prose-link" href="docs/zb-es4-characterization.html">Characterization Plan →</a>.
         </div>
       </div>
     </section>
@@ -633,9 +633,9 @@
             bag. <strong>No card is charged today</strong> — Stripe Checkout activates only after EVT/DVT
             silicon verification, compliance authorization, and a published landed-cost model clear.
             <em>All prices below are provisional pre-EVT estimates</em> — inspect our transparent
-            <a class="prose-link" href="https://github.com/danindiana/zemizdat/blob/main/zb2/manufacturing/COST_MODEL.md" target="_blank" rel="noopener noreferrer">ZB-2 Landed-Cost Model ↗</a>
+            <a class="prose-link" href="docs/zb2-cost-model.html">ZB-2 Landed-Cost Model →</a>
             and
-            <a class="prose-link" href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/manufacturing/COST_MODEL.md" target="_blank" rel="noopener noreferrer">ZB-ES-4 Landed-Cost Model ↗</a>
+            <a class="prose-link" href="docs/zb-es4-cost-model.html">ZB-ES-4 Landed-Cost Model →</a>
             (full BOM, PCBA, enclosure, certified cell, Stripe fees, UN 3481 shipping, 4% RMA &amp; NRE break-even math).
           </p>
         </div>
@@ -908,8 +908,8 @@
             <div><b>50,000</b>Guard Chord Fuzz Steps</div>
           </div>
           <div class="action-row">
-            <a class="btn btn-ghost" href="https://github.com/danindiana/zemizdat" target="_blank" rel="noopener noreferrer">View GitHub Repo ↗</a>
-            <a class="btn btn-primary" href="https://github.com/danindiana/zemizdat/releases/tag/v0.9.3" target="_blank" rel="noopener noreferrer">Download v0.9.3 Release Bundle ↗</a>
+            <a class="btn btn-ghost" href="docs/index.html">Browse Engineering Archive →</a>
+            <a class="btn btn-primary" href="docs/release-v0.9.3.html">Inspect v0.9.3 Release &amp; Specs →</a>
           </div>
         </div>
       </div>
@@ -1074,20 +1074,20 @@
         <div class="footer-col">
           <h2>Open Engineering</h2>
           <ul>
-            <li><a href="https://github.com/danindiana/zemizdat" target="_blank" rel="noopener noreferrer">GitHub Repository ↗</a></li>
-            <li><a href="https://github.com/danindiana/zemizdat/releases/tag/v0.9.3" target="_blank" rel="noopener noreferrer">v0.9.3 Release Bundles ↗</a></li>
-            <li><a href="https://github.com/danindiana/zemizdat/tree/main/zb_es4" target="_blank" rel="noopener noreferrer">ZB-ES-4 Hardware &amp; Firmware ↗</a></li>
-            <li><a href="https://github.com/danindiana/zemizdat/tree/main/arduino/Zemizdat" target="_blank" rel="noopener noreferrer">Arduino IDE Library (Zemizdat) ↗</a></li>
-            <li><a href="https://github.com/danindiana/zemizdat/blob/main/datasheets/README.md" target="_blank" rel="noopener noreferrer">Component Datasheets ↗</a></li>
+            <li><a href="docs/index.html">Engineering Archive Hub</a></li>
+            <li><a href="docs/release-v0.9.3.html">v0.9.3 Release &amp; Evidence</a></li>
+            <li><a href="docs/zb-es4.html">ZB-ES-4 Hardware &amp; Firmware</a></li>
+            <li><a href="docs/arduino-zemizdat.html">Arduino IDE Library (Zemizdat)</a></li>
+            <li><a href="docs/datasheets.html">Component Datasheets</a></li>
           </ul>
         </div>
         <div class="footer-col">
           <h2>Policies &amp; Trust</h2>
           <ul>
             <li><a href="#policies">Privacy, Terms &amp; Refund Policy</a></li>
-            <li><a href="https://github.com/danindiana/zemizdat/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Security Policy &amp; Contact ↗</a></li>
-            <li><a href="https://github.com/danindiana/zemizdat/blob/main/LICENSING.md" target="_blank" rel="noopener noreferrer">CERN-OHL-P &amp; Apache-2.0 ↗</a></li>
-            <li><a href="https://github.com/danindiana/zemizdat/blob/main/zb2/manufacturing/CERTIFICATION_AND_COMPLIANCE.md" target="_blank" rel="noopener noreferrer">FCC / CE / UN 38.3 Plan ↗</a></li>
+            <li><a href="docs/security.html">Security Policy &amp; Contact</a></li>
+            <li><a href="docs/licensing.html">CERN-OHL-P &amp; Apache-2.0</a></li>
+            <li><a href="docs/zb2-compliance.html">FCC / CE / UN 38.3 Plan</a></li>
             <li><a href="keybase.txt">Keybase Domain Proof</a></li>
           </ul>
         </div>
