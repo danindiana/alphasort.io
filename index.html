@@ -12,16 +12,15 @@
   <meta property="og:image" content="https://www.alphasort.com/assets/img/hero-zb2.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=0.8.4" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <link rel="stylesheet" href="css/fonts.css?v=0.8.2" />
+  <link rel="stylesheet" href="css/styles.css?v=0.8.2" />
 </head>
 <body>
   <!-- Pre-EVT Honesty Banner -->
   <div class="top-banner">
-    <strong>ENHANCED SECURITY FLAGSHIP &amp; BATCH 0 RESERVATIONS</strong> — <code>v0.8.1</code> debuts <strong>ZB-ES-4 Rev 0.3</strong> (everything in ZB-2 + isolated Dual-TRNG in a solid guarded shell) alongside <strong>ZB-2</strong> (PCB Rev 0.3 w/ U6 IMU). Pre-EVT; silicon verification precedes manufacturing.
-    <a href="https://github.com/danindiana/zemizdat/releases/tag/v0.8.1" target="_blank" rel="noopener">Inspect v0.8.1 Release →</a>
+    <strong>PRE-EVT OPEN HARDWARE (NOT YET FABRICATED)</strong> — <code>v0.8.2</code> debuts <strong>ZB-ES-4 Rev 0.3</strong> (everything in ZB-2 + isolated Dual-TRNG in a solid guarded shell) alongside <strong>ZB-2</strong> (PCB Rev 0.3 w/ U6 IMU). Product photos are pre-EVT renders; silicon verification precedes manufacturing.
+    <a href="https://github.com/danindiana/zemizdat/releases/tag/v0.8.2" target="_blank" rel="noopener">Inspect v0.8.2 Release →</a>
   </div>
 
   <!-- Sticky Architectural Header -->
@@ -59,7 +58,7 @@
       <div class="container hero-grid">
         <div>
           <div class="eyebrow">
-            <span>●</span> Open Hardware · CERN-OHL-P-2.0 · Pre-EVT v0.8.1
+            <span>●</span> Open Hardware · CERN-OHL-P-2.0 · Pre-EVT v0.8.2
           </div>
           <h1>
             Publish in the crowd.<br />
@@ -76,17 +75,17 @@
             <a class="btn btn-ghost" href="#simulator">Try Live RF Simulator</a>
           </div>
           <div class="hero-price-note">
-            <span><i class="dot-green"></i> Zero trackers or analytics on this site</span>
+            <span><i class="dot-green"></i> Zero trackers, cookies, or external font/CDN requests</span>
             <span><i class="dot-green"></i> Full KiCad + OpenSCAD + C99 source public</span>
           </div>
         </div>
 
         <div class="hero-media">
-          <img src="assets/img/hero-zb2.jpg" alt="ZEMIZDAT ZB-2 matte obsidian pocket hardware unit resting on honed basalt stone with glowing red and amber LEDs" />
+          <img src="assets/img/hero-zb2.jpg?v=0.8.2" alt="ZEMIZDAT ZB-2 pre-EVT concept render of matte obsidian pocket hardware unit resting on honed basalt stone with glowing red and amber LEDs" />
           <div class="hero-overlay-tag">
+            <div><b>PRE-EVT RENDER</b>Not Yet Fabricated</div>
             <div><b>60 × 67.5 × 20.4 mm</b>Guarded Pocket Shell</div>
-            <div><b>nRF54L15 + nPM1300</b>BLE 5.4 · 3.4 mA RX</div>
-            <div><b>±15 ppm CFO + Wipe</b>Per-Session Redraw</div>
+            <div><b>nRF54L15 + nPM1300</b>BLE 5.4 · ±15 ppm CFO</div>
           </div>
         </div>
       </div>
@@ -101,15 +100,15 @@
             <h3>ZEMIZDAT ZB-2</h3>
             <p>BLE 5.4 anonymous pamphlet radio · nRF54L15 · U6 IMU pocket-guard · From $79</p>
           </div>
-          <img src="assets/img/hero-zb2.jpg" alt="ZEMIZDAT ZB-2 Pocket Broadcast Node" />
+          <img src="assets/img/hero-zb2.jpg?v=0.8.2" alt="ZEMIZDAT ZB-2 Pocket Broadcast Node pre-EVT concept render" />
         </a>
         <a class="category-card cat-new" href="#entropy-sources">
           <div>
             <div class="cat-kicker">CATEGORY 02 // ENHANCED SECURITY FLAGSHIP (GEN 4)</div>
             <h3>ZEMIZDAT ZB-ES-4</h3>
-            <p>Full ZB-2 (BL54L15 · LiPo · microSD · IMU) + Isolated Dual-TRNG (Avalanche + STM32U5) · From $139</p>
+            <p>Full ZB-2 (BL54L15 · LiPo · microSD · IMU) + Isolated Dual-TRNG (Avalanche + STM32U5) · Est. from $139</p>
           </div>
-          <img src="assets/img/hero-zbes4.jpg?v=0.8.3" alt="ZEMIZDAT ZB-ES-4 Enhanced Security Pocket Broadcast Node with Dual-TRNG" />
+          <img src="assets/img/hero-zbes4.jpg?v=0.8.2" alt="ZEMIZDAT ZB-ES-4 Enhanced Security Pocket Broadcast Node pre-EVT concept render" />
         </a>
       </div>
     </div>
@@ -316,10 +315,10 @@
 
         <div class="hw-grid">
           <div class="hw-viewport">
-            <img id="hwViewportImg" src="assets/img/zb2-exploded.jpg" alt="ZEMIZDAT ZB-2 Rev 0.3 exploded hardware parts diagram with U6 LSM6DSV16X 6-axis IMU" />
+            <img id="hwViewportImg" src="assets/img/zb2-exploded.jpg?v=0.8.2" alt="ZEMIZDAT ZB-2 Rev 0.3 exploded hardware parts diagram (pre-EVT render) with U6 LSM6DSV16X 6-axis IMU" />
             <div class="hw-caption">
-              <span id="hwCapLeft">REV 0.3 ARCHITECTURE: 4-layer ENIG PCB + BL54L15 + nPM1300 + U6 LSM6DSV16X IMU + 8 MB NOR</span>
-              <span id="hwCapRight">CERN-OHL-P-2.0 · Pre-EVT v0.8.1</span>
+              <span id="hwCapLeft">REV 0.3 ARCHITECTURE (PRE-EVT RENDER): 4-layer ENIG PCB + BL54L15 + nPM1300 + U6 LSM6DSV16X IMU + 8 MB NOR</span>
+              <span id="hwCapRight">CERN-OHL-P-2.0 · Pre-EVT v0.8.2</span>
             </div>
           </div>
 
@@ -386,7 +385,7 @@
     <section class="band">
       <div class="container editorial-split">
         <div class="editorial-photo">
-          <img src="assets/img/lifestyle-zb2.jpg" alt="ZEMIZDAT ZB-2 pocket node on a concrete and dark walnut desk next to a braided USB-C cable, notebook, and black pen" />
+          <img src="assets/img/lifestyle-zb2.jpg?v=0.8.2" alt="ZEMIZDAT ZB-2 pre-EVT concept render on a concrete and dark walnut desk next to a braided USB-C cable, notebook, and black pen" />
         </div>
         <div>
           <div class="section-kicker">04 // TACTILE MINIMALISM</div>
@@ -437,10 +436,10 @@
 
         <div class="hw-grid">
           <div class="hw-viewport">
-            <img id="es4ViewportImg" src="assets/img/hero-zbes4.jpg?v=0.8.3" alt="ZEMIZDAT ZB-ES-4 Rev 0.3 matte obsidian enhanced security pocket node with solid deck and smooth 3-sided guarded controls" />
+            <img id="es4ViewportImg" src="assets/img/hero-zbes4.jpg?v=0.8.2" alt="ZEMIZDAT ZB-ES-4 Rev 0.3 matte obsidian enhanced security pocket node pre-EVT concept render with solid deck and smooth 3-sided guarded controls" />
             <div class="hw-caption">
-              <span id="es4CapLeft">ZB-ES-4 REV 0.3 STUDIO RENDER: 82 × 88 × 21 mm solid PA12 shell · 1:1 aligned guarded USER/WAKE · Captive TPU Cover</span>
-              <span id="es4CapRight">CERN-OHL-P-2.0 · Pre-EVT v0.8.1</span>
+              <span id="es4CapLeft">ZB-ES-4 REV 0.3 CONCEPT RENDER (PRE-EVT): 82 × 88 × 21 mm solid PA12 shell · 1:1 aligned guarded USER/WAKE · Captive TPU Cover</span>
+              <span id="es4CapRight">CERN-OHL-P-2.0 · Pre-EVT v0.8.2</span>
             </div>
           </div>
 
@@ -468,7 +467,7 @@
                 <h4>Domain B Secondary: STM32U575RIT6 + Power Gate</h4>
                 <span class="ref">U7 · LOADSW2 · SPI</span>
               </div>
-              <p>Arm Cortex-M33 coprocessor with zero wireless peripherals blends its internal NIST SP 800-90B TRNG + avalanche stream via <strong>SHA-512/256</strong>, enforces continuous RCT/APT fail-closed health tests, feeds <code>U1</code> over internal wired <strong>SPI</strong> (tapped to <code>J5</code>), and is <code>LOADSW2</code>-gated to <strong>0 µA</strong> when idle.</p>
+              <p>Arm Cortex-M33 coprocessor with zero wireless peripherals blends 144 B discrete avalanche + 64 B internal STM32U5 TRNG via <strong>SHA-512</strong> (SP 800-90B-style RCT/APT fail-closed health tests; full entropy assessment pending EVT silicon), feeds <code>U1</code> over internal wired <strong>SPI</strong> (tapped to <code>J5</code>), and is <code>LOADSW2</code>-gated to <strong>0 µA</strong> when idle.</p>
               <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/firmware/README.md" target="_blank" rel="noopener">Reproducible C99 Firmware ↗</a>
             </div>
 
@@ -552,8 +551,11 @@
           <h2>Choose your ZEMIZDAT hardware edition.</h2>
           <p>
             Browse by product category, select your enclosure finish, and add a kit to your reservation
-            bag. <strong>No card is charged today</strong> — Stripe Checkout activates once EVT silicon
-            verification clears.
+            bag. <strong>No card is charged today</strong> — Stripe Checkout activates only after EVT/DVT
+            silicon verification, compliance authorization, and a published landed-cost model clear.
+            <em>All prices below are provisional pre-EVT estimates</em> (current estimated parts-only BOM:
+            ~$24–32 for ZB-2, ~$77 for ZB-ES-4 before PCBA, enclosure, certified cell, FCC/CE/EMC
+            amortization, shipping, payment fees, and warranty reserves).
           </p>
         </div>
 
@@ -579,7 +581,7 @@
             </button>
           </div>
           <div class="mono" style="font-size:0.75rem;color:var(--text-muted)">
-            FREE SHIPPING ON ORDERS $149+ · UN 3481 COMPLIANT
+            PROVISIONAL EST. · FREE SHIP $149+ (PLANNED) · UN 3481 PACKING
           </div>
         </div>
 
@@ -588,7 +590,7 @@
           <!-- SKU 1 -->
           <article class="sku-card" data-cat="broadcast">
             <div class="sku-thumb">
-              <img src="assets/img/hero-zb2.jpg" alt="ZB-2 Pocket Node single unit" />
+              <img src="assets/img/hero-zb2.jpg?v=0.8.2" alt="ZB-2 Pocket Node single unit pre-EVT concept render" />
             </div>
             <div class="sku-body">
               <div class="sku-kicker">POCKET BROADCAST · SKU: ZB2-NODE-01</div>
@@ -598,8 +600,8 @@
                 <span class="unit">USD EST. · SINGLE UNIT</span>
               </div>
               <ul class="sku-features">
-                <li>1× Assembled ZEMIZDAT ZB-2 in pocket enclosure</li>
-                <li>UN 38.3 / IEC 62133-2 1200 mAh NTC LiPo cell</li>
+                <li>1× Assembled ZEMIZDAT ZB-2 in pocket enclosure (planned Batch 0)</li>
+                <li>1200 mAh NTC LiPo cell (sourced UN 38.3 / IEC 62133-2 certified cell)</li>
                 <li>1.0 m braided matte-black USB-C cable</li>
                 <li>Printed archival quick-start &amp; privacy card</li>
                 <li>Shipped in 370 nA ship mode · Zero serials</li>
@@ -612,7 +614,7 @@
           <article class="sku-card featured" data-cat="broadcast">
             <span class="sku-badge">MOST POPULAR</span>
             <div class="sku-thumb">
-              <img src="assets/img/lifestyle-zb2.jpg" alt="ZB-2 Courier Duo two-pack" />
+              <img src="assets/img/lifestyle-zb2.jpg?v=0.8.2" alt="ZB-2 Courier Duo two-pack pre-EVT concept render" />
             </div>
             <div class="sku-body">
               <div class="sku-kicker">POCKET BROADCAST · SKU: ZB2-DUO-02</div>
@@ -622,10 +624,10 @@
                 <span class="unit">USD EST. · SAVE $9 + FREE SHIP</span>
               </div>
               <ul class="sku-features">
-                <li>2× Assembled ZEMIZDAT ZB-2 pocket nodes</li>
+                <li>2× Assembled ZEMIZDAT ZB-2 pocket nodes (planned Batch 0)</li>
                 <li>Test true COURIER → LISTEN offline transfers out of the box</li>
-                <li>2× Certified 1200 mAh NTC cells + 2× USB-C cables</li>
-                <li>Molded-pulp dual kraft presentation box</li>
+                <li>2× Sourced UN 38.3 1200 mAh NTC cells + 2× USB-C cables</li>
+                <li>Molded-pulp dual kraft presentation box (planned)</li>
                 <li>Pre-flashed with signed reproducible firmware</li>
               </ul>
               <button class="btn btn-primary" type="button" data-add-sku="zb2-duo">Add Courier Duo — $149</button>
@@ -635,7 +637,7 @@
           <!-- SKU 3 -->
           <article class="sku-card" data-cat="broadcast">
             <div class="sku-thumb">
-              <img src="assets/img/kit-zb2.jpg" alt="ZB-2 Field and Lab Kit flatlay" />
+              <img src="assets/img/kit-zb2.jpg?v=0.8.2" alt="ZB-2 Field and Lab Kit flatlay pre-EVT concept render" />
             </div>
             <div class="sku-body">
               <div class="sku-kicker">POCKET BROADCAST · SKU: ZB2-LAB-03</div>
@@ -662,7 +664,7 @@
           <article class="sku-card featured" data-cat="entropy">
             <span class="sku-badge">GEN 4 FLAGSHIP</span>
             <div class="sku-thumb">
-              <img src="assets/img/hero-zbes4.jpg?v=0.8.3" alt="ZEMIZDAT ZB-ES-4 Enhanced Security Pocket Broadcast Node with Dual-TRNG" />
+              <img src="assets/img/hero-zbes4.jpg?v=0.8.2" alt="ZEMIZDAT ZB-ES-4 Enhanced Security Pocket Broadcast Node pre-EVT concept render" />
             </div>
             <div class="sku-body">
               <div class="sku-kicker">ENHANCED SECURITY · SKU: ZBES4-UNIT-01</div>
@@ -674,9 +676,9 @@
               <ul class="sku-features">
                 <li>1× Assembled ZB-ES-4 Rev 0.2 (72 × 44 mm 4-layer matte-obsidian ENIG PCB)</li>
                 <li>Complete ZB-2 hardware: Ezurio BL54L15 BLE 5.4, 1200 mAh NTC LiPo, 8 MB NOR, microSD &amp; U6 IMU</li>
-                <li>Isolated LOADSW2-gated Dual-TRNG: Discrete avalanche core + STM32U575RIT6 + SHA-512</li>
+                <li>Isolated LOADSW2-gated Dual-TRNG: Discrete avalanche core (144 B) + STM32U575RIT6 (64 B) + SHA-512</li>
                 <li>82 × 88 × 21 mm solid PA12 pocket shell w/ 1:1 aligned guarded USER/WAKE &amp; captive TPU seals</li>
-                <li>Reproducible C99 firmware · NIST SP 800-90B · Eyes-free wipe · Zero serials</li>
+                <li>Reproducible C99 firmware · SP 800-90B-style health tests (assessment pending) · Eyes-free wipe</li>
               </ul>
               <button class="btn btn-primary" type="button" data-add-sku="zbes4-unit">Add ZB-ES-4 Flagship Node — $139</button>
             </div>
@@ -685,7 +687,7 @@
           <!-- SKU 5 -->
           <article class="sku-card" data-cat="entropy">
             <div class="sku-thumb">
-              <img src="assets/img/zbes4-pcb-3d.png?v=rev03" alt="ZEMIZDAT ZB-ES-4 Rev 0.2 Auditor Bench Kit matte ENIG PCB" />
+              <img src="assets/img/zbes4-pcb-3d.png?v=0.8.2" alt="ZEMIZDAT ZB-ES-4 Rev 0.2 Auditor Bench Kit matte ENIG PCB render" />
             </div>
             <div class="sku-body">
               <div class="sku-kicker">ENHANCED SECURITY · SKU: ZBES4-AUDIT-02</div>
@@ -699,7 +701,7 @@
                 <li>1× Unenclosed bare ZB-ES-4 Rev 0.2 PCB for thermal / EMI / CHAR-COEX oscilloscope testing</li>
                 <li>10-pin 1.27 mm Cortex ES_SWD &amp; J5 ES_SPI tap ribbons + 4-pin BL54L15 SWD cable</li>
                 <li>Spring-loaded probe clips for live <code>TP1–TP5</code> avalanche &amp; bias verification</li>
-                <li>Full open-source characterization scripts &amp; NIST SP 800-90B diagnostic guide</li>
+                <li>Full open-source characterization scripts &amp; SP 800-90B-style diagnostic guide</li>
               </ul>
               <button class="btn btn-ghost" type="button" data-add-sku="zbes4-auditor">Add Auditor Bench Kit — $189</button>
             </div>
@@ -732,7 +734,7 @@
         <div class="section-header">
           <div class="section-kicker">06 // TECHNICAL SPECIFICATION</div>
           <h2>Every rail, pin, and protocol parameter — published.</h2>
-          <p>Zero mystery silicon. Every value below matches the verified <code>v0.8.1</code> CAD (ZB-2 PCB Rev 0.3 / Shell Rev 0.4 + ZB-ES-4 PCB Rev 0.2 / Shell Rev 0.3), firmware, and turnkey BOMs.</p>
+          <p>Zero mystery silicon. Every value below matches the verified <code>v0.8.2</code> CAD (ZB-2 PCB Rev 0.3 / Shell Rev 0.4 + ZB-ES-4 PCB Rev 0.2 / Shell Rev 0.3), firmware, and turnkey BOMs.</p>
         </div>
 
         <div class="specs-table-wrap">
@@ -740,15 +742,15 @@
             <tbody>
               <tr>
                 <th>Radio &amp; SoC</th>
-                <td><strong>Ezurio BL54L15</strong> (Nordic nRF54L15, Arm Cortex-M33, CRACEN hardware TRNG). BLE 5.4 anonymous extended advertising at 0 dBm; 3.4 mA RX / 4.8 mA TX [spec]. Software HFXO load capacitance <code>INTCAP</code> 4.0–17.0 pF in 0.25 pF steps.</td>
+                <td><strong>Ezurio BL54L15</strong> (Nordic nRF54L15, Arm Cortex-M33, CRACEN hardware TRNG). BLE 5.4 anonymous extended advertising at 0 dBm; 3.4 mA RX / 4.8 mA TX [spec]. Software HFXO load capacitance <code>INTCAP</code> 4.0–17.0 pF in 0.25 pF steps (end-product FCC/CE modular-grant scope under Ezurio review).</td>
               </tr>
               <tr>
                 <th>Pamphlet Storage</th>
-                <td><strong>Macronix MX25R6435F (8 MB / 64 Mbit)</strong> external ultra-low-power SPI NOR flash. Append-only <code>zm_store</code> with full 32-byte SHA-256 <code>cid</code> index, user tombstone ring, and power-cut-safe GC.</td>
+                <td><strong>Macronix MX25R6435F (8 MB / 64 Mbit)</strong> external ultra-low-power SPI NOR flash. Append-only <code>zm_store</code> with full 32-byte SHA-256 <code>cid</code> index, user tombstone ring, and power-cut-safe GC (5,951 power-cut points + 2,000 mount-corruption fuzz images verified on host).</td>
               </tr>
               <tr>
                 <th>Power &amp; Battery</th>
-                <td><strong>Nordic nPM1300 PMIC</strong> (3.0 V BUCK2, JEITA 10 kΩ NTC charger, fuel gauge, watchdog, 370 nA ship mode). Certified UN 38.3 / IEC 62133-2 <strong>103040 (1200 mAh)</strong> LiPo cell (~23 days crowd COURIER estimate; up to ~38 days with 2000 mAh pack).</td>
+                <td><strong>Nordic nPM1300 PMIC</strong> (3.0 V BUCK2, JEITA 10 kΩ NTC charger, fuel gauge, watchdog, 370 nA ship mode). Sourced <strong>103040 (1200 mAh)</strong> LiPo cell (cell-level UN 38.3 / IEC 62133-2; ~23 days crowd COURIER estimate; up to ~38 days with 2000 mAh pack).</td>
               </tr>
               <tr>
                 <th>Interfaces</th>
@@ -764,7 +766,7 @@
               </tr>
               <tr>
                 <th>ZB-ES-4 Enhanced Security Flagship</th>
-                <td><strong>All-in-one ZB-2 Rev 0.3 + Isolated Dual-TRNG</strong> on a <code>72 × 44 mm</code> 4-layer matte-obsidian ENIG PCB (<code>114</code> populated / <code>115</code> total parts, <code>0</code> DRC errors). Domain A carries full <code>BL54L15</code> BLE 5.4, <code>nPM1300</code> + <code>1200 mAh</code> LiPo, <code>8 MB</code> NOR, push-push <code>microSD</code>, and <code>U6 LSM6DSV16X</code> IMU. Domain B (<code>LOADSW2</code>-gated to 0 µA idle, zero wireless inside entropy domain) pairs a discrete differential avalanche core (<code>Q2/Q3 MMBT3904</code>, <code>U8 TPS61040</code> 12.2 V boost, <code>U9 TLV3501</code> comparator, <code>TP1–TP5</code> pads) with <code>U7 STM32U575RIT6</code> NIST SP 800-90B TRNG + SHA-512/256 over internal wired SPI (<code>J5</code> tap), internal locked SWD (<code>J6/SW5</code>), <code>82 × 88 × 21 mm</code> solid PA12 pocket shell (Rev 0.3, no acrylic window) w/ 1:1 aligned guarded controls &amp; captive TPU seals.</td>
+                <td><strong>All-in-one ZB-2 Rev 0.3 + Isolated Dual-TRNG</strong> on a <code>72 × 44 mm</code> 4-layer matte-obsidian ENIG PCB (<code>114</code> populated / <code>115</code> total parts, <code>0</code> DRC errors). Domain A carries full <code>BL54L15</code> BLE 5.4, <code>nPM1300</code> + <code>1200 mAh</code> LiPo, <code>8 MB</code> NOR, push-push <code>microSD</code>, and <code>U6 LSM6DSV16X</code> IMU. Domain B (<code>LOADSW2</code>-gated to 0 µA idle, zero wireless inside entropy domain) pairs a discrete differential avalanche core (<code>Q2/Q3 MMBT3904</code>, <code>U8 TPS61040</code> 12.2 V boost, <code>U9 TLV3501</code> comparator, <code>TP1–TP5</code> pads, 144 B/block) with <code>U7 STM32U575RIT6</code> internal TRNG (64 B/block) + SHA-512 conditioner (SP 800-90B-style RCT/APT health tests; full entropy assessment pending EVT silicon) over internal wired SPI (<code>J5</code> tap), internal locked SWD (<code>J6/SW5</code>), <code>82 × 88 × 21 mm</code> solid PA12 pocket shell (Rev 0.3, no acrylic window) w/ 1:1 aligned guarded controls &amp; captive TPU seals.</td>
               </tr>
               <tr>
                 <th>Software &amp; Verification</th>
@@ -785,7 +787,7 @@
           <p>
             We refuse to fake hardware specs or sell vaporware. All software, formal models, KiCad CAD,
             enclosure STLs, and turnkey CM RFQ packages for both <strong>ZB-2</strong> and <strong>ZB-ES-4</strong>
-            are public and CI-tested at <code>v0.8.1</code>.
+            are public and CI-tested at <code>v0.8.2</code>.
             No PCB has been fabricated yet until Gate 0 / EVT silicon characterization passes.
           </p>
         </div>
@@ -797,33 +799,33 @@
             <p>1,000-cycle <code>INTCAP</code> soak (E-RF2 step 1) on nRF54L15 DK + 3-PDU ext-adv check (E1/E2). If E-RF2 fails, ZB-2 falls back cleanly to nRF52840.</p>
           </div>
           <div class="gate-card">
-            <span class="gate-status">PHASE 1 · EVT (10 u)</span>
+            <span class="gate-status">PLANNED · PHASE 1 · EVT (10 u)</span>
             <h4>Lab Spin &amp; Bench Proof</h4>
-            <p>Confirm Ezurio BL54L15 DXF land pattern; spin 10 EVT boards (ZB-2 + ZB-ES-4); measure real CFO linking (E-RF2), power (E6), 10k flash power cuts (E7), and BLE/avalanche coexistence (CHAR-COEX).</p>
+            <p>Confirm Ezurio BL54L15 DXF land pattern &amp; modular-grant scope; spin 10 EVT boards (ZB-2 + ZB-ES-4); measure real CFO linking (E-RF2), power (E6), 10k flash power cuts (E7), and BLE/avalanche coexistence (CHAR-COEX).</p>
           </div>
           <div class="gate-card">
-            <span class="gate-status">PHASE 2 · DVT (50 u)</span>
+            <span class="gate-status">PLANNED · PHASE 2 · DVT (50 u)</span>
             <h4>EMC &amp; 7-Day Thermal Soak</h4>
-            <p>25-node congestion test (E5), FCC Part 15B / CE pre-compliance EMC scan, Bluetooth SIG &amp; USB PID allocation, 5–40 °C continuous thermal soak.</p>
+            <p>25-node congestion test (E5), end-product FCC Part 15 / CE RED / UKCA compliance testing, Bluetooth SIG &amp; USB PID allocation, 5–40 °C continuous thermal soak.</p>
           </div>
           <div class="gate-card">
-            <span class="gate-status">PHASE 3 · PVT &amp; SHIP</span>
+            <span class="gate-status">PLANNED · PHASE 3 · PVT &amp; SHIP</span>
             <h4>Turnkey Production (v1.0)</h4>
-            <p>Injection-molded UL94 V-0 PC-ABS shells, 100 % automated EOL + CFO calibration fixture, APPROTECT lockdown, ship-mode verification, Batch 0 fulfillment.</p>
+            <p>Planned post-DVT: injection-molded UL94 V-0 PC-ABS shells, 100 % automated EOL + CFO calibration fixture, APPROTECT lockdown, ship-mode verification, and Batch 0 fulfillment (target dates announced only after DVT clears).</p>
           </div>
         </div>
 
         <div class="evidence-bar">
           <div class="evidence-stats">
-            <div><b>43 / 43</b>Python Ref Tests</div>
-            <div><b>2,020,000</b>C99 Fuzzed Frames</div>
+            <div><b>20 / 20</b>F-12 Starvation Defense</div>
+            <div><b>2,000,000</b>C99 Fuzzed Frames</div>
             <div><b>120,000</b>Diff-Fuzz Steps (0 div)</div>
-            <div><b>5,951</b>Power-Cut Points (0 corrupt)</div>
-            <div><b>71 + 14</b>Verified Turnkey BOM/AVL</div>
+            <div><b>7,951</b>Power-Cut + Corrupt Mounts</div>
+            <div><b>50,000</b>Guard Chord Fuzz Steps</div>
           </div>
           <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
             <a class="btn btn-ghost" href="https://github.com/danindiana/zemizdat" target="_blank" rel="noopener">View GitHub Repo ↗</a>
-            <a class="btn btn-primary" href="https://github.com/danindiana/zemizdat/releases/tag/v0.8.1" target="_blank" rel="noopener">Download v0.8.1 Release Bundle ↗</a>
+            <a class="btn btn-primary" href="https://github.com/danindiana/zemizdat/releases/tag/v0.8.2" target="_blank" rel="noopener">Download v0.8.2 Release Bundle ↗</a>
           </div>
         </div>
       </div>
@@ -875,8 +877,9 @@
               + <code>TP1–TP5</code> scope pads) and <code>STM32U575RIT6</code> sit in a
               <code>LOADSW2</code>-power-gated northwest bay with zero wireless peripherals. When idle or
               transmitting BLE, Domain B is powered off (<code>0 µA</code>); when entropy is needed,
-              <code>U1</code> wakes <code>U7</code> for ~25 ms and pulls NIST SP 800-90B validated,
-              SHA-512 conditioned seeds over deterministic internal SPI.
+              <code>U1</code> wakes <code>U7</code> for ~25 ms and pulls SHA-512 conditioned seeds
+              (144 B avalanche + 64 B internal TRNG, guarded by continuous SP 800-90B-style RCT/APT
+              fail-closed health tests; full entropy assessment pending EVT silicon) over deterministic internal SPI.
             </div>
           </details>
           <details class="faq-item">
@@ -885,7 +888,7 @@
               Yes. Every KiCad schematic, 4-layer Gerber archive, OpenSCAD enclosure model, STL mesh,
               multi-source Master BOM/AVL, and verification test script for both ZB-2 and ZB-ES-4 is
               released under permissive open licenses (CERN-OHL-P-2.0 and Apache-2.0). Download the
-              complete fabrication bundles directly from the <code>v0.8.1</code> GitHub Release.
+              complete fabrication bundles directly from the <code>v0.8.2</code> GitHub Release.
             </div>
           </details>
           <details class="faq-item">
@@ -897,6 +900,51 @@
               <code>USER</code> button.
             </div>
           </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pre-EVT Policies, Terms, Privacy & Compliance Disclosures (R-09) -->
+    <section class="band" id="policies">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-kicker">09 // POLICIES, PRIVACY &amp; COMPLIANCE</div>
+          <h2>Pre-EVT terms, privacy &amp; regulatory status.</h2>
+          <p>Plain-language disclosures published before any live payment is ever enabled.</p>
+        </div>
+
+        <div class="pillars-grid">
+          <article class="pillar-card">
+            <div class="pillar-index"><span>01 / PRIVACY</span><span>ZERO EXTERNAL CALLS</span></div>
+            <h3>Privacy Policy</h3>
+            <p>
+              This storefront sets <strong>zero tracking cookies</strong>, runs <strong>zero analytics</strong>,
+              and makes <strong>zero third-party network requests</strong> (fonts are self-hosted WOFF2 under a
+              strict <code>default-src 'self'</code> Content-Security-Policy). Reservation bag items remain strictly
+              in your browser's local storage until you manually export or submit them.
+            </p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-index"><span>02 / TERMS &amp; REFUNDS</span><span>NO CHARGE TODAY</span></div>
+            <h3>Reservation, Refund &amp; Cancellation Terms</h3>
+            <p>
+              No money is collected in staged Pre-EVT mode. Before live Batch 0 Checkout activates, we will
+              publish our final landed-cost model, shipping schedule, and fulfilling entity details. All future
+              pre-orders will be <strong>100 % cancellable and refundable</strong> at any time prior to shipment.
+            </p>
+          </article>
+
+          <article class="pillar-card">
+            <div class="pillar-index"><span>03 / COMPLIANCE</span><span>PRE-CERTIFICATION</span></div>
+            <h3>Regulatory &amp; Radio Compliance</h3>
+            <p>
+              ZB-2 and ZB-ES-4 are currently <strong>pre-EVT open hardware</strong> and have not yet completed
+              end-product FCC Part 15, ISED, CE RED, or UKCA authorization. UN 38.3 / IEC 62133-2 applies to the
+              sourced LiPo cell; end-product EMC testing and Ezurio <code>BL54L15</code> modular-grant review
+              (including <code>INTCAP</code> re-trim) are required gates before any retail shipment.
+            </p>
+          </article>
         </div>
       </div>
     </section>
@@ -913,8 +961,8 @@
           </div>
           <p style="margin:0;max-width:34ch;line-height:1.6;">
             Open-hardware pocket broadcast node for resilient, server-free text circulation.
-            Hosted at <strong>alphasort.com</strong> with zero analytics, zero tracking cookies, and
-            zero third-party ad scripts.
+            Hosted at <strong>alphasort.com</strong> with zero analytics, zero tracking cookies, self-hosted
+            WOFF2 fonts, and zero third-party network calls.
           </p>
         </div>
         <div class="footer-col">
@@ -931,15 +979,16 @@
           <h5>Open Engineering</h5>
           <ul>
             <li><a href="https://github.com/danindiana/zemizdat" target="_blank" rel="noopener">GitHub Repository ↗</a></li>
-            <li><a href="https://github.com/danindiana/zemizdat/releases/tag/v0.8.1" target="_blank" rel="noopener">v0.8.1 Release Bundles ↗</a></li>
+            <li><a href="https://github.com/danindiana/zemizdat/releases/tag/v0.8.2" target="_blank" rel="noopener">v0.8.2 Release Bundles ↗</a></li>
             <li><a href="https://github.com/danindiana/zemizdat/tree/main/zb_es4" target="_blank" rel="noopener">ZB-ES-4 Hardware &amp; Firmware ↗</a></li>
             <li><a href="https://github.com/danindiana/zemizdat/blob/main/datasheets/README.md" target="_blank" rel="noopener">Component Datasheets ↗</a></li>
           </ul>
         </div>
         <div class="footer-col">
-          <h5>Verification &amp; Trust</h5>
+          <h5>Policies &amp; Trust</h5>
           <ul>
-            <li><a href="https://github.com/danindiana/zemizdat/blob/main/SECURITY.md" target="_blank" rel="noopener">Security Policy ↗</a></li>
+            <li><a href="#policies">Privacy, Terms &amp; Refund Policy</a></li>
+            <li><a href="https://github.com/danindiana/zemizdat/blob/main/SECURITY.md" target="_blank" rel="noopener">Security Policy &amp; Contact ↗</a></li>
             <li><a href="https://github.com/danindiana/zemizdat/blob/main/LICENSING.md" target="_blank" rel="noopener">CERN-OHL-P &amp; Apache-2.0 ↗</a></li>
             <li><a href="https://github.com/danindiana/zemizdat/blob/main/zb2/manufacturing/CERTIFICATION_AND_COMPLIANCE.md" target="_blank" rel="noopener">FCC / CE / UN 38.3 Plan ↗</a></li>
             <li><a href="/keybase.txt">Keybase Domain Proof</a></li>
@@ -949,7 +998,7 @@
 
       <div class="footer-bottom">
         <span>© 2026 ZEMIZDAT / ALPHASORT.COM · HARDWARE DESIGN CERN-OHL-P-2.0</span>
-        <span>SPEC v0.8.1 · PRE-EVT HARDWARE · ZERO COOKIES</span>
+        <span>SPEC v0.8.2 · PRE-EVT HARDWARE · ZERO COOKIES · SELF-HOSTED FONTS</span>
       </div>
     </div>
   </footer>
@@ -1022,8 +1071,8 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/stripe-config.js?v=0.8.4"></script>
-  <script src="js/simulator.js?v=0.8.4"></script>
-  <script src="js/store.js?v=0.8.4"></script>
+  <script src="js/stripe-config.js?v=0.8.2"></script>
+  <script src="js/simulator.js?v=0.8.2"></script>
+  <script src="js/store.js?v=0.8.2"></script>
 </body>
 </html>
