@@ -921,7 +921,7 @@ canvas#cfoCanvas {
   margin-bottom: 0.35rem;
 }
 
-.component-card h4 {
+.component-card h3 {
   margin: 0;
   font-size: 0.98rem;
 }
@@ -1187,7 +1187,7 @@ canvas#cfoCanvas {
   border-radius: var(--radius-md);
 }
 
-.addon-card h4 {
+.addon-card h3 {
   margin: 0 0 0.2rem;
   font-size: 0.96rem;
 }
@@ -1283,7 +1283,7 @@ table.specs-table td strong {
   color: var(--accent-amber);
 }
 
-.gate-card h4 {
+.gate-card h3 {
   margin: 0 0 0.45rem;
   font-size: 1rem;
 }
@@ -1382,7 +1382,7 @@ table.specs-table td strong {
   margin-bottom: 2.5rem;
 }
 
-.footer-col h5 {
+.footer-col h2 {
   margin: 0 0 0.85rem;
   font-family: var(--font-mono);
   font-size: 0.74rem;
@@ -1461,7 +1461,7 @@ table.specs-table td strong {
   border-bottom: 1px solid var(--border-subtle);
 }
 
-.drawer-head h3 {
+.drawer-head h2 {
   margin: 0;
   font-size: 1.1rem;
   font-family: var(--font-mono);
@@ -1732,7 +1732,7 @@ table.specs-table td strong {
   margin-bottom: 0.25rem;
 }
 
-.category-card h3 {
+.category-card h2 {
   margin: 0 0 0.2rem;
   font-size: 1.05rem;
   color: var(--text-primary);

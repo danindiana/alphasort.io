@@ -77,13 +77,13 @@
     pcb: {
       src: `assets/img/zb2-pcb-3d.png?v=${SITE_VERSION}`,
       alt: "ZB-2 Rev 0.3 KiCad 7 3D PCB top render",
-      left: "KICAD 7 PCB TOP (REV 0.3): 50.8 × 22.86 mm Feather · 71 parts · 146 vias · 0 DRC errors",
+      left: "KICAD 7 PCB TOP (REV 0.3): 50.8 × 22.86 mm Feather · 71 parts · 146 vias · 0 clearance errors (2 waived J2 edge tabs)",
       right: "Gerber X2 + STEP in repo",
     },
     pcb_bottom: {
       src: `assets/img/zb2-pcb-3d-bottom.png?v=${SITE_VERSION}`,
       alt: "ZB-2 Rev 0.3 KiCad 7 3D PCB bottom render showing U6 ST LSM6DSV16X 6-axis IMU in SE bay",
-      left: "KICAD 7 PCB BOTTOM (REV 0.3): Native U6 ST LSM6DSV16X IMU (0x6A, INT1 P2.07) + C19/C20 · 0 DRC errors",
+      left: "KICAD 7 PCB BOTTOM (REV 0.3): Native U6 ST LSM6DSV16X IMU (0x6A, INT1 P2.07) + C19/C20 · 0 clearance errors",
       right: "3.12 mm clear of antenna",
     },
     shell_iso: {
@@ -251,10 +251,12 @@
   // Mobile nav toggle
   const mobileBtn = document.getElementById("mobileMenuBtn");
   const navLinks = document.getElementById("navLinks");
-  function closeMobileNav() {
+  function closeMobileNav(restoreFocus = false) {
     if (!navLinks || !mobileBtn) return;
+    const wasOpen = navLinks.classList.contains("open");
     navLinks.classList.remove("open");
     mobileBtn.setAttribute("aria-expanded", "false");
+    if (restoreFocus && wasOpen) mobileBtn.focus();
   }
   if (mobileBtn && navLinks) {
     mobileBtn.addEventListener("click", () => {
@@ -262,14 +264,22 @@
       mobileBtn.setAttribute("aria-expanded", String(open));
     });
     navLinks.querySelectorAll("a").forEach((a) => {
-      a.addEventListener("click", closeMobileNav);
+      a.addEventListener("click", () => closeMobileNav(false));
     });
   }
 
-  // Reusable accessible tablist helper (ARIA selected + Left/Right/Home/End keyboard navigation)
+  // Reusable accessible tablist helper (ARIA selected, aria-labelledby sync, Left/Right/Home/End keyboard navigation)
   function wireTabList(selector, onSelect) {
     const tabs = Array.from(document.querySelectorAll(selector));
-    if (tabs.length === 0) return;
+    if (tabs.length === 0) return null;
+
+    function syncPanelLabel(btn) {
+      const panelId = btn.getAttribute("aria-controls");
+      if (panelId && btn.id) {
+        const panel = document.getElementById(panelId);
+        if (panel) panel.setAttribute("aria-labelledby", btn.id);
+      }
+    }
 
     function activate(btn, focusBtn) {
       tabs.forEach((b) => {
@@ -278,6 +288,7 @@
         b.setAttribute("aria-selected", String(active));
         b.setAttribute("tabindex", active ? "0" : "-1");
       });
+      syncPanelLabel(btn);
       if (focusBtn) btn.focus();
       onSelect(btn);
     }
@@ -286,6 +297,7 @@
       const isInitial = btn.classList.contains("active");
       btn.setAttribute("aria-selected", String(isInitial));
       btn.setAttribute("tabindex", isInitial ? "0" : "-1");
+      if (isInitial) syncPanelLabel(btn);
 
       btn.addEventListener("click", () => activate(btn, false));
       btn.addEventListener("keydown", (e) => {
@@ -300,6 +312,8 @@
         }
       });
     });
+
+    return { tabs, activate };
   }
 
   // Hardware Inspector tabs (ZB-2)
@@ -331,7 +345,7 @@
   });
 
   // Shop Category Filter Tabs
-  wireTabList("[data-shop-cat]", (btn) => {
+  const shopTabApi = wireTabList("[data-shop-cat]", (btn) => {
     const cat = btn.dataset.shopCat || "all";
     document.querySelectorAll(".sku-card[data-cat]").forEach((card) => {
       const show = cat === "all" || card.dataset.cat === cat;
@@ -340,6 +354,15 @@
     document.querySelectorAll(".sku-grid, .sku-grid-2").forEach((grid) => {
       const hasVisible = grid.querySelector(".sku-card:not(.is-hidden)") !== null;
       grid.classList.toggle("is-hidden", !hasVisible);
+    });
+  });
+
+  // Reset shop category filter when footer product links jump to #shop
+  document.querySelectorAll("[data-reset-shop]").forEach((link) => {
+    link.addEventListener("click", () => {
+      if (!shopTabApi) return;
+      const allBtn = shopTabApi.tabs.find((b) => b.dataset.shopCat === "all");
+      if (allBtn) shopTabApi.activate(allBtn, false);
     });
   });
 
@@ -367,9 +390,11 @@
   const cartItemsEl = document.getElementById("cartItems");
   const cartBadge = document.getElementById("cartBadge");
   const cartSubtotalEl = document.getElementById("cartSubtotal");
+  const cartShippingLabelEl = document.getElementById("cartShippingLabel");
   const cartShippingEl = document.getElementById("cartShipping");
   const cartTotalEl = document.getElementById("cartTotal");
   const checkoutBtn = document.getElementById("openCheckoutBtn");
+  const bgLandmarks = Array.from(document.querySelectorAll(".skip-link, .top-banner, header, main, footer"));
 
   const modalWrap = document.getElementById("checkoutModal");
   const closeModalBtn = document.getElementById("closeModalBtn");
@@ -399,6 +424,12 @@
     ).filter((el) => el.offsetParent !== null);
   }
 
+  function setBackgroundInert(isInert) {
+    bgLandmarks.forEach((el) => {
+      el.inert = isInert;
+    });
+  }
+
   function openDrawer() {
     if (!activeDialog && document.activeElement instanceof HTMLElement) {
       lastFocusedBeforeDialog = document.activeElement;
@@ -406,6 +437,7 @@
     setDialogVisibility(modalWrap, false);
     backdrop?.classList.add("open");
     setDialogVisibility(drawer, true);
+    setBackgroundInert(true);
     document.body.classList.add("dialog-open");
     activeDialog = drawer;
     closeCartBtn?.focus();
@@ -416,6 +448,7 @@
     backdrop?.classList.remove("open");
     setDialogVisibility(drawer, false);
     setDialogVisibility(modalWrap, false);
+    setBackgroundInert(false);
     document.body.classList.remove("dialog-open");
     activeDialog = null;
     if (hadDialog && lastFocusedBeforeDialog && typeof lastFocusedBeforeDialog.focus === "function") {
@@ -439,7 +472,7 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       closeAll();
-      closeMobileNav();
+      closeMobileNav(true);
       return;
     }
     if (e.key === "Tab" && activeDialog) {
@@ -447,6 +480,11 @@
       if (focusables.length === 0) return;
       const first = focusables[0];
       const last = focusables[focusables.length - 1];
+      if (!activeDialog.contains(document.activeElement)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+        return;
+      }
       if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
         last.focus();
@@ -495,22 +533,28 @@
   function computeTotals() {
     let subtotal = 0;
     let count = 0;
+    let hasBattery = false;
     for (const c of cart) {
       if (!hasOwn(CATALOG, c.id)) continue;
       const cat = CATALOG[c.id];
       const qty = clampQty(c.qty);
       subtotal += cat.price * qty;
       count += qty;
+      if (!c.id.startsWith("addon-")) hasBattery = true;
     }
     const shipping = count === 0 ? 0 : subtotal >= 149 ? 0 : 12;
-    return { subtotal, count, shipping, total: subtotal + shipping };
+    return { subtotal, count, shipping, total: subtotal + shipping, hasBattery };
   }
 
   function updateQty(idx, delta) {
     if (!cart[idx]) return;
+    const key = cart[idx].key;
+    const action = delta < 0 ? "dec" : "inc";
     const next = cart[idx].qty + delta;
+    let removed = false;
     if (next <= 0) {
       cart.splice(idx, 1);
+      removed = true;
     } else if (next > MAX_QTY) {
       cart[idx].qty = MAX_QTY;
       showToast(`Maximum ${MAX_QTY} per SKU in Batch 0 reservations`);
@@ -519,10 +563,22 @@
     }
     saveCart();
     renderCart();
+    if (activeDialog === drawer) {
+      if (!removed) {
+        const target = Array.from(cartItemsEl?.querySelectorAll(".qty-btn") || []).find(
+          (b) => b.dataset.cartKey === key && b.dataset.qtyAction === action
+        );
+        if (target) {
+          target.focus();
+          return;
+        }
+      }
+      closeCartBtn?.focus();
+    }
   }
 
   function renderCart() {
-    const { subtotal, count, shipping, total } = computeTotals();
+    const { subtotal, count, shipping, total, hasBattery } = computeTotals();
     if (cartBadge) cartBadge.textContent = String(count);
     if (openCartBtn) {
       openCartBtn.setAttribute(
@@ -531,6 +587,10 @@
       );
     }
     if (cartSubtotalEl) cartSubtotalEl.textContent = `$${subtotal}`;
+    if (cartShippingLabelEl) {
+      cartShippingLabelEl.textContent =
+        count > 0 && !hasBattery ? "Est. Shipping (Standard)" : "Est. Shipping (UN 3481)";
+    }
     if (cartShippingEl) cartShippingEl.textContent = count === 0 ? "$0" : shipping === 0 ? "FREE" : `$${shipping}`;
     if (cartTotalEl) cartTotalEl.textContent = `$${total} USD`;
     if (checkoutBtn) checkoutBtn.disabled = count === 0;
@@ -580,6 +640,8 @@
       const decBtn = document.createElement("button");
       decBtn.className = "qty-btn";
       decBtn.type = "button";
+      decBtn.dataset.cartKey = c.key;
+      decBtn.dataset.qtyAction = "dec";
       decBtn.setAttribute("aria-label", `Decrease quantity of ${cat.name}`);
       decBtn.textContent = "−";
       decBtn.addEventListener("click", () => updateQty(idx, -1));
@@ -591,6 +653,8 @@
       const incBtn = document.createElement("button");
       incBtn.className = "qty-btn";
       incBtn.type = "button";
+      incBtn.dataset.cartKey = c.key;
+      incBtn.dataset.qtyAction = "inc";
       incBtn.setAttribute("aria-label", `Increase quantity of ${cat.name}`);
       incBtn.textContent = "+";
       incBtn.addEventListener("click", () => updateQty(idx, 1));
@@ -643,6 +707,7 @@
     setDialogVisibility(drawer, false);
     backdrop?.classList.add("open");
     setDialogVisibility(modalWrap, true);
+    setBackgroundInert(true);
     document.body.classList.add("dialog-open");
     activeDialog = modalWrap;
     const totals = computeTotals();

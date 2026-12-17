@@ -125,6 +125,11 @@
         M_LINK.classList.add("metric-signal");
       }
     }
+    const txText = state.mode === "LISTEN" ? "0 TX (Silent)" : `${state.txCount} anon adv`;
+    if (M_TX && txText !== lastTxText) {
+      lastTxText = txText;
+      M_TX.textContent = txText;
+    }
     if (CFO_READOUT) {
       if (state.mode === "LISTEN") {
         CFO_READOUT.textContent = "LISTEN mode (I5 interlock): 0 RF transmissions — SDR observer detects nothing";
@@ -160,11 +165,35 @@
   if (PUBLISH_BTN) {
     PUBLISH_BTN.addEventListener("click", () => {
       state.pamphletGen += 1;
+      state.pulses = [];
+      // In LISTEN mode, your own node is RF-silent (I5) so a nearby peer courier originates the pamphlet
       state.nodes.forEach((n) => {
-        n.hasGen = n.isSelf || n.id === 1 ? state.pamphletGen : 0;
+        if (state.mode === "LISTEN") {
+          n.hasGen = n.id === 1 ? state.pamphletGen : 0;
+        } else {
+          n.hasGen = n.isSelf || n.id === 1 ? state.pamphletGen : 0;
+        }
       });
       if (state.mode === "COURIER") {
+        state.txCount += 1;
         pushCfoPoint();
+      }
+      // Under prefers-reduced-motion, perform deterministic static propagation hops so the button still demonstrates reach
+      if (reducedMotionQuery.matches) {
+        const range = Math.min(135, Math.max(95, crowdDim.w * 0.2));
+        for (let hop = 0; hop < 3; hop++) {
+          const senders = state.nodes.filter(
+            (n) => n.role === "COURIER" && n.hasGen === state.pamphletGen
+          );
+          for (const s of senders) {
+            for (const peer of state.nodes) {
+              if (peer.id === s.id) continue;
+              if (Math.hypot(peer.x - s.x, peer.y - s.y) <= range) {
+                peer.hasGen = state.pamphletGen;
+              }
+            }
+          }
+        }
       }
       if (!rafId) renderOnce();
     });
@@ -369,7 +398,7 @@
   let rafId = null;
   let lastTs = 0;
   let cfoAccumMs = 0;
-  let isVisible = true;
+  let isVisible = !("IntersectionObserver" in window);
 
   function shouldAnimate() {
     return isVisible && !document.hidden && !reducedMotionQuery.matches;
@@ -442,4 +471,10 @@
   updateUI();
   renderOnce();
   startLoop();
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (!rafId) renderOnce();
+    });
+  }
 })();

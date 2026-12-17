@@ -44,6 +44,18 @@ window.ZEMIZDAT_STRIPE = {
       if (!this.checkoutEndpoint) {
         throw new Error("Stripe Checkout Sessions endpoint is not configured.");
       }
+      const isRelative = this.checkoutEndpoint.startsWith("/") && !this.checkoutEndpoint.startsWith("//");
+      if (!isRelative) {
+        let ep;
+        try {
+          ep = new URL(this.checkoutEndpoint);
+        } catch {
+          throw new Error("Configured checkoutEndpoint URL is invalid.");
+        }
+        if (ep.protocol !== "https:") {
+          throw new Error("Checkout endpoint must use HTTPS or a same-origin relative path.");
+        }
+      }
       // Send only authoritative SKU identifiers, finishes, and integer quantities (never client prices)
       const serverBody = {
         batch: orderPayload.batch,
@@ -52,11 +64,24 @@ window.ZEMIZDAT_STRIPE = {
         email: orderPayload.email === "(not provided)" ? "" : orderPayload.email,
         items: orderPayload.items.map(({ sku, finish, qty }) => ({ sku, finish, qty })),
       };
-      const res = await fetch(this.checkoutEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(serverBody),
-      });
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 15000) : null;
+      let res;
+      try {
+        res = await fetch(this.checkoutEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(serverBody),
+          signal: controller ? controller.signal : undefined,
+        });
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          throw new Error("Checkout server timed out after 15 s. Please retry.");
+        }
+        throw err;
+      } finally {
+        if (timer !== null) clearTimeout(timer);
+      }
       if (!res.ok) throw new Error(`Checkout endpoint returned HTTP ${res.status}`);
       const data = await res.json();
       if (data && typeof data.url === "string") {
@@ -96,6 +121,11 @@ window.ZEMIZDAT_STRIPE = {
       }
       if (url.protocol !== "https:" || url.hostname !== "buy.stripe.com") {
         throw new Error("Payment Link must point to https://buy.stripe.com/");
+      }
+      if (only.finish && only.finish !== "Standard" && only.finish !== "Obsidian Matte PA12") {
+        // Payment Links are per-SKU; pass non-default finish via client_reference_id (alphanumeric/hyphen) for fulfillment note
+        const slug = only.finish.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 64);
+        if (slug) url.searchParams.set("client_reference_id", `${only.sku}-${slug}`);
       }
       if (orderPayload.email && orderPayload.email !== "(not provided)") {
         url.searchParams.set("prefilled_email", orderPayload.email);
