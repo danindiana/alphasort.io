@@ -30,7 +30,7 @@
       name: "ZB-ES-4 Enhanced Security Node",
       price: 139,
       img: "assets/img/hero-zbes4.jpg",
-      meta: "Full ZB-2 (BL54L15 · LiPo · microSD · IMU) + Isolated Dual-TRNG · Clear Audit Window",
+      meta: "Full ZB-2 (BL54L15 · LiPo · microSD · IMU) + Isolated Dual-TRNG · Solid PA12 Shell",
     },
     "zbes4-auditor": {
       id: "zbes4-auditor",
@@ -109,15 +109,9 @@
   const ES4_VIEWS = {
     hero: {
       src: "assets/img/hero-zbes4.jpg",
-      alt: "ZEMIZDAT ZB-ES-4 Rev 0.2 matte obsidian enhanced security pocket node with clear audit window over discrete avalanche core",
-      left: "ZB-ES-4 REV 0.2 STUDIO RENDER: 82 × 88 × 21 mm PA12 shell · Clear Audit Window · Guarded USER/WAKE · Captive TPU Cover",
+      alt: "ZEMIZDAT ZB-ES-4 Rev 0.3 matte obsidian enhanced security pocket node with solid deck and smooth 3-sided guarded controls",
+      left: "ZB-ES-4 REV 0.3 STUDIO RENDER: 82 × 88 × 21 mm solid PA12 shell · 1:1 aligned guarded USER/WAKE · Captive TPU Cover",
       right: "CERN-OHL-P-2.0 · Pre-EVT v0.8.0",
-    },
-    exploded: {
-      src: "assets/img/zbes4-exploded.jpg",
-      alt: "ZEMIZDAT ZB-ES-4 Rev 0.2 exploded hardware diagram showing Domain A ZB-2 core and Domain B Isolated Dual-TRNG",
-      left: "REV 0.2 EXPLODED STACK: Audit Window + PA12 Shell + TPU Seals + 72 × 44 mm PCB (BL54L15 + Avalanche + STM32U5) + 1200 mAh LiPo",
-      right: "All-in-One Gen 4 · Zero Serials",
     },
     pcb: {
       src: "assets/img/zbes4-pcb-3d.png",
@@ -133,20 +127,20 @@
     },
     internal: {
       src: "assets/img/zbes4-cad-internal.png",
-      alt: "ZEMIZDAT ZB-ES-4 Rev 0.2 internal layout showing PCB-North and 103040 LiPo-South RF isolation",
+      alt: "ZEMIZDAT ZB-ES-4 Rev 0.3 internal layout showing PCB-North and 103040 LiPo-South RF isolation",
       left: "INTERNAL LAYOUT: PCB-North / 103040 LiPo-South · 5.0/4.8 mm RF air gaps · ≥ 31 mm LiPo→BL54L15 · S-bend wire relief",
-      right: "OpenSCAD + 9 STLs in repo",
+      right: "OpenSCAD + 8 STLs in repo",
     },
     enclosure: {
       src: "assets/img/zbes4-cad-exploded.png",
-      alt: "ZEMIZDAT ZB-ES-4 Rev 0.2 OpenSCAD parametric 3D-printable pocket enclosure exploded view",
-      left: "OPENSCAD EXPLODED: 82 × 88 × 21 mm support-free shell · Flush Audit Window · 95A TPU perimeter gasket & port cover",
-      right: "9 manifold STLs verified",
+      alt: "ZEMIZDAT ZB-ES-4 Rev 0.3 OpenSCAD parametric 3D-printable solid-deck pocket enclosure exploded view",
+      left: "OPENSCAD EXPLODED (REV 0.3): 82 × 88 × 21 mm support-free solid shell (no window) · Zero-rattle plungers · 95A TPU seals",
+      right: "8 manifold STLs verified",
     },
     cutaway: {
       src: "assets/img/zbes4-cad-cutaway.png",
-      alt: "ZEMIZDAT ZB-ES-4 Rev 0.2 OpenSCAD cutaway showing deeply recessed guarded USER/WAKE buttons and 4 LED light pipes",
-      left: "CONTROL BAY CUTAWAY: Smooth 3-sided guarded vermilion USER/WAKE (−1.10 mm) · Recessed DIAG/FW (−1.25 mm) · 4× LED pipes",
+      alt: "ZEMIZDAT ZB-ES-4 Rev 0.3 OpenSCAD switch centerline cutaway proving 1:1 plunger-to-KMR2 alignment",
+      left: "BUTTON ALIGNMENT CUTAWAY: Exact 1:1 KMR2 alignment · Stepped 45° zero-rattle plungers · Non-overlapping 3-sided guards",
       right: "Pocket-safe + eyes-free wipe",
     },
   };

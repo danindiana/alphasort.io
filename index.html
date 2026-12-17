@@ -427,19 +427,18 @@
 
         <div class="hw-tabs" role="tablist" aria-label="ZB-ES-4 hardware views">
           <button class="hw-tab active" data-es4-view="hero" type="button">01. Studio Render</button>
-          <button class="hw-tab" data-es4-view="exploded" type="button">02. Exploded Rev 0.2</button>
-          <button class="hw-tab" data-es4-view="pcb" type="button">03. PCB Top (Avalanche + BL54L15)</button>
-          <button class="hw-tab" data-es4-view="pcb_bottom" type="button">04. PCB Bottom (microSD + PMIC + IMU)</button>
-          <button class="hw-tab" data-es4-view="internal" type="button">05. Internal LiPo &amp; RF Layout</button>
-          <button class="hw-tab" data-es4-view="enclosure" type="button">06. OpenSCAD Exploded</button>
-          <button class="hw-tab" data-es4-view="cutaway" type="button">07. Guarded Controls Cutaway</button>
+          <button class="hw-tab" data-es4-view="pcb" type="button">02. PCB Top (Avalanche + BL54L15)</button>
+          <button class="hw-tab" data-es4-view="pcb_bottom" type="button">03. PCB Bottom (microSD + PMIC + IMU)</button>
+          <button class="hw-tab" data-es4-view="internal" type="button">04. Internal LiPo &amp; RF Layout</button>
+          <button class="hw-tab" data-es4-view="enclosure" type="button">05. OpenSCAD Exploded CAD</button>
+          <button class="hw-tab" data-es4-view="cutaway" type="button">06. Button Alignment Cutaway</button>
         </div>
 
         <div class="hw-grid">
           <div class="hw-viewport">
-            <img id="es4ViewportImg" src="assets/img/hero-zbes4.jpg" alt="ZEMIZDAT ZB-ES-4 Rev 0.2 matte obsidian enhanced security pocket node with clear audit window over discrete avalanche core" />
+            <img id="es4ViewportImg" src="assets/img/hero-zbes4.jpg" alt="ZEMIZDAT ZB-ES-4 Rev 0.3 matte obsidian enhanced security pocket node with solid deck and smooth 3-sided guarded controls" />
             <div class="hw-caption">
-              <span id="es4CapLeft">ZB-ES-4 REV 0.2 STUDIO RENDER: 82 × 88 × 21 mm PA12 shell · Clear Audit Window · Guarded USER/WAKE · Captive TPU Cover</span>
+              <span id="es4CapLeft">ZB-ES-4 REV 0.3 STUDIO RENDER: 82 × 88 × 21 mm solid PA12 shell · 1:1 aligned guarded USER/WAKE · Captive TPU Cover</span>
               <span id="es4CapRight">CERN-OHL-P-2.0 · Pre-EVT v0.8.0</span>
             </div>
           </div>
@@ -459,7 +458,7 @@
                 <h4>Domain B Primary: Discrete Differential Avalanche Core</h4>
                 <span class="ref">Q2/Q3 · U8 · U9 · TP1–5</span>
               </div>
-              <p>Matched reverse-biased <code>MMBT3904</code> NPN pair (<code>Q2/Q3</code>) fed by a quiet <code>12.2 V</code> boost (<code>U8 TPS61040</code>) into a 4.5 ns differential comparator (<code>U9 TLV3501</code>) in a <code>~1.45 cm²</code> guarded NW bay with oscilloscope pads (<code>TP1–TP5</code>) under a flush snap-in clear polycarbonate Audit Window.</p>
+              <p>Matched reverse-biased <code>MMBT3904</code> NPN pair (<code>Q2/Q3</code>) fed by a quiet <code>12.2 V</code> boost (<code>U8 TPS61040</code>) into a 4.5 ns differential comparator (<code>U9 TLV3501</code>) in a <code>~1.45 cm²</code> guarded NW bay with 5 direct oscilloscope pads (<code>TP1–TP5</code>) accessible by removing the bottom M2 screws.</p>
               <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/cad/README.md" target="_blank" rel="noopener">4-Layer KiCad 7 CAD (115 Parts · 0 DRC) ↗</a>
             </div>
 
@@ -474,11 +473,11 @@
 
             <div class="component-card">
               <div class="component-card-head">
-                <h4>Physical Interlocks &amp; 82 × 88 × 21 mm Shell</h4>
-                <span class="ref">SW1–5 · 9 STLs</span>
+                <h4>Solid Guarded 82 × 88 × 21 mm Shell (Rev 0.3)</h4>
+                <span class="ref">SW1–5 · 8 STLs</span>
               </div>
-              <p>Raw sample readout requires physically holding recessed <code>SW4 RAW_DIAG</code>; coprocessor SWD (<code>J6</code>) requires holding recessed <code>SW5 FW_UNLOCK</code>. Zero persistent secrets. Support-free OpenSCAD shell keeps LiPo <code>≥ 31 mm</code> clear of the NE RF antenna with captive 95A TPU port &amp; seam seals.</p>
-              <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/enclosure/ENCLOSURE_SPEC.md" target="_blank" rel="noopener">OpenSCAD Shell &amp; 9 STLs ↗</a>
+              <p>Continuous solid PA12 top deck (omits acrylic window for lower cost &amp; better pocket sealing), 1:1 KiCad-aligned zero-rattle plungers (<code>SW2/SW3</code> guarded −0.85 mm, <code>SW4/SW5</code> recessed −1.15 mm), sealed internal SWD headers, <code>≥ 31 mm</code> LiPo-to-RF isolation, and captive 95A TPU seals.</p>
+              <a href="https://github.com/danindiana/zemizdat/blob/main/zb_es4/enclosure/ENCLOSURE_SPEC.md" target="_blank" rel="noopener">OpenSCAD Shell &amp; 8 STLs ↗</a>
             </div>
           </div>
         </div>
@@ -523,7 +522,7 @@
                 <td>ZEMIZDAT ZB-ES-4 (Full ZB-2 + Isolated Discrete Avalanche &amp; STM32U5)</td>
                 <td>Matched differential avalanche + internal TRNG (SHA-512/256, LOADSW2 gated)</td>
                 <td>Isolated STM32U5 coprocessor (physically locked SWD, reproducible builds)</td>
-                <td>Very High — clear audit window, TP1–TP5 scope pads &amp; J5 SPI bench tap</td>
+                <td>Very High — open schematic/Gerbers, TP1–TP5 scope pads &amp; J5 SPI bench tap</td>
               </tr>
             </tbody>
           </table>
@@ -675,7 +674,7 @@
                 <li>1× Assembled ZB-ES-4 Rev 0.2 (72 × 44 mm 4-layer matte-obsidian ENIG PCB)</li>
                 <li>Complete ZB-2 hardware: Ezurio BL54L15 BLE 5.4, 1200 mAh NTC LiPo, 8 MB NOR, microSD &amp; U6 IMU</li>
                 <li>Isolated LOADSW2-gated Dual-TRNG: Discrete avalanche core + STM32U575RIT6 + SHA-512</li>
-                <li>82 × 88 × 21 mm PA12 pocket shell w/ clear Audit Window, guarded USER/WAKE &amp; captive TPU seals</li>
+                <li>82 × 88 × 21 mm solid PA12 pocket shell w/ 1:1 aligned guarded USER/WAKE &amp; captive TPU seals</li>
                 <li>Reproducible C99 firmware · NIST SP 800-90B · Eyes-free wipe · Zero serials</li>
               </ul>
               <button class="btn btn-primary" type="button" data-add-sku="zbes4-unit">Add ZB-ES-4 Flagship Node — $139</button>
@@ -695,7 +694,7 @@
                 <span class="unit">USD EST. · FOR LAB CHARACTERIZATION</span>
               </div>
               <ul class="sku-features">
-                <li>1× Assembled ZB-ES-4 Rev 0.2 pocket node with flush snap-in clear Audit Window</li>
+                <li>1× Assembled ZB-ES-4 pocket node in solid PA12 guarded shell (bottom M2 service access)</li>
                 <li>1× Unenclosed bare ZB-ES-4 Rev 0.2 PCB for thermal / EMI / CHAR-COEX oscilloscope testing</li>
                 <li>10-pin 1.27 mm Cortex ES_SWD &amp; J5 ES_SPI tap ribbons + 4-pin BL54L15 SWD cable</li>
                 <li>Spring-loaded probe clips for live <code>TP1–TP5</code> avalanche &amp; bias verification</li>
@@ -764,7 +763,7 @@
               </tr>
               <tr>
                 <th>ZB-ES-4 Enhanced Security Flagship</th>
-                <td><strong>All-in-one ZB-2 Rev 0.3 + Isolated Dual-TRNG</strong> on a <code>72 × 44 mm</code> 4-layer matte-obsidian ENIG PCB (<code>114</code> populated / <code>115</code> total parts, <code>0</code> DRC errors). Domain A carries full <code>BL54L15</code> BLE 5.4, <code>nPM1300</code> + <code>1200 mAh</code> LiPo, <code>8 MB</code> NOR, push-push <code>microSD</code>, and <code>U6 LSM6DSV16X</code> IMU. Domain B (<code>LOADSW2</code>-gated to 0 µA idle, zero wireless inside entropy domain) pairs a discrete differential avalanche core (<code>Q2/Q3 MMBT3904</code>, <code>U8 TPS61040</code> 12.2 V boost, <code>U9 TLV3501</code> comparator, <code>TP1–TP5</code> pads) with <code>U7 STM32U575RIT6</code> NIST SP 800-90B TRNG + SHA-512/256 over internal wired SPI (<code>J5</code> tap), physically locked SWD (<code>J6/SW5</code>), <code>82 × 88 × 21 mm</code> PA12 pocket shell w/ clear Audit Window &amp; captive TPU seals.</td>
+                <td><strong>All-in-one ZB-2 Rev 0.3 + Isolated Dual-TRNG</strong> on a <code>72 × 44 mm</code> 4-layer matte-obsidian ENIG PCB (<code>114</code> populated / <code>115</code> total parts, <code>0</code> DRC errors). Domain A carries full <code>BL54L15</code> BLE 5.4, <code>nPM1300</code> + <code>1200 mAh</code> LiPo, <code>8 MB</code> NOR, push-push <code>microSD</code>, and <code>U6 LSM6DSV16X</code> IMU. Domain B (<code>LOADSW2</code>-gated to 0 µA idle, zero wireless inside entropy domain) pairs a discrete differential avalanche core (<code>Q2/Q3 MMBT3904</code>, <code>U8 TPS61040</code> 12.2 V boost, <code>U9 TLV3501</code> comparator, <code>TP1–TP5</code> pads) with <code>U7 STM32U575RIT6</code> NIST SP 800-90B TRNG + SHA-512/256 over internal wired SPI (<code>J5</code> tap), internal locked SWD (<code>J6/SW5</code>), <code>82 × 88 × 21 mm</code> solid PA12 pocket shell (Rev 0.3, no acrylic window) w/ 1:1 aligned guarded controls &amp; captive TPU seals.</td>
               </tr>
               <tr>
                 <th>Software &amp; Verification</th>
@@ -872,7 +871,7 @@
               <code>U6</code> IMU) and an independent Dual-TRNG coprocessor on one <code>72 × 44 mm</code>
               board with strict physical and power isolation: the <code>BL54L15</code> radio sits in the
               far-east RF keep-out, while the discrete differential avalanche core (<code>Q2/Q3/U8/U9</code>
-              + <code>TP1–TP5</code> under the clear Audit Window) and <code>STM32U575RIT6</code> sit in a
+              + <code>TP1–TP5</code> scope pads) and <code>STM32U575RIT6</code> sit in a
               <code>LOADSW2</code>-power-gated northwest bay with zero wireless peripherals. When idle or
               transmitting BLE, Domain B is powered off (<code>0 µA</code>); when entropy is needed,
               <code>U1</code> wakes <code>U7</code> for ~25 ms and pulls NIST SP 800-90B validated,
