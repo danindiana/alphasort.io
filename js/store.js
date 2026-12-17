@@ -4,7 +4,7 @@
  * & Stripe-Staged Checkout Modal.
  */
 (function () {
-  const SITE_VERSION = "0.9.2";
+  const SITE_VERSION = "0.9.3";
   const MAX_QTY = 10;
   const VALID_FINISHES = new Set([
     "Obsidian Matte PA12",
