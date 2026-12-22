@@ -533,11 +533,6 @@
             const hy = y1 + (y2 - y1) * t;
 
             drawLightning(sx, sy, hx, hy, frameIdx * 0.026 + i * 5.7, rgb, 0.68, 1.3);
-
-            ctx.fillStyle = `rgba(${cHead}, 0.85)`;
-            ctx.beginPath();
-            ctx.arc(hx, hy, 2.0, 0, Math.PI * 2);
-            ctx.fill();
           }
 
           /* 6. Neuromorphic soma nodes */
