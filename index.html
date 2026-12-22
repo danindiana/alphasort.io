@@ -27,9 +27,9 @@
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/space-grotesk-400-latin.woff2" crossorigin />
   <link rel="preload" as="image" href="assets/img/logo-mark.svg" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
-  <link rel="stylesheet" href="css/fonts.css?v=2.0.0" />
-  <link rel="stylesheet" href="css/styles.css?v=2.0.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <link rel="stylesheet" href="css/fonts.css?v=2.1.0" />
+  <link rel="stylesheet" href="css/styles.css?v=2.1.0" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -52,6 +52,7 @@
   </script>
 </head>
 <body id="top">
+  <canvas class="bg-canvas" id="bgCanvas" aria-hidden="true"></canvas>
   <a class="skip-link" href="#main">Skip to main content</a>
 
   <header class="site-header">
@@ -79,7 +80,6 @@
   <main id="main">
     <!-- Hero -->
     <section class="hero" aria-labelledby="hero-heading">
-      <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
       <div class="container hero-inner">
         <div class="eyebrow">
           <span class="status-dot" aria-hidden="true"></span>
@@ -653,7 +653,7 @@
     </div>
   </footer>
 
-  <script src="js/config.js?v=2.0.0" defer></script>
-  <script src="js/app.js?v=2.0.0" defer></script>
+  <script src="js/config.js?v=2.1.0" defer></script>
+  <script src="js/app.js?v=2.1.0" defer></script>
 </body>
 </html>

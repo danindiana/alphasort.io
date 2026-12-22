@@ -246,7 +246,7 @@ def audit_js(errors: list[str]) -> None:
 
 def audit_stealth_and_budget(errors: list[str]) -> None:
     token_re = re.compile(r"[a-z0-9][a-z0-9_-]{1,31}")
-    scan_exts = {".html", ".css", ".js", ".svg", ".xml", ".txt", ".md"}
+    scan_exts = {".html", ".css", ".js", ".svg", ".xml", ".txt", ".md", ".rs"}
     for path in sorted(ROOT.rglob("*")):
         if not path.is_file() or ".git" in path.parts or path.name == "verify_site.py":
             continue
@@ -264,7 +264,18 @@ def audit_stealth_and_budget(errors: list[str]) -> None:
         if vname not in index_text:
             errors.append(f"index.html: missing expected vertical {vname}")
 
-    # Performance budget check: core render payload (HTML + CSS + JS + SVG mark) <= 75 KB
+    # Validate WebAssembly binary header & size budget (<= 12 KB raw)
+    wasm_path = ROOT / "assets" / "wasm" / "field.wasm"
+    if not wasm_path.exists():
+        errors.append("missing WebAssembly binary: assets/wasm/field.wasm")
+    else:
+        wbytes = wasm_path.read_bytes()
+        if wbytes[:8] != b"\x00asm\x01\x00\x00\x00":
+            errors.append("assets/wasm/field.wasm: invalid WebAssembly v1 magic header")
+        if len(wbytes) > 12_288:
+            errors.append(f"assets/wasm/field.wasm exceeds 12 KB budget ({len(wbytes)} bytes)")
+
+    # Performance budget check: core render payload (HTML + CSS + JS + SVG + WASM) <= 85 KB
     core_files = [
         ROOT / "index.html",
         ROOT / "css" / "fonts.css",
@@ -272,10 +283,11 @@ def audit_stealth_and_budget(errors: list[str]) -> None:
         ROOT / "js" / "config.js",
         ROOT / "js" / "app.js",
         ROOT / "assets" / "img" / "logo-mark.svg",
+        wasm_path,
     ]
     core_bytes = sum(f.stat().st_size for f in core_files if f.exists())
-    if core_bytes > 75_000:
-        errors.append(f"core render payload exceeds 75 KB fast-load budget ({core_bytes} bytes)")
+    if core_bytes > 85_000:
+        errors.append(f"core render payload exceeds 85 KB fast-load budget ({core_bytes} bytes)")
 
 
 def main() -> int:
@@ -284,6 +296,7 @@ def main() -> int:
     required = [
         "index.html", "404.html", "CNAME", ".nojekyll", "robots.txt", "sitemap.xml", "keybase.txt",
         "assets/img/logo-mark.svg", "assets/img/favicon.svg", "assets/img/og-card.jpg",
+        "assets/wasm/field.wasm", "wasm/field.rs",
     ]
     for name in required:
         if not (ROOT / name).exists():
@@ -309,9 +322,9 @@ def main() -> int:
 
     core_kb = sum(
         (ROOT / p).stat().st_size
-        for p in ("index.html", "css/fonts.css", "css/styles.css", "js/config.js", "js/app.js", "assets/img/logo-mark.svg")
+        for p in ("index.html", "css/fonts.css", "css/styles.css", "js/config.js", "js/app.js", "assets/img/logo-mark.svg", "assets/wasm/field.wasm")
     ) / 1024.0
-    print(f"alphasort stealth site verification OK: 2 HTML pages, 10/10 verticals, {core_kb:.1f} KB core payload, CSP/ARIA/OPSEC clean")
+    print(f"alphasort stealth site verification OK: 2 HTML pages, 10/10 verticals, WASM field engine OK, {core_kb:.1f} KB core payload, CSP/ARIA/OPSEC clean")
     return 0
 
 

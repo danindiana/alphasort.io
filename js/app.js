@@ -165,128 +165,306 @@
     });
   }
 
-  /* 5. Lightweight Ambient Neuromorphic-Electric Hero Pulse Canvas */
-  const canvas = document.getElementById("heroCanvas");
-  const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (canvas && !prefersReduced) {
-    const ctx = canvas.getContext("2d");
-    if (ctx) {
-      let width = 0;
-      let height = 0;
-      let rafId = 0;
-      let active = true;
-      const nodes = [];
-      const pulses = [];
+  /* 5. Dynamic Mouse-Reactive WebAssembly Electric-Neuromorphic Background */
+  const canvas = document.getElementById("bgCanvas");
+  const prefersReduced = Boolean(
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
 
-      const resize = () => {
-        const rect = canvas.getBoundingClientRect();
+  if (canvas) {
+    const ctx = canvas.getContext("2d", { alpha: true });
+    if (ctx) {
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      let rafId = 0;
+      let running = true;
+      let pointerX = width * 0.5;
+      let pointerY = height * 0.35;
+      let pointerActive = false;
+
+      const resizeCanvas = () => {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = rect.width;
-        height = rect.height;
+        width = window.innerWidth;
+        height = window.innerHeight;
         canvas.width = Math.max(1, Math.floor(width * dpr));
         canvas.height = Math.max(1, Math.floor(height * dpr));
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
 
-        nodes.length = 0;
-        const count = Math.max(16, Math.min(34, Math.floor(width / 42)));
+      const drawLightning = (x1, y1, x2, y2, seed, color, alpha, lineWidth) => {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 6) return;
+        const nx = -dy / len;
+        const ny = dx / len;
+        const amp = Math.min(11, len * 0.085);
+
+        const s1 = Math.sin(seed * 12.9898) * amp;
+        const s2 = Math.cos(seed * 78.233) * amp * 0.8;
+
+        ctx.strokeStyle = `rgba(${color}, ${alpha.toFixed(3)})`;
+        ctx.lineWidth = lineWidth;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x1 + dx * 0.33 + nx * s1, y1 + dy * 0.33 + ny * s1);
+        ctx.lineTo(x1 + dx * 0.67 + nx * s2, y1 + dy * 0.67 + ny * s2);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      };
+
+      const loadWasmEngine = async () => {
+        if (typeof WebAssembly !== "object") return null;
+        const url = "assets/wasm/field.wasm?v=2.1.0";
+        try {
+          let result;
+          if (typeof WebAssembly.instantiateStreaming === "function") {
+            try {
+              result = await WebAssembly.instantiateStreaming(fetch(url), {});
+            } catch (_streamErr) {
+              const resp = await fetch(url);
+              const bytes = await resp.arrayBuffer();
+              result = await WebAssembly.instantiate(bytes, {});
+            }
+          } else {
+            const resp = await fetch(url);
+            const bytes = await resp.arrayBuffer();
+            result = await WebAssembly.instantiate(bytes, {});
+          }
+          return result.instance.exports;
+        } catch (_err) {
+          return null;
+        }
+      };
+
+      const startWasmLoop = (wasm) => {
+        resizeCanvas();
+        const seed = (Date.now() ^ 0x5f3759df) >>> 0;
+        wasm.init(width, height, seed);
+
+        const mem = wasm.memory;
+        const nodesOff = wasm.nodes_ptr() >>> 2;
+        const edgesOff = wasm.edges_ptr() >>> 2;
+        const sparksOff = wasm.sparks_ptr() >>> 2;
+        const wavesOff = wasm.waves_ptr() >>> 2;
+        const clinksOff = wasm.cursor_links_ptr() >>> 2;
+
+        let lastTs = performance.now();
+        let frameIdx = 0;
+
+        const renderFrame = (ts) => {
+          const dt = Math.min(0.05, Math.max(0.004, (ts - lastTs) / 1000));
+          lastTs = ts;
+          frameIdx += 1;
+
+          wasm.step(dt);
+
+          const f32 = new Float32Array(mem.buffer);
+          const nCount = wasm.node_count();
+          const eCount = wasm.edges_len();
+          const sCount = wasm.sparks_len();
+          const wCount = wasm.waves_len();
+          const cCount = wasm.cursor_links_len();
+
+          ctx.clearRect(0, 0, width, height);
+
+          /* 1. Subtle electromagnetic cursor glow */
+          if (pointerActive) {
+            const grad = ctx.createRadialGradient(pointerX, pointerY, 0, pointerX, pointerY, 210);
+            grad.addColorStop(0, "rgba(0, 229, 255, 0.11)");
+            grad.addColorStop(0.45, "rgba(129, 140, 248, 0.045)");
+            grad.addColorStop(1, "rgba(5, 7, 11, 0)");
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(pointerX, pointerY, 210, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          /* 2. Spatial synaptic lattice edges */
+          ctx.lineCap = "round";
+          for (let i = 0; i < eCount; i += 1) {
+            const o = edgesOff + i * 5;
+            const intensity = f32[o + 4];
+            if (intensity < 0.02) continue;
+            const alpha = Math.min(0.42, intensity * 0.34);
+            ctx.strokeStyle = intensity > 0.55
+              ? `rgba(0, 229, 255, ${alpha.toFixed(3)})`
+              : `rgba(100, 148, 215, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = intensity > 0.6 ? 1.25 : 0.85;
+            ctx.beginPath();
+            ctx.moveTo(f32[o], f32[o + 1]);
+            ctx.lineTo(f32[o + 2], f32[o + 3]);
+            ctx.stroke();
+          }
+
+          /* 3. Magnetic cursor-to-node electric filaments */
+          if (pointerActive && cCount > 0) {
+            for (let i = 0; i < cCount; i += 1) {
+              const o = clinksOff + i * 4;
+              const nx = f32[o];
+              const ny = f32[o + 1];
+              const strg = f32[o + 2];
+              const kind = f32[o + 3];
+              const rgb = kind > 0.5 ? "129, 140, 248" : "0, 229, 255";
+              drawLightning(
+                pointerX,
+                pointerY,
+                nx,
+                ny,
+                frameIdx * 0.17 + i * 3.1,
+                rgb,
+                Math.min(0.62, 0.16 + strg * 0.52),
+                0.9 + strg * 0.75
+              );
+            }
+          }
+
+          /* 4. Radial click/tap electromagnetic shockwaves */
+          for (let i = 0; i < wCount; i += 1) {
+            const o = wavesOff + i * 4;
+            const alpha = f32[o + 3];
+            if (alpha <= 0.01) continue;
+            ctx.strokeStyle = `rgba(0, 229, 255, ${(alpha * 0.36).toFixed(3)})`;
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(f32[o], f32[o + 1], f32[o + 2], 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          /* 5. Action-potential electric sparks racing across edges */
+          for (let i = 0; i < sCount; i += 1) {
+            const o = sparksOff + i * 6;
+            const x1 = f32[o];
+            const y1 = f32[o + 1];
+            const x2 = f32[o + 2];
+            const y2 = f32[o + 3];
+            const t = f32[o + 4];
+            const kind = f32[o + 5];
+            const rgb = kind > 0.5 ? "129, 140, 248" : "0, 229, 255";
+
+            const tail = Math.max(0, t - 0.34);
+            const sx = x1 + (x2 - x1) * tail;
+            const sy = y1 + (y2 - y1) * tail;
+            const hx = x1 + (x2 - x1) * t;
+            const hy = y1 + (y2 - y1) * t;
+
+            drawLightning(sx, sy, hx, hy, frameIdx * 0.29 + i * 5.7, rgb, 0.78, 1.45);
+
+            ctx.fillStyle = "rgba(224, 249, 255, 0.95)";
+            ctx.beginPath();
+            ctx.arc(hx, hy, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          /* 6. Neuromorphic soma nodes */
+          for (let i = 0; i < nCount; i += 1) {
+            const o = nodesOff + i * 6;
+            const x = f32[o];
+            const y = f32[o + 1];
+            const charge = f32[o + 2];
+            const depth = f32[o + 3];
+            const r = (1.35 + depth * 1.15) + charge * 1.35;
+
+            if (charge > 0.25) {
+              ctx.fillStyle = `rgba(0, 229, 255, ${(charge * 0.22).toFixed(3)})`;
+              ctx.beginPath();
+              ctx.arc(x, y, r * 3.1, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.fillStyle = charge > 0.45
+              ? `rgba(224, 249, 255, ${(0.55 + charge * 0.45).toFixed(3)})`
+              : `rgba(148, 163, 184, ${(0.28 + depth * 0.32).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (running && !prefersReduced) {
+            rafId = window.requestAnimationFrame(renderFrame);
+          }
+        };
+
+        window.addEventListener("resize", () => {
+          resizeCanvas();
+          wasm.resize(width, height);
+          if (prefersReduced) renderFrame(performance.now());
+        }, { passive: true });
+
+        if (!prefersReduced) {
+          window.addEventListener("pointermove", (e) => {
+            pointerX = e.clientX;
+            pointerY = e.clientY;
+            pointerActive = true;
+            wasm.set_pointer(pointerX, pointerY, 1);
+          }, { passive: true });
+
+          window.addEventListener("pointerleave", () => {
+            pointerActive = false;
+            wasm.set_pointer(pointerX, pointerY, 0);
+          }, { passive: true });
+
+          window.addEventListener("pointerdown", (e) => {
+            const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
+            if (tag === "input" || tag === "textarea" || tag === "select") return;
+            pointerX = e.clientX;
+            pointerY = e.clientY;
+            pointerActive = true;
+            wasm.set_pointer(pointerX, pointerY, 1);
+            wasm.trigger_wave(pointerX, pointerY);
+          }, { passive: true });
+
+          document.addEventListener("visibilitychange", () => {
+            running = !document.hidden;
+            if (running) {
+              lastTs = performance.now();
+              window.cancelAnimationFrame(rafId);
+              rafId = window.requestAnimationFrame(renderFrame);
+            }
+          });
+        }
+
+        rafId = window.requestAnimationFrame(renderFrame);
+      };
+
+      const startJsFallback = () => {
+        resizeCanvas();
+        const nodes = [];
+        const count = 30;
         for (let i = 0; i < count; i += 1) {
           nodes.push({
             x: ((i * 197.3) % 100) / 100 * width,
             y: ((i * 73.7 + 19) % 100) / 100 * height,
-            vx: ((i % 2 === 0 ? 1 : -1) * (0.08 + (i % 5) * 0.025)),
-            vy: ((i % 3 === 0 ? 1 : -1) * (0.06 + (i % 4) * 0.02)),
-            r: 1.4 + (i % 3) * 0.55
+            vx: (i % 2 === 0 ? 1 : -1) * 0.16,
+            vy: (i % 3 === 0 ? 1 : -1) * 0.12
           });
         }
-      };
-
-      const spawnPulse = () => {
-        if (nodes.length < 2 || pulses.length > 7) return;
-        const a = Math.floor(Math.random() * nodes.length);
-        let best = -1;
-        let bestDist = 230;
-        for (let i = 0; i < nodes.length; i += 1) {
-          if (i === a) continue;
-          const d = Math.hypot(nodes[i].x - nodes[a].x, nodes[i].y - nodes[a].y);
-          if (d > 50 && d < bestDist) {
-            bestDist = d;
-            best = i;
+        const tick = () => {
+          if (!running) return;
+          ctx.clearRect(0, 0, width, height);
+          for (let i = 0; i < nodes.length; i += 1) {
+            const n = nodes[i];
+            n.x += n.vx;
+            n.y += n.vy;
+            if (n.x < 10 || n.x > width - 10) n.vx *= -1;
+            if (n.y < 10 || n.y > height - 10) n.vy *= -1;
+            ctx.fillStyle = "rgba(148, 163, 184, 0.35)";
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, 1.8, 0, Math.PI * 2);
+            ctx.fill();
           }
-        }
-        if (best >= 0) {
-          pulses.push({ a, b: best, t: 0, speed: 0.018 + Math.random() * 0.016, indigo: Math.random() > 0.55 });
-        }
-      };
-
-      let frame = 0;
-      const tick = () => {
-        if (!active) return;
-        ctx.clearRect(0, 0, width, height);
-
-        for (let i = 0; i < nodes.length; i += 1) {
-          const n = nodes[i];
-          n.x += n.vx;
-          n.y += n.vy;
-          if (n.x < 10 || n.x > width - 10) n.vx *= -1;
-          if (n.y < 10 || n.y > height - 10) n.vy *= -1;
-        }
-
-        for (let i = 0; i < nodes.length; i += 1) {
-          for (let j = i + 1; j < nodes.length; j += 1) {
-            const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
-            if (d < 195) {
-              const alpha = (1 - d / 195) * 0.14;
-              ctx.strokeStyle = `rgba(56, 189, 248, ${alpha.toFixed(3)})`;
-              ctx.lineWidth = 1;
-              ctx.beginPath();
-              ctx.moveTo(nodes[i].x, nodes[i].y);
-              ctx.lineTo(nodes[j].x, nodes[j].y);
-              ctx.stroke();
-            }
-          }
-        }
-
-        for (let i = 0; i < nodes.length; i += 1) {
-          const n = nodes[i];
-          ctx.fillStyle = "rgba(148, 163, 184, 0.38)";
-          ctx.beginPath();
-          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        if (frame % 26 === 0) spawnPulse();
-        for (let i = pulses.length - 1; i >= 0; i -= 1) {
-          const p = pulses[i];
-          p.t += p.speed;
-          if (p.t >= 1) {
-            pulses.splice(i, 1);
-            continue;
-          }
-          const na = nodes[p.a];
-          const nb = nodes[p.b];
-          const x = na.x + (nb.x - na.x) * p.t;
-          const y = na.y + (nb.y - na.y) * p.t;
-          const color = p.indigo ? "129, 140, 248" : "0, 229, 255";
-          ctx.fillStyle = `rgba(${color}, 0.9)`;
-          ctx.beginPath();
-          ctx.arc(x, y, 2.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        frame += 1;
+          if (!prefersReduced) rafId = window.requestAnimationFrame(tick);
+        };
         rafId = window.requestAnimationFrame(tick);
       };
 
-      resize();
-      window.addEventListener("resize", resize, { passive: true });
-      document.addEventListener("visibilitychange", () => {
-        active = !document.hidden;
-        if (active) {
-          window.cancelAnimationFrame(rafId);
-          rafId = window.requestAnimationFrame(tick);
+      loadWasmEngine().then((wasm) => {
+        if (wasm && typeof wasm.init === "function" && typeof wasm.step === "function") {
+          startWasmLoop(wasm);
+        } else {
+          startJsFallback();
         }
       });
-      rafId = window.requestAnimationFrame(tick);
     }
   }
 })();
