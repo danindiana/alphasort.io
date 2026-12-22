@@ -3,1173 +3,657 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZEMIZDAT — Pocket Broadcast Nodes (ZB-2) &amp; Enhanced Security Flagship (ZB-ES-4)</title>
-  <meta name="description" content="ZEMIZDAT open hardware: ZB-2 pocket BLE 5.4 pamphlet broadcast node and ZB-ES-4 Enhanced Security Generation-4 flagship combining full ZB-2 hardware with an isolated auditable Dual-TRNG (discrete differential avalanche + STM32U5). CERN-OHL-P-2.0." />
+  <title>alphasort — Deterministic Infrastructure for Critical Real-Time Systems</title>
+  <meta name="description" content="alphasort develops proprietary event-driven, neuromorphic-inspired coordination infrastructure for ultra-low-latency certainty and radical facility power and heat reduction across ten mission-critical industries. Operating in stealth." />
   <meta name="referrer" content="no-referrer" />
-  <meta name="theme-color" content="#090a0d" />
+  <meta name="theme-color" content="#05070b" />
   <link rel="canonical" href="https://www.alphasort.com/" />
-  <meta property="og:site_name" content="ZEMIZDAT" />
+  <meta property="og:site_name" content="alphasort" />
   <meta property="og:locale" content="en_US" />
-  <meta property="og:title" content="ZEMIZDAT — ZB-2 &amp; ZB-ES-4 Open-Hardware Pocket Broadcast Nodes" />
-  <meta property="og:description" content="Zero servers. Zero accounts. Zero serial numbers. ZB-2 BLE 5.4 pocket broadcast node &amp; ZB-ES-4 Enhanced Security flagship with isolated Dual-TRNG. CERN-OHL-P-2.0." />
+  <meta property="og:title" content="alphasort — Deterministic Infrastructure · Stealth Mode" />
+  <meta property="og:description" content="Event-driven, neuromorphic-inspired coordination engineered for microsecond certainty, zero-conflict execution, and dramatic power and thermal reduction across ten critical verticals." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.alphasort.com/" />
-  <meta property="og:image" content="https://www.alphasort.com/assets/img/hero-zb2.jpg" />
+  <meta property="og:image" content="https://www.alphasort.com/assets/img/og-card.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
-  <meta property="og:image:width" content="1248" />
-  <meta property="og:image:height" content="832" />
-  <meta property="og:image:alt" content="ZEMIZDAT ZB-2 pre-EVT concept render of matte obsidian pocket broadcast node" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="alphasort electric neuromorphic monogram and wordmark on dark obsidian grid" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="ZEMIZDAT — ZB-2 &amp; ZB-ES-4 Open-Hardware Pocket Broadcast Nodes" />
-  <meta name="twitter:description" content="Zero servers. Zero accounts. Zero serial numbers. ZB-2 BLE 5.4 pocket broadcast node &amp; ZB-ES-4 Enhanced Security flagship with isolated Dual-TRNG." />
-  <meta name="twitter:image" content="https://www.alphasort.com/assets/img/hero-zb2.jpg" />
-  <meta name="twitter:image:alt" content="ZEMIZDAT ZB-2 pre-EVT concept render of matte obsidian pocket broadcast node" />
+  <meta name="twitter:title" content="alphasort — Deterministic Infrastructure · Stealth Mode" />
+  <meta name="twitter:description" content="Deterministic, ultra-low-power coordination infrastructure across ten mission-critical industries. Private briefings under mutual NDA." />
+  <meta name="twitter:image" content="https://www.alphasort.com/assets/img/og-card.jpg" />
+  <meta name="twitter:image:alt" content="alphasort electric neuromorphic monogram and wordmark on dark obsidian grid" />
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
-  <link rel="preload" as="image" href="assets/img/hero-zb2.jpg?v=0.9.3" />
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/space-grotesk-400-latin.woff2" crossorigin />
+  <link rel="preload" as="image" href="assets/img/logo-mark.svg" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
-  <link rel="stylesheet" href="css/fonts.css?v=0.9.3" />
-  <link rel="stylesheet" href="css/styles.css?v=0.9.3-1" />
+  <link rel="stylesheet" href="css/fonts.css?v=2.0.0" />
+  <link rel="stylesheet" href="css/styles.css?v=2.0.0" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "Organization",
-        "name": "ZEMIZDAT",
+        "name": "alphasort",
         "url": "https://www.alphasort.com/",
-        "logo": "https://www.alphasort.com/assets/img/favicon.svg"
+        "logo": "https://www.alphasort.com/assets/img/logo-mark.svg",
+        "email": "hello@alphasort.com",
+        "description": "Stealth infrastructure company engineering deterministic, event-driven coordination systems across ten critical real-time industries."
       },
       {
         "@type": "WebSite",
-        "name": "ZEMIZDAT Open Hardware",
+        "name": "alphasort",
         "url": "https://www.alphasort.com/"
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "When will my card be charged?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Not today. Stripe Checkout is staged in reservation mode while Gate 0 / EVT/DVT silicon verification and end-product compliance authorization complete."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Why doesn't ZEMIZDAT have Wi-Fi, LoRa, or cellular?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Bluetooth 5.4 runs in the license-free 2.4 GHz ISM band globally, draws 3.4 mA on RX, blends into urban BLE traffic, and avoids carrier towers, SIM registration, or regional sub-GHz fragmentation."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Does per-session crystal re-trim make COURIER completely untrackable?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "No. Per-session INTCAP redraw reduces CFO linking in the analytical model, but cannot hide analog modulation-index differences, shared pamphlet content, or physical observation. LISTEN mode (zero TX) remains the only strictly untrackable role."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Can ZB-ES-4 supply hardware entropy to my desktop, server, or air-gapped laptop?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes, strictly over wired USB-C (ES4H v1 CRC-32 framed UART protocol) with an enforced RF-Silent Interlock refusing host entropy export whenever BLE TX is active."
-            }
-          }
-        ]
       }
     ]
   }
   </script>
 </head>
-<body>
-  <a class="skip-link" href="#top">Skip to main content</a>
-  <!-- Pre-EVT Honesty Banner -->
-  <div class="top-banner">
-    <strong>PRE-EVT OPEN HARDWARE (NOT YET FABRICATED)</strong> — <code>v0.9.3</code> debuts <strong>ZB-ES-4 (PCB Rev 0.2 / Shell Rev 0.3)</strong> (everything in ZB-2 + isolated Dual-TRNG in a solid guarded shell) alongside <strong>ZB-2</strong> (PCB Rev 0.3 w/ U6 IMU). Product photos are pre-EVT renders; silicon verification precedes manufacturing.
-    <a href="docs/release-v0.9.3.html">Inspect v0.9.3 Release &amp; Specs →</a>
-  </div>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to main content</a>
 
-  <!-- Sticky Architectural Header -->
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#top">
-        <span class="brand-mark" aria-hidden="true"><span class="brand-dot"></span></span>
-        <span>ZEMIZDAT</span>
-        <span class="brand-sub">OPEN HARDWARE</span>
+      <a class="brand" href="#top" aria-label="alphasort home">
+        <img class="brand-mark" src="assets/img/logo-mark.svg" alt="alphasort electric neuromorphic mark" width="32" height="32" />
+        <span class="brand-name">alphasort</span>
+        <span class="brand-tag">Stealth</span>
       </a>
 
       <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
-        <a href="#why">ZB-2 Node</a>
-        <a href="#simulator">RF Lab</a>
-        <a href="#hardware">ZB-2 CAD</a>
-        <a href="#entropy-sources">ZB-ES-4 Flagship</a>
-        <a href="#shop">Store</a>
-        <a href="#specs">Specs</a>
-        <a href="docs/index.html">Docs</a>
+        <a href="#thesis">Thesis</a>
+        <a href="#verticals">Ten Verticals</a>
+        <a href="#efficiency">Power &amp; Thermal</a>
+        <a href="#briefing">Briefing</a>
       </nav>
 
       <div class="header-actions">
-        <button class="btn-cart" id="openCartBtn" type="button" aria-label="Open reservation bag (0 items)">
-          BAG <span class="cart-badge" id="cartBadge" aria-hidden="true">0</span>
-        </button>
-        <a class="btn btn-primary" href="#shop">Reserve Hardware</a>
-        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle menu" aria-controls="navLinks" aria-expanded="false">☰</button>
+        <a class="btn btn-primary btn-sm" href="#briefing">Request Briefing</a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false">☰</button>
       </div>
     </div>
   </header>
 
-  <main id="top">
+  <main id="main">
     <!-- Hero -->
-    <section class="hero">
-      <div class="container hero-grid">
-        <div>
-          <div class="eyebrow">
-            <span aria-hidden="true">●</span> Open Hardware · CERN-OHL-P-2.0 · Pre-EVT v0.9.3
-          </div>
-          <h1>
-            Publish in the crowd.<br />
-            <span class="accent">Vanish from the air.</span>
-          </h1>
-          <p class="hero-lead">
-            <strong>ZEMIZDAT ZB-2</strong> is a palm-sized, server-free broadcast node that exchanges
-            short pamphlets over anonymous Bluetooth 5.4 extended advertising. No SIM card, no Wi-Fi,
-            no cloud accounts, no unique serial number — engineered from silicon up for people who cannot
-            rely on network infrastructure.
-          </p>
-          <div class="hero-cta">
-            <a class="btn btn-primary" href="#shop">Configure &amp; Reserve — From $79</a>
-            <a class="btn btn-ghost" href="#simulator">Try Live RF Simulator</a>
-          </div>
-          <div class="hero-price-note">
-            <span><i class="dot-green" aria-hidden="true"></i> Zero trackers, cookies, or external font/CDN requests</span>
-            <span><i class="dot-green" aria-hidden="true"></i> Full KiCad, OpenSCAD &amp; BOM specs mirrored on-site</span>
-          </div>
+    <section class="hero" aria-labelledby="hero-heading">
+      <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+      <div class="container hero-inner">
+        <div class="eyebrow">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Operating in Stealth · Private Briefings Under Mutual NDA</span>
         </div>
 
-        <div class="hero-media">
-          <img src="assets/img/hero-zb2.jpg?v=0.9.3" width="1248" height="832" fetchpriority="high" decoding="async" alt="ZEMIZDAT ZB-2 pre-EVT concept render of matte obsidian pocket hardware unit resting on honed basalt stone with glowing red and amber LEDs" />
-          <div class="hero-overlay-tag">
-            <div><b>PRE-EVT RENDER</b>Not Yet Fabricated</div>
-            <div><b>60 × 67.5 × 20.4 mm</b>Guarded Pocket Shell</div>
-            <div><b>nRF54L15 + nPM1300</b>BLE 5.4 · ±15 ppm CFO</div>
+        <h1 id="hero-heading">
+          Deterministic Infrastructure for <span class="hero-accent">Critical Real-Time Systems.</span>
+        </h1>
+
+        <p class="hero-sub">
+          alphasort builds proprietary, event-driven coordination systems engineered for microsecond certainty,
+          zero-conflict execution, and dramatic facility power and heat reduction across ten high-consequence industries.
+        </p>
+
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="#briefing">Request Private Briefing</a>
+          <a class="btn btn-secondary" href="#verticals">Explore Ten Verticals</a>
+        </div>
+
+        <div class="metrics-strip" role="list" aria-label="Platform outcome overview">
+          <div class="metric-cell" role="listitem">
+            <div class="metric-val">10</div>
+            <div class="metric-label">Mission-critical enterprise &amp; industrial verticals</div>
+          </div>
+          <div class="metric-cell" role="listitem">
+            <div class="metric-val">Sub-ms</div>
+            <div class="metric-label">Deterministic real-time decision coordination</div>
+          </div>
+          <div class="metric-cell" role="listitem">
+            <div class="metric-val">44%–93%</div>
+            <div class="metric-label">Facility power &amp; heat reduction vs. legacy racks*</div>
+          </div>
+          <div class="metric-cell" role="listitem">
+            <div class="metric-val">Zero</div>
+            <div class="metric-label">Tolerance for causal races or silent state conflict</div>
           </div>
         </div>
+        <p class="hero-footnote">*Workload-, deployment-tier-, and incumbent-baseline-dependent. Full empirical verification methodology disclosed under mutual NDA.</p>
       </div>
     </section>
 
-    <!-- Product Categories Strip -->
-    <nav class="category-strip" aria-label="Product categories">
-      <div class="container category-grid">
-        <a class="category-card" href="#hardware">
-          <div>
-            <div class="cat-kicker">CATEGORY 01 // POCKET BROADCAST NODES</div>
-            <h2>ZEMIZDAT ZB-2</h2>
-            <p>BLE 5.4 anonymous pamphlet radio · nRF54L15 · U6 IMU pocket-guard · From $79</p>
-          </div>
-          <img src="assets/img/hero-zb2.jpg?v=0.9.3" width="1248" height="832" alt="ZEMIZDAT ZB-2 Pocket Broadcast Node pre-EVT concept render" loading="lazy" decoding="async" />
-        </a>
-        <a class="category-card cat-new" href="#entropy-sources">
-          <div>
-            <div class="cat-kicker">CATEGORY 02 // ENHANCED SECURITY FLAGSHIP (GEN 4)</div>
-            <h2>ZEMIZDAT ZB-ES-4</h2>
-            <p>Full ZB-2 (BL54L15 · LiPo · microSD · IMU) + Isolated Dual-TRNG (Avalanche + STM32U5) · Est. from $139</p>
-          </div>
-          <img src="assets/img/hero-zbes4.jpg?v=0.9.3" width="1344" height="756" alt="ZEMIZDAT ZB-ES-4 Enhanced Security Pocket Broadcast Node pre-EVT concept render" loading="lazy" decoding="async" />
-        </a>
-      </div>
-    </nav>
-
-    <!-- Verified Telemetry Strip -->
-    <div class="specs-strip">
-      <div class="container specs-strip-grid">
-        <div class="spec-pill">
-          <div class="label">Radio SoC</div>
-          <div class="val">Nordic nRF54L15</div>
-          <div class="sub">Ezurio BL54L15 · BLE 5.4</div>
-        </div>
-        <div class="spec-pill">
-          <div class="label">Crash-Safe Storage</div>
-          <div class="val">8 MB SPI NOR</div>
-          <div class="sub">5,951 power-cut tests · 0 corrupt</div>
-        </div>
-        <div class="spec-pill">
-          <div class="label">Battery Life [Est.]</div>
-          <div class="val">~23 Days</div>
-          <div class="sub">Enclosed 1200 mAh (~38 d w/ 2000 mAh) · 370 nA Ship</div>
-        </div>
-        <div class="spec-pill">
-          <div class="label">RF Countermeasure</div>
-          <div class="val">INTCAP Re-Trim</div>
-          <div class="sub">Software crystal load 4–17 pF</div>
-        </div>
-        <div class="spec-pill">
-          <div class="label">Device Identity</div>
-          <div class="val">Zero Serials</div>
-          <div class="sub">No MAC · No QR · No Cloud</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Why ZEMIZDAT -->
-    <section class="band" id="why">
+    <!-- Section 1: Thesis -->
+    <section class="section" id="thesis" aria-labelledby="thesis-heading">
       <div class="container">
         <div class="section-header">
-          <div class="section-kicker">01 // ARCHITECTURE PRINCIPLES</div>
-          <h2>Built for when the internet shuts off — or watches back.</h2>
+          <p class="section-kicker">01 / Core Mandate</p>
+          <h2 id="thesis-heading">What breaks at microsecond scale — and why legacy stacks hit a wall.</h2>
           <p>
-            Every design decision in ZB-2 is backed by formal impossibility proofs, 377 discrete-event
-            crowd simulations, and adversarial hardware audits — not marketing slogans.
+            Modern trading venues, edge networks, payment rails, AI power grids, and autonomous fleets are governed by
+            brittle polling loops, race-prone concurrency, and unsustainable megawatt heat loads. We solve the coordination layer.
           </p>
         </div>
 
-        <div class="pillars-grid">
-          <article class="pillar-card">
-            <div class="pillar-index"><span>01 / ROLE PRIVACY</span><span>I5 INTERLOCK</span></div>
-            <h3>True Silent LISTEN Mode</h3>
+        <div class="thesis-grid">
+          <article class="thesis-card">
+            <div class="thesis-num">01 · DETERMINISM</div>
+            <h3>Conflict-Free Under Peak Load</h3>
             <p>
-              In <strong>LISTEN</strong> mode, the transmitter is locked off in firmware. Your pocket
-              node passively harvests circulating pamphlets with <strong>zero RF emissions</strong> —
-              making it strictly undetectable and untrackable by any passive radio sniffer.
+              Eliminates ordering races, tail-latency jitter cascades, and silent inconsistency in distributed real-time
+              control planes — delivering mathematically auditable execution without brittle global locks.
             </p>
           </article>
 
-          <article class="pillar-card">
-            <div class="pillar-index"><span>02 / RF COUNTERMEASURE</span><span>ZM_CFO</span></div>
-            <h3>Per-Session Crystal Re-Trim</h3>
+          <article class="thesis-card">
+            <div class="thesis-num">02 · EFFICIENCY</div>
+            <h3>Event-Driven Power &amp; Thermal Relief</h3>
             <p>
-              Ordinary Bluetooth devices leak a permanent hardware fingerprint via crystal carrier-frequency
-              offset (CFO). ZB-2 uses the nRF54L15's software-programmable <code>INTCAP</code> capacitors
-              to redraw its crystal offset across sessions inside Bluetooth's ±50 ppm spec.
+              Inspired by neuromorphic sparsity, compute fires strictly on meaningful state transitions rather than burning
+              continuous watts on idle polling — slashing electricity draw, heat rejection, and cooling infrastructure.
             </p>
           </article>
 
-          <article class="pillar-card">
-            <div class="pillar-index"><span>03 / CRASH-SAFE LOG</span><span>E7 VERIFIED</span></div>
-            <h3>Survives Sudden Power Cuts</h3>
+          <article class="thesis-card">
+            <div class="thesis-num">03 · ASSURANCE</div>
+            <h3>Built Alongside Certified Safety</h3>
             <p>
-              Pamphlets live in a zero-heap, append-only 8 MB Macronix SPI NOR log with separate delete
-              tombstones and verified garbage collection. Pull the battery mid-write: the log recovers
-              cleanly. Tested at all 5,951 byte &amp; erase cut points on host.
-            </p>
-          </article>
-
-          <article class="pillar-card">
-            <div class="pillar-index"><span>04 / NO SERVERS</span><span>CAROUSEL</span></div>
-            <h3>Crowd-Adaptive Store-Carry-Forward</h3>
-            <p>
-              No handshake, no routing tables, no pairing. Nodes in <strong>COURIER</strong> mode
-              broadcast anonymous 220-byte chunks (≤ 236-byte frames) at 0 dBm using a density-adaptive carousel that backs
-              off automatically in 1,000-person halls and bursts during brief sidewalk encounters.
-            </p>
-          </article>
-
-          <article class="pillar-card">
-            <div class="pillar-index"><span>05 / GOVERNANCE</span><span>3-OF-5 + BUTTON</span></div>
-            <h3>No Silent OTA Updates</h3>
-            <p>
-              Firmware updates arrive exclusively over USB-C, require a <strong>3-of-5 cryptographic
-              threshold signature</strong>, enforce monotonic anti-rollback, and cannot install without
-              a physical hold on the vermilion <code>USER</code> button.
-            </p>
-          </article>
-
-          <article class="pillar-card">
-            <div class="pillar-index"><span>06 / OPEN HARDWARE</span><span>CERN-OHL-P</span></div>
-            <h3>Auditable Down to the Gerbers</h3>
-            <p>
-              Inspect every schematic pin, 4-layer KiCad PCB trace, OpenSCAD enclosure wall, C99 state
-              machine, and manufacturer datasheet before you ever buy. Zero proprietary blobs in the
-              application protocol.
+              Architected from day one for zero-disruption shadow-mode evaluation and production deployment strictly alongside
+              customer-certified physical safety interlocks, hardware relays, and regulatory boundaries.
             </p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Live Interactive Protocol & RF Simulator -->
-    <section class="band" id="simulator">
+    <!-- Section 2: Ten Verticals -->
+    <section class="section" id="verticals" aria-labelledby="verticals-heading">
       <div class="container">
         <div class="section-header">
-          <div class="section-kicker">02 // INTERACTIVE PROTOCOL &amp; RF LAB</div>
-          <h2>Watch anonymous crowd propagation &amp; crystal re-trim live.</h2>
+          <p class="section-kicker">02 / Industry Portfolio</p>
+          <h2 id="verticals-heading">Ten Verticals. One Deterministic Foundation.</h2>
           <p>
-            Toggle your ZB-2 between passive <strong>LISTEN</strong> and active <strong>COURIER</strong>,
-            publish a fresh pamphlet, and flip <code>zm_cfo</code> on/off to see what a passive SDR
-            observer sees across sessions.
+            Each vertical pairs our proprietary coordination engine with domain-native operational workflows.
+            Technical architectures and evaluation benchmarks are shared exclusively under mutual NDA.
           </p>
         </div>
 
-        <div class="sim-shell">
-          <div class="sim-stage">
-            <div class="sim-bar">
-              <span>PLAZA CAROUSEL SIMULATOR · BLE 5.4 EXT-ADV (0 dBm)</span>
-              <div class="sim-controls">
-                <button class="toggle-btn active" id="btnModeCourier" type="button" aria-pressed="true">Role: COURIER</button>
-                <button class="toggle-btn" id="btnModeListen" type="button" aria-pressed="false">Role: LISTEN (0 TX)</button>
-                <button class="toggle-btn" id="btnPublish" type="button">↻ Publish Pamphlet</button>
-              </div>
-            </div>
-            <canvas id="crowdCanvas" role="img" aria-label="Interactive crowd node broadcast simulation"></canvas>
-            <div class="sim-metrics">
-              <div class="sim-metric">
-                <div class="k">Pamphlet Reach</div>
-                <div class="v" id="metricReached">2/15 nodes</div>
-              </div>
-              <div class="sim-metric">
-                <div class="k">Your Emissions</div>
-                <div class="v" id="metricTx">0 anon adv</div>
-              </div>
-              <div class="sim-metric">
-                <div class="k">2-Session Link Prob.*</div>
-                <div class="v" id="metricLink">~0.06</div>
-              </div>
-            </div>
+        <div class="filter-bar">
+          <div class="filter-pills" role="group" aria-label="Filter verticals by industry">
+            <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">All 10</button>
+            <button class="filter-btn" type="button" data-filter="finance" aria-pressed="false">Finance &amp; Markets</button>
+            <button class="filter-btn" type="button" data-filter="security" aria-pressed="false">Security &amp; Comms</button>
+            <button class="filter-btn" type="button" data-filter="energy" aria-pressed="false">Energy &amp; Grid</button>
+            <button class="filter-btn" type="button" data-filter="ai" aria-pressed="false">AI &amp; Compute</button>
+            <button class="filter-btn" type="button" data-filter="autonomy" aria-pressed="false">Autonomy &amp; Mobility</button>
           </div>
+          <div class="filter-count" id="verticalCount" aria-live="polite">Showing 10 of 10 verticals</div>
+        </div>
 
-          <div class="sim-sidebar">
+        <div class="verticals-grid" id="verticalsGrid">
+          <!-- 01: ZeroGhost -->
+          <article class="v-card" data-category="finance">
             <div>
-              <h3>Per-Session CFO Re-Trim (<code>zm_cfo</code>)</h3>
-              <p>
-                Between sessions (after a random 5–60 s silent gap), ZB-2 stops HFXO, writes a TRNG-drawn
-                calibrated <code>INTCAP</code> code, and restarts with a fresh carrier offset.
+              <div class="v-top">
+                <div class="v-meta">
+                  <span class="v-idx">01</span>
+                  <span class="v-sector">Capital Markets</span>
+                </div>
+                <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <path d="M3 17l6-6 4 4 8-8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M17 7h4v4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h3>ZeroGhost</h3>
+              <p class="v-desc">
+                Deterministic pre-trade risk, cancel-before-fill priority, and order-book race elimination for high-speed
+                electronic trading venues and liquidity providers — without bespoke hardware engineering overhead.
               </p>
             </div>
+            <div class="v-footer">
+              <div class="v-tags">
+                <span class="v-tag">Cancel-Race Elimination</span>
+                <span class="v-tag">Shadow-Mode Ready</span>
+              </div>
+              <button class="v-action" type="button" data-select-vertical="ZeroGhost — Capital Markets">Request Brief →</button>
+            </div>
+          </article>
+
+          <!-- 02: VetoWall -->
+          <article class="v-card" data-category="security">
+            <div>
+              <div class="v-top">
+                <div class="v-meta">
+                  <span class="v-idx">02</span>
+                  <span class="v-sector">Network Security</span>
+                </div>
+                <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" stroke-linejoin="round"/>
+                  <path d="M9.5 12.2l1.8 1.8 3.6-3.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h3>VetoWall</h3>
+              <p class="v-desc">
+                Surgical edge-PoP anomaly detection and deterministic traffic veto that suppresses volumetric and
+                application-layer threats with zero collateral drops to legitimate VIP traffic and dramatic rack heat savings.
+              </p>
+            </div>
+            <div class="v-footer">
+              <div class="v-tags">
+                <span class="v-tag">Zero Collateral Drops</span>
+                <span class="v-tag">Fail-Open Edge Tap</span>
+              </div>
+              <button class="v-action" type="button" data-select-vertical="VetoWall — Network Security">Request Brief →</button>
+            </div>
+          </article>
+
+          <!-- 03: ClearCausal -->
+          <article class="v-card" data-category="finance">
+            <div>
+              <div class="v-top">
+                <div class="v-meta">
+                  <span class="v-idx">03</span>
+                  <span class="v-sector">Payments &amp; Settlement</span>
+                </div>
+                <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2"/>
+                  <path d="M3 10h18M7 15h4" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h3>ClearCausal</h3>
+              <p class="v-desc">
+                High-throughput, conflict-proof transaction settlement and real-time double-spend prevention for instant
+                payment processors and multi-region ledgers with tamper-evident audit finality and ultra-low datacenter draw.
+              </p>
+            </div>
+            <div class="v-footer">
+              <div class="v-tags">
+                <span class="v-tag">Conflict-Free Finality</span>
+                <span class="v-tag">Auditable Ledger</span>
+              </div>
+              <button class="v-action" type="button" data-select-vertical="ClearCausal — Payments &amp; Settlement">Request Brief →</button>
+            </div>
+          </article>
+
+          <!-- 04: VoltMesh -->
+          <article class="v-card" data-category="energy">
+            <div>
+              <div class="v-top">
+                <div class="v-meta">
+                  <span class="v-idx">04</span>
+                  <span class="v-sector">AI-Factory Power</span>
+                </div>
+                <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <path d="M13 2L4.5 13.5H12L11 22l8.5-11.5H12L13 2z" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h3>VoltMesh</h3>
+              <p class="v-desc">
+                Deterministic power-bus coordination, prioritized multi-megawatt load shedding, and seamless islanding
+                supervision for hyperscale AI campuses and industrial microgrids alongside certified switchgear interlocks.
+              </p>
+            </div>
+            <div class="v-footer">
+              <div class="v-tags">
+                <span class="v-tag">Microgrid Coordination</span>
+                <span class="v-tag">Shelter Heat Cut</span>
+              </div>
+              <button class="v-action" type="button" data-select-vertical="VoltMesh — AI-Factory Power">Request Brief →</button>
+            </div>
+          </article>
+
+          <!-- 05: NeuroPulse -->
+          <article class="v-card" data-category="ai">
+            <div>
+              <div class="v-top">
+                <div class="v-meta">
+                  <span class="v-idx">05</span>
+                  <span class="v-sector">Adaptive Edge AI</span>
+                </div>
+                <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <circle cx="6" cy="12" r="2.2"/>
+                  <circle cx="18" cy="6" r="2.2"/>
+                  <circle cx="18" cy="18" r="2.2"/>
+                  <path d="M8.1 11L15.9 7M8.1 13l7.8 4" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h3>NeuroPulse</h3>
+              <p class="v-desc">
+                Continuous, event-driven online learning and neuromorphic-inspired real-time adaptation for streaming
+                scientific, industrial, and telemetry workloads at a fraction of conventional accelerator power budgets.
+              </p>
+            </div>
+            <div class="v-footer">
+              <div class="v-tags">
+                <span class="v-tag">Continuous Learning</span>
+                <span class="v-tag">Ultra-Low Wattage</span>
+              </div>
+              <button class="v-action" type="button" data-select-vertical="NeuroPulse — Adaptive Edge AI">Request Brief →</button>
+            </div>
+          </article>
+
+          <!-- 06: SparseFlux -->
+          <article class="v-card" data-category="ai">
+            <div>
+              <div class="v-top">
+                <div class="v-meta">
+                  <span class="v-idx">06</span>
+                  <span class="v-sector">Hybrid Sparse AI</span>
+                </div>
+                <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <path d="M4 12h4l2.5-6 3 12 2.5-6H20" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h3>SparseFlux</h3>
+              <p class="v-desc">
+                Adaptive sparse inference orchestration that dynamically scales compute strictly with real-time signal
+                activity — maintaining exact numerical parity while collapsing idle rack energy and cooling demand.
+              </p>
+            </div>
+            <div class="v-footer">
+              <div class="v-tags">
+                <span class="v-tag">Activity-Scaled Compute</span>
+                <span class="v-tag">Exact Parity</span>
+              </div>
+              <button class="v-action" type="button" data-select-vertical="SparseFlux — Hybrid Sparse AI">Request Brief →</button>
+            </div>
+          </article>
+
+          <!-- 07: KineticVeto -->
+          <article class="v-card" data-category="autonomy">
+            <div>
+              <div class="v-top">
+                <div class="v-meta">
+                  <span class="v-idx">07</span>
+                  <span class="v-sector">Autonomous Robotics</span>
+                </div>
+                <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <rect x="4" y="4" width="6" height="6" rx="1"/>
+                  <rect x="14" y="14" width="6" height="6" rx="1"/>
+                  <path d="M10 7h4a3 3 0 013 3v4M14 17h-4a3 3 0 01-3-3v-4" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h3>KineticVeto</h3>
+              <p class="v-desc">
+                High-density multi-agent spatial deconfliction and deterministic motion-boundary supervision for warehouse
+                and industrial AMR fleets — operating strictly as an efficiency layer alongside certified safety PLCs.
+              </p>
+            </div>
+            <div class="v-footer">
+              <div class="v-tags">
+                <span class="v-tag">Fleet Deconfliction</span>
+                <span class="v-tag">Advisory Coordination</span>
+              </div>
+              <button class="v-action" type="button" data-select-vertical="KineticVeto — Autonomous Robotics">Request Brief →</button>
+            </div>
+          </article>
+
+          <!-- 08: FlowDeconflict -->
+          <article class="v-card" data-category="autonomy">
+            <div>
+              <div class="v-top">
+                <div class="v-meta">
+                  <span class="v-idx">08</span>
+                  <span class="v-sector">Mobility &amp; Logistics</span>
+                </div>
+                <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <circle cx="5" cy="18" r="2"/>
+                  <circle cx="19" cy="6" r="2"/>
+                  <path d="M7 18h5a4 4 0 004-4v-4a4 4 0 014-4h-1" stroke-linecap="round"/>
+                  <path d="M5 16V8a2 2 0 012-2h6" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h3>FlowDeconflict</h3>
+              <p class="v-desc">
+                Corridor-wide signal, gate, and autonomous-lane deconfliction for private container ports, freight hubs,
+                and urban corridors — preventing spillback cascades alongside certified physical traffic controllers.
+              </p>
+            </div>
+            <div class="v-footer">
+              <div class="v-tags">
+                <span class="v-tag">Zero Spillback Cascades</span>
+                <span class="v-tag">Port &amp; Corridor Ready</span>
+              </div>
+              <button class="v-action" type="button" data-select-vertical="FlowDeconflict — Mobility &amp; Logistics">Request Brief →</button>
+            </div>
+          </article>
+
+          <!-- 09: GridGuard -->
+          <article class="v-card" data-category="energy">
+            <div>
+              <div class="v-top">
+                <div class="v-meta">
+                  <span class="v-idx">09</span>
+                  <span class="v-sector">Utility Substations</span>
+                </div>
+                <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <path d="M12 2v20M5 7h14M7 12h10M4 17h16" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h3>GridGuard</h3>
+              <p class="v-desc">
+                Deterministic wide-area supervisory coordination and fault-isolation support for modern power substations,
+                delivering resilient low-heat intelligence engineered to complement certified primary protection relays.
+              </p>
+            </div>
+            <div class="v-footer">
+              <div class="v-tags">
+                <span class="v-tag">Supervisory Coordination</span>
+                <span class="v-tag">Low-Heat Enclosure</span>
+              </div>
+              <button class="v-action" type="button" data-select-vertical="GridGuard — Utility Substations">Request Brief →</button>
+            </div>
+          </article>
+
+          <!-- 10: SliceCancel -->
+          <article class="v-card" data-category="security">
+            <div>
+              <div class="v-top">
+                <div class="v-meta">
+                  <span class="v-idx">10</span>
+                  <span class="v-sector">5G / 6G Telecom RAN</span>
+                </div>
+                <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <circle cx="12" cy="12" r="2"/>
+                  <path d="M8.5 8.5a5 5 0 017 0M15.5 15.5a5 5 0 01-7 0M5.5 5.5a9.2 9.2 0 0113 0M18.5 18.5a9.2 9.2 0 01-13 0" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h3>SliceCancel</h3>
+              <p class="v-desc">
+                Sub-millisecond cross-cell interference mitigation and dynamic resource-slice protection for ultra-reliable
+                low-latency wireless networks — preserving strict SLA slices while reducing baseband thermal load.
+              </p>
+            </div>
+            <div class="v-footer">
+              <div class="v-tags">
+                <span class="v-tag">Cross-Cell ICIC</span>
+                <span class="v-tag">URLLC SLA Protection</span>
+              </div>
+              <button class="v-action" type="button" data-select-vertical="SliceCancel — 5G / 6G Telecom RAN">Request Brief →</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Power & Thermal Imperative -->
+    <section class="section" id="efficiency" aria-labelledby="efficiency-heading">
+      <div class="container">
+        <div class="efficiency-panel">
+          <div>
+            <p class="section-kicker">03 / Power &amp; Thermal Advantage</p>
+            <h2 id="efficiency-heading">Built for the Watt-and-Heat Ceiling.</h2>
+            <p>
+              Across datacenters, edge PoPs, trading colocation cages, and industrial control shelters, physical power
+              delivery and heat rejection have become the hard limit to scale. By eliminating wasteful continuous polling
+              and redundant coordination overhead, alphasort materially compresses both active electricity draw and cooling load.
+            </p>
+            <p class="efficiency-note">
+              Representative facility-level power and heat reduction envelopes across legacy multi-node incumbent baselines
+              (including host chassis and facility cooling overhead). Site-specific sizing and audited verification packs
+              are provided exclusively under mutual NDA.
+            </p>
+          </div>
+
+          <div class="eff-bars" aria-label="Representative facility power and heat reduction envelopes">
+            <div>
+              <div class="eff-row-head">
+                <span class="eff-row-name">Edge Security &amp; Real-Time Settlement Pods</span>
+                <span class="eff-row-val">Up to 88%–93% cut</span>
+              </div>
+              <div class="eff-track"><div class="eff-fill eff-w-90"></div></div>
+            </div>
 
             <div>
-              <div class="cfo-head">
-                <span class="mono cfo-label">SDR OBSERVER VIEW (ppm)</span>
-                <button class="toggle-btn active" id="btnToggleCfo" type="button" aria-pressed="true">zm_cfo: ON (±15 ppm)</button>
+              <div class="eff-row-head">
+                <span class="eff-row-name">Mobility Corridors &amp; Autonomous Fleet Control</span>
+                <span class="eff-row-val">Up to 72%–82% cut</span>
               </div>
-              <canvas id="cfoCanvas" role="img" aria-label="Carrier frequency offset session scatter plot"></canvas>
-              <div class="cfo-legend">
-                <span id="cfoReadout" aria-live="polite">Per-session INTCAP redraw: W = ±15 ppm inside ±50 ppm BLE limit</span>
-              </div>
+              <div class="eff-track"><div class="eff-fill eff-w-82"></div></div>
             </div>
 
-            <div class="mono cfo-footnote">
-              *Modeled CFO-only 2-session linkability across 50 nodes (chance = 0.02; modulation-index
-              floor pending E-RF2 step 5 silicon measurement). <strong>LISTEN</strong> remains the only
-              strictly untrackable role.
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Interactive Exploded Hardware Inspector -->
-    <section class="band" id="hardware">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-kicker">03 // INSIDE ZB-2</div>
-          <h2>Engineered like a scientific instrument. Sized like a lighter.</h2>
-          <p>
-            Switch between the exploded system architecture, the real 4-layer KiCad 7 PCB render, and
-            the parametric OpenSCAD pocket enclosure — every component links to its real manufacturer datasheet.
-          </p>
-        </div>
-
-        <div class="hw-tabs" role="tablist" aria-label="Hardware CAD views">
-          <button class="hw-tab active" id="hwTab0" role="tab" aria-selected="true" aria-controls="hwPanel" data-hw-view="exploded" type="button">01. Exploded Rev 0.3</button>
-          <button class="hw-tab" id="hwTab1" role="tab" aria-selected="false" aria-controls="hwPanel" data-hw-view="pcb" type="button">02. PCB Top (Rev 0.3)</button>
-          <button class="hw-tab" id="hwTab2" role="tab" aria-selected="false" aria-controls="hwPanel" data-hw-view="pcb_bottom" type="button">03. PCB Bottom (U6 IMU)</button>
-          <button class="hw-tab" id="hwTab3" role="tab" aria-selected="false" aria-controls="hwPanel" data-hw-view="shell_iso" type="button">04. Rev 0.4 Guarded Shell</button>
-          <button class="hw-tab" id="hwTab4" role="tab" aria-selected="false" aria-controls="hwPanel" data-hw-view="enclosure" type="button">05. Rev 0.4 Exploded CAD</button>
-          <button class="hw-tab" id="hwTab5" role="tab" aria-selected="false" aria-controls="hwPanel" data-hw-view="internal" type="button">06. Internal &amp; Strain Relief</button>
-          <button class="hw-tab" id="hwTab6" role="tab" aria-selected="false" aria-controls="hwPanel" data-hw-view="ports" type="button">07. TPU Port Cover &amp; Guards</button>
-          <button class="hw-tab" id="hwTab7" role="tab" aria-selected="false" aria-controls="hwPanel" data-hw-view="drawing" type="button">08. 2D Engineering Drawing</button>
-        </div>
-
-        <div class="hw-grid">
-          <div class="hw-viewport" id="hwPanel" role="tabpanel" aria-labelledby="hwTab0">
-            <img id="hwViewportImg" src="assets/img/zb2-exploded.jpg?v=0.9.3" width="1344" height="756" alt="ZEMIZDAT ZB-2 Rev 0.3 exploded hardware parts diagram (pre-EVT render) with U6 LSM6DSV16X 6-axis IMU" loading="lazy" decoding="async" />
-            <div class="hw-caption">
-              <span id="hwCapLeft">REV 0.3 ARCHITECTURE (PRE-EVT RENDER): 4-layer ENIG PCB + BL54L15 + nPM1300 + U6 LSM6DSV16X IMU + 8 MB NOR</span>
-              <span id="hwCapRight">CERN-OHL-P-2.0 · Pre-EVT v0.9.3</span>
-            </div>
-          </div>
-
-          <div class="component-list">
-            <div class="component-card">
-              <div class="component-card-head">
-                <h3>Ezurio BL54L15 (Nordic nRF54L15)</h3>
-                <span class="ref">U1 · BLE 5.4</span>
-              </div>
-              <p>Pre-certified 2.4 GHz module with 3.4 mA BLE RX, CRACEN hardware TRNG, and software-tunable 4–17 pF HFXO load capacitors.</p>
-              <a href="docs/datasheets.html">Datasheet &amp; Pin Table →</a>
-            </div>
-
-            <div class="component-card">
-              <div class="component-card-head">
-                <h3>Nordic nPM1300 PMIC</h3>
-                <span class="ref">U2 · 370 nA SHIP</span>
-              </div>
-              <p>USB-C CC charger with JEITA 10 kΩ NTC thermal protection, 3.0 V high-efficiency buck, dual load switches, fuel gauge, and hardware watchdog.</p>
-              <a href="docs/zb2-design.html">Power Tree Spec →</a>
-            </div>
-
-            <div class="component-card">
-              <div class="component-card-head">
-                <h3>Macronix MX25R6435F 8 MB NOR</h3>
-                <span class="ref">U3 · CRASH-SAFE</span>
-              </div>
-              <p>Ultra-low-power external SPI NOR dedicated solely to the append-only pamphlet store. Physically isolated behind Q1 for E7 power-cut verification.</p>
-              <a href="docs/storage.html">Storage Invariants →</a>
-            </div>
-
-            <div class="component-card">
-              <div class="component-card-head">
-                <h3>ST LSM6DSV16X 6-Axis IMU</h3>
-                <span class="ref">U6 · POCKET-GUARD</span>
-              </div>
-              <p>Native on-board LGA-14 accelerometer + gyro (I²C <code>0x6A</code>, <code>INT1 → P2.07</code>, 10.5 µA LP FSM) vetoes accidental pocket-jostling presses while passing deliberate picks and emergency wipe chords.</p>
-              <a href="docs/datasheets.html">ST Datasheet &amp; Rev 0.3 Pinout →</a>
-            </div>
-
-            <div class="component-card">
-              <div class="component-card-head">
-                <h3>VBUS-Only CP2102N + microSD</h3>
-                <span class="ref">U4 · J1 · J2</span>
-              </div>
-              <p>USB-UART bridge draws 0 µA on battery (powered strictly from VBUS); microSD card slot stays unpowered via LOADSW1 except during archive/import.</p>
-              <a href="docs/zb2-bom.html">Full 71 Elec + 14 Box-Build BOM/AVL →</a>
-            </div>
-
-            <div class="component-card">
-              <div class="component-card-head">
-                <h3>Guarded 3D-Printable RF Shell (Rev 0.4)</h3>
-                <span class="ref">60 × 67.5 × 20.4 mm</span>
-              </div>
-              <p>Support-free non-conductive matte PA12 / PETG / UL94 V-0 PC-ABS shell with smooth 3-sided recessed button guards (−1.20 / −1.35 mm), optional captive TPU USB-C/microSD dust cover &amp; seam gasket, S-bend battery strain relief, and ≥ 11.28 mm battery / ≥ 12.73 mm metal RF clearance.</p>
-              <a href="docs/zb2-enclosure.html">OpenSCAD, 9 STLs &amp; Drawings →</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Lifestyle Everyday Carry Split -->
-    <section class="band">
-      <div class="container editorial-split">
-        <div class="editorial-photo">
-          <img src="assets/img/lifestyle-zb2.jpg?v=0.9.3" width="1248" height="832" alt="ZEMIZDAT ZB-2 pre-EVT concept render on a concrete and dark walnut desk next to a braided USB-C cable, notebook, and black pen" loading="lazy" decoding="async" />
-        </div>
-        <div>
-          <div class="section-kicker">04 // TACTILE MINIMALISM</div>
-          <h2 class="editorial-heading">
-            No screen to glare.<br />No app store to trust.
-          </h2>
-          <p class="editorial-lead">
-            Drop ZB-2 in a jacket pocket and forget it for weeks. Two crisp vermilion hardware keys
-            and two recessed acrylic light pipes tell you everything you need to know at a glance.
-            Plug in via USB-C or pop the microSD card into any computer to read, archive, or compose
-            plain UTF-8 pamphlets offline.
-          </p>
-          <ul class="editorial-checklist">
-            <li><strong>Pocket-proof recessed guarded keys + native IMU:</strong> Oval vermilion <code>USER</code> (−1.20 mm) and round <code>WAKE</code> (−1.35 mm) sit inside smooth 3-sided guard ridges, backed by the native on-board 6-axis IMU (<code>U6 ST LSM6DSV16X</code>, I²C <code>0x6A</code>) motion-veto FSM so pocket jostling never toggles modes.</li>
-            <li><strong>Eyes-free emergency board wipe:</strong> Holding <code>USER + WAKE</code> together for 3.0 s (or 3-tap + 2.0 s hold) overrides pocket-lock, halts RF, scrubs RAM in constant time, sets a power-cut-resumable RRAM wipe flag, chip-erases &amp; 100 % <code>0xFF</code>-verifies SPI NOR flash, and enters 370 nA dark ship mode.</li>
-            <li><strong>Optional rubber port seal &amp; zero serials:</strong> Stepped <code>-X</code> port bay accepts a captive 95A TPU USB-C/microSD dust cover and optional seam gasket — with zero serial numbers, IMEIs, or tracking QR codes anywhere.</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- NEW PRODUCT CATEGORY: ENHANCED SECURITY POCKET NODES (ZB-ES-4) -->
-    <section class="band" id="entropy-sources">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-kicker">04B // ENHANCED SECURITY FLAGSHIP · GENERATION 4 (ZB-ES-4)</div>
-          <h2>ZEMIZDAT ZB-ES-4: Everything in ZB-2 — plus an auditable Dual-TRNG.</h2>
-          <p>
-            <strong>ES</strong> stands for <em>Enhanced Security</em>, and <strong>4</strong> because it
-            skips a generation. ZB-ES-4 Rev 0.2 integrates the complete <strong>ZB-2 pocket broadcast
-            node</strong> (Ezurio BL54L15 BLE 5.4, 1200 mAh LiPo + nPM1300, 8 MB SPI NOR, push-push
-            microSD, ST LSM6DSV16X 6-axis IMU, guarded keys &amp; emergency wipe) together with an
-            isolated, <code>LOADSW2</code>-power-gated <strong>Dual-TRNG coprocessor</strong> pairing a
-            discrete differential avalanche circuit (Lampert et al., Stanford SING Lab) and an
-            independent <strong>STM32U575RIT6</strong> hardware TRNG over internal wired SPI.
-          </p>
-        </div>
-
-        <div class="hw-tabs" role="tablist" aria-label="ZB-ES-4 hardware views">
-          <button class="hw-tab active" id="es4Tab0" role="tab" aria-selected="true" aria-controls="es4Panel" data-es4-view="hero" type="button">01. Studio Render</button>
-          <button class="hw-tab" id="es4Tab1" role="tab" aria-selected="false" aria-controls="es4Panel" data-es4-view="shell_iso" type="button">02. Rev 0.3 Solid Shell (CAD)</button>
-          <button class="hw-tab" id="es4Tab2" role="tab" aria-selected="false" aria-controls="es4Panel" data-es4-view="pcb" type="button">03. PCB Top (Avalanche + BL54L15)</button>
-          <button class="hw-tab" id="es4Tab3" role="tab" aria-selected="false" aria-controls="es4Panel" data-es4-view="pcb_bottom" type="button">04. PCB Bottom (microSD + PMIC + IMU)</button>
-          <button class="hw-tab" id="es4Tab4" role="tab" aria-selected="false" aria-controls="es4Panel" data-es4-view="internal" type="button">05. Internal LiPo &amp; RF Layout</button>
-          <button class="hw-tab" id="es4Tab5" role="tab" aria-selected="false" aria-controls="es4Panel" data-es4-view="enclosure" type="button">06. OpenSCAD Exploded CAD</button>
-          <button class="hw-tab" id="es4Tab6" role="tab" aria-selected="false" aria-controls="es4Panel" data-es4-view="cutaway" type="button">07. Button Alignment Cutaway</button>
-        </div>
-
-        <div class="hw-grid">
-          <div class="hw-viewport" id="es4Panel" role="tabpanel" aria-labelledby="es4Tab0">
-            <img id="es4ViewportImg" src="assets/img/hero-zbes4.jpg?v=0.9.3" width="1344" height="756" alt="ZEMIZDAT ZB-ES-4 Rev 0.3 matte obsidian enhanced security pocket node pre-EVT concept render with solid deck and smooth 3-sided guarded controls" loading="lazy" decoding="async" />
-            <div class="hw-caption">
-              <span id="es4CapLeft">ZB-ES-4 REV 0.3 CONCEPT RENDER (PRE-EVT): 82 × 88 × 21 mm solid PA12 shell · 1:1 aligned guarded USER/WAKE · Captive TPU Cover</span>
-              <span id="es4CapRight">CERN-OHL-P-2.0 · Pre-EVT v0.9.3</span>
-            </div>
-          </div>
-
-          <div class="component-list">
-            <div class="component-card">
-              <div class="component-card-head">
-                <h3>Domain A: Complete ZB-2 Rev 0.3 Pocket Node</h3>
-                <span class="ref">U1 · U2 · U3 · U6 · J2</span>
-              </div>
-              <p>Full <strong>Ezurio BL54L15</strong> (nRF54L15 BLE 5.4 + <code>INTCAP</code> re-trim) in the far NE RF keep-out, <strong>nPM1300</strong> PMIC + <strong>1200 mAh 103040 LiPo</strong>, <strong>8 MB SPI NOR</strong>, push-push <strong>microSD</strong> (<code>J2</code>), <strong>ST LSM6DSV16X</strong> 6-axis IMU (<code>U6</code>), USB-C + VBUS-only <code>CP2102N</code>, and eyes-free <code>USER + WAKE</code> emergency wipe.</p>
-              <a href="docs/zb-es4-design.html">Dual-Domain Architecture Spec →</a>
-            </div>
-
-            <div class="component-card">
-              <div class="component-card-head">
-                <h3>Domain B Primary: Discrete Differential Avalanche Core</h3>
-                <span class="ref">Q2/Q3 · U8 · U9 · TP1–5</span>
-              </div>
-              <p>Matched reverse-biased <code>MMBT3904</code> NPN pair (<code>Q2/Q3</code>) fed by a quiet <code>12.2 V</code> boost (<code>U8 TPS61040</code>) into a 4.5 ns differential comparator (<code>U9 TLV3501</code>) in a <code>~1.45 cm²</code> guarded NW bay with 5 direct oscilloscope pads (<code>TP1–TP5</code>) accessible by removing the bottom M2 screws.</p>
-              <a href="docs/zb-es4-cad.html">4-Layer KiCad 7 CAD (115 Parts · 0 DRC) →</a>
-            </div>
-
-            <div class="component-card">
-              <div class="component-card-head">
-                <h3>Domain B Secondary: STM32U575RIT6 + Power Gate</h3>
-                <span class="ref">U7 · LOADSW2 · SPI</span>
-              </div>
-              <p>Arm Cortex-M33 coprocessor with zero wireless peripherals blends 160 B discrete avalanche + 64 B internal STM32U5 TRNG via <strong>SHA-512 / SHA-256</strong> (default SHA-512; SP 800-90B-style RCT/APT fail-closed health tests; full entropy assessment pending EVT silicon), feeds <code>U1</code> over internal wired <strong>SPI</strong> (tapped to <code>J5</code>), and is <code>LOADSW2</code>-gated to <strong>0 µA</strong> when idle.</p>
-              <a href="docs/zb-es4-firmware.html">Reproducible C99 Firmware →</a>
-            </div>
-
-            <div class="component-card">
-              <div class="component-card-head">
-                <h3>Wired USB-C Desktop &amp; Server Entropy Bridge</h3>
-                <span class="ref">ES4H v1 · NO RF</span>
-              </div>
-              <p>Plug ZB-ES-4 into Linux, macOS, Raspberry Pi, an air-gapped signing workstation, or any <strong>Arduino IDE</strong> board (ESP32, RP2040, UNO R4, Teensy, STM32) over wired <strong>USB-C UART</strong> (<code>ES4H</code> v1 CRC-32) or <code>J5</code> <strong>SPI</strong> to feed <code>/dev/random</code>, <code>rngd</code>, a local <code>0600</code> Unix socket, offline keygen, or <code>#include &lt;Zemizdat.h&gt;</code> cross-node sketches — with BLE TX forced OFF.</p>
-              <a href="docs/arduino-zemizdat.html">Arduino IDE Library &amp; Desktop Bridge →</a>
-            </div>
-
-            <div class="component-card">
-              <div class="component-card-head">
-                <h3>Solid Guarded 82 × 88 × 21 mm Shell (Rev 0.3)</h3>
-                <span class="ref">SW1–5 · 8 STLs</span>
-              </div>
-              <p>Continuous solid PA12 top deck (omits acrylic window for lower cost &amp; better pocket sealing), 1:1 KiCad-aligned zero-rattle plungers (<code>SW2/SW3</code> guarded −0.85 mm, <code>SW4/SW5</code> recessed −1.15 mm), sealed internal SWD headers, <code>≥ 31 mm</code> LiPo-to-RF isolation, and captive 95A TPU seals.</p>
-              <a href="docs/zb-es4-enclosure.html">OpenSCAD Shell &amp; 8 STLs →</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Comparative Auditability Table -->
-        <div class="compare-table-wrap">
-          <table class="compare-table" aria-label="Hardware entropy architecture auditability comparison">
-            <thead>
-              <tr>
-                <th scope="col">Hardware Architecture</th>
-                <th scope="col">Physical Entropy Mechanism</th>
-                <th scope="col">Programmability</th>
-                <th scope="col">Independent Auditability</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>MicroRNG</td>
-                <td>Avalanche</td>
-                <td>Configurable</td>
-                <td>Moderate</td>
-              </tr>
-              <tr>
-                <td>OneRNG</td>
-                <td>Avalanche / RF</td>
-                <td>Firmware</td>
-                <td>High</td>
-              </tr>
-              <tr>
-                <td>STM32U5 (standalone)</td>
-                <td>Internal oscillator noise</td>
-                <td>Firmware</td>
-                <td>Moderate</td>
-              </tr>
-              <tr>
-                <td>iCE40 FPGA</td>
-                <td>Custom</td>
-                <td>RTL</td>
-                <td>High at logic level</td>
-              </tr>
-              <tr class="highlight-row">
-                <td>ZEMIZDAT ZB-ES-4 (Full ZB-2 + Isolated Discrete Avalanche &amp; STM32U5)</td>
-                <td>Matched differential avalanche + internal TRNG (SHA-512/256, LOADSW2 gated)</td>
-                <td>Isolated STM32U5 coprocessor (physically locked SWD, reproducible builds)</td>
-                <td>Very High — open schematic/Gerbers, TP1–TP5 scope pads &amp; J5 SPI bench tap</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="honesty-callout">
-          <strong>Engineering Honesty &amp; EVT Characterization Mandate:</strong> Passing statistical
-          randomness tests alone does not establish cryptographic unpredictability. Following the
-          Stanford SING Lab discrete differential avalanche methodology (~1.45 cm² footprint, &lt; 25
-          core components, ~25 ms PRNG seed target), ZB-ES-4 Rev 0.2 is currently <strong>pre-EVT
-          (not yet fabricated)</strong>. Before any production cryptographic trust, EVT boards must
-          complete full characterization against <strong>temperature extremes (−20 °C to +70 °C)</strong>,
-          <strong>supply voltage variation &amp; glitching</strong>, <strong>near-field EMI/RF injection</strong>,
-          <strong>BLE-TX vs. avalanche coexistence (<code>CHAR-COEX</code>)</strong>, and
-          <strong>deliberate physical manipulation</strong> — see our public
-          <a class="prose-link" href="docs/zb-es4-characterization.html">Characterization Plan →</a>.
-        </div>
-      </div>
-    </section>
-
-    <!-- Shop / Editions Configurator -->
-    <section class="band" id="shop">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-kicker">05 // RESERVE BATCH 0</div>
-          <h2>Choose your ZEMIZDAT hardware edition.</h2>
-          <p>
-            Browse by product category, select your enclosure finish, and add a kit to your reservation
-            bag. <strong>No card is charged today</strong> — Stripe Checkout activates only after EVT/DVT
-            silicon verification, compliance authorization, and a published landed-cost model clear.
-            <em>All prices below are provisional pre-EVT estimates</em> — inspect our transparent
-            <a class="prose-link" href="docs/zb2-cost-model.html">ZB-2 Landed-Cost Model →</a>
-            and
-            <a class="prose-link" href="docs/zb-es4-cost-model.html">ZB-ES-4 Landed-Cost Model →</a>
-            (full BOM, PCBA, enclosure, certified cell, Stripe fees, UN 3481 shipping, 4% RMA &amp; NRE break-even math).
-          </p>
-        </div>
-
-        <!-- Product Category Filter -->
-        <div class="cat-filter-bar" role="tablist" aria-label="Filter store by product category">
-          <button class="cat-filter-btn active" id="shopTabAll" role="tab" aria-selected="true" aria-controls="shopCatalog" type="button" data-shop-cat="all">All Categories (5 SKUs)</button>
-          <button class="cat-filter-btn" id="shopTabBroadcast" role="tab" aria-selected="false" aria-controls="shopCatalog" type="button" data-shop-cat="broadcast">01. Pocket Broadcast Nodes (ZB-2)</button>
-          <button class="cat-filter-btn" id="shopTabEntropy" role="tab" aria-selected="false" aria-controls="shopCatalog" type="button" data-shop-cat="entropy">02. Enhanced Security Flagship (ZB-ES-4)</button>
-        </div>
-
-        <!-- Finish Selector -->
-        <div class="store-controls">
-          <div class="finish-picker" role="group" aria-label="Enclosure finish">
-            <span class="finish-label">Enclosure Finish:</span>
-            <button class="swatch-btn active" type="button" aria-pressed="true" data-finish="Obsidian Matte PA12">
-              <span class="swatch-dot swatch-obsidian" aria-hidden="true"></span> Obsidian Matte PA12
-            </button>
-            <button class="swatch-btn" type="button" aria-pressed="false" data-finish="Signal Graphite">
-              <span class="swatch-dot swatch-graphite" aria-hidden="true"></span> Signal Graphite
-            </button>
-            <button class="swatch-btn" type="button" aria-pressed="false" data-finish="Translucent Smoke (Lab)">
-              <span class="swatch-dot swatch-smoke" aria-hidden="true"></span> Translucent Smoke (Lab)
-            </button>
-          </div>
-          <div class="mono store-ship-note">
-            PROVISIONAL EST. · FREE SHIP $149+ (PLANNED) · UN 3481 PACKING
-          </div>
-        </div>
-
-        <div id="shopCatalog" role="tabpanel" aria-labelledby="shopTabAll">
-        <!-- Category 01: Pocket Broadcast Nodes (ZB-2) -->
-        <div class="sku-grid">
-          <!-- SKU 1 -->
-          <article class="sku-card" data-cat="broadcast">
-            <div class="sku-thumb">
-              <img src="assets/img/hero-zb2.jpg?v=0.9.3" width="1248" height="832" alt="ZB-2 Pocket Node single unit pre-EVT concept render" loading="lazy" decoding="async" />
-            </div>
-            <div class="sku-body">
-              <div class="sku-kicker">POCKET BROADCAST · SKU: ZB2-NODE-01</div>
-              <h3>ZB-2 Pocket Node</h3>
-              <div class="sku-price">
-                <span class="amount">$79</span>
-                <span class="unit">USD EST. · SINGLE UNIT</span>
-              </div>
-              <ul class="sku-features">
-                <li>1× Assembled ZEMIZDAT ZB-2 in pocket enclosure (planned Batch 0)</li>
-                <li>1200 mAh NTC LiPo cell (sourced UN 38.3 / IEC 62133-2 certified cell)</li>
-                <li>1.0 m braided matte-black USB-C cable</li>
-                <li>Printed archival quick-start &amp; privacy card</li>
-                <li>Shipped in 370 nA ship mode · Zero serials</li>
-              </ul>
-              <button class="btn btn-ghost" type="button" data-add-sku="zb2-node">Add Pocket Node — $79</button>
-            </div>
-          </article>
-
-          <!-- SKU 2 (Featured) -->
-          <article class="sku-card featured" data-cat="broadcast">
-            <span class="sku-badge">MOST POPULAR</span>
-            <div class="sku-thumb">
-              <img src="assets/img/lifestyle-zb2.jpg?v=0.9.3" width="1248" height="832" alt="ZB-2 Courier Duo two-pack pre-EVT concept render" loading="lazy" decoding="async" />
-            </div>
-            <div class="sku-body">
-              <div class="sku-kicker">POCKET BROADCAST · SKU: ZB2-DUO-02</div>
-              <h3>ZB-2 Courier Duo</h3>
-              <div class="sku-price">
-                <span class="amount">$149</span>
-                <span class="unit">USD EST. · SAVE $9 + FREE SHIP</span>
-              </div>
-              <ul class="sku-features">
-                <li>2× Assembled ZEMIZDAT ZB-2 pocket nodes (planned Batch 0)</li>
-                <li>Test true COURIER → LISTEN offline transfers out of the box</li>
-                <li>2× Sourced UN 38.3 1200 mAh NTC cells + 2× USB-C cables</li>
-                <li>Molded-pulp dual kraft presentation box (planned)</li>
-                <li>Pre-flashed with signed reproducible firmware</li>
-              </ul>
-              <button class="btn btn-primary" type="button" data-add-sku="zb2-duo">Add Courier Duo — $149</button>
-            </div>
-          </article>
-
-          <!-- SKU 3 -->
-          <article class="sku-card" data-cat="broadcast">
-            <div class="sku-thumb">
-              <img src="assets/img/kit-zb2.jpg?v=0.9.3" width="1248" height="832" alt="ZB-2 Field and Lab Kit flatlay pre-EVT concept render" loading="lazy" decoding="async" />
-            </div>
-            <div class="sku-body">
-              <div class="sku-kicker">POCKET BROADCAST · SKU: ZB2-LAB-03</div>
-              <h3>ZB-2 Field &amp; Lab Kit</h3>
-              <div class="sku-price">
-                <span class="amount">$219</span>
-                <span class="unit">USD EST. · FOR AUDITORS &amp; HACKERS</span>
-              </div>
-              <ul class="sku-features">
-                <li>2× Assembled ZEMIZDAT ZB-2 pocket nodes</li>
-                <li>1× Bare ZB-2 Lab PCB w/ MHF4 RF jack (<code>453-00044</code>) for conducted SDR testing</li>
-                <li>Loose Feather 1×16 &amp; 1×12 SWD pin headers</li>
-                <li>Direct access to E6 (<code>SJ1</code>) &amp; E7 (<code>TP_CUT</code>) test hooks</li>
-                <li>Full kraft collector kit + molded-pulp tray</li>
-              </ul>
-              <button class="btn btn-ghost" type="button" data-add-sku="zb2-field-kit">Add Field &amp; Lab Kit — $219</button>
-            </div>
-          </article>
-        </div>
-
-        <!-- Category 02: Enhanced Security Pocket Nodes (ZB-ES-4) -->
-        <div class="sku-grid-2">
-          <!-- SKU 4 -->
-          <article class="sku-card featured" data-cat="entropy">
-            <span class="sku-badge">GEN 4 FLAGSHIP</span>
-            <div class="sku-thumb">
-              <img src="assets/img/hero-zbes4.jpg?v=0.9.3" width="1344" height="756" alt="ZEMIZDAT ZB-ES-4 Enhanced Security Pocket Broadcast Node pre-EVT concept render" loading="lazy" decoding="async" />
-            </div>
-            <div class="sku-body">
-              <div class="sku-kicker">ENHANCED SECURITY · SKU: ZBES4-UNIT-01</div>
-              <h3>ZB-ES-4 Enhanced Security Node</h3>
-              <div class="sku-price">
-                <span class="amount">$139</span>
-                <span class="unit">USD EST. · FULL ZB-2 + DUAL-TRNG</span>
-              </div>
-              <ul class="sku-features">
-                <li>1× Assembled ZB-ES-4 Rev 0.2 (72 × 44 mm 4-layer matte-obsidian ENIG PCB)</li>
-                <li>Complete ZB-2 hardware: Ezurio BL54L15 BLE 5.4, 1200 mAh NTC LiPo, 8 MB NOR, microSD &amp; U6 IMU</li>
-                <li>Isolated LOADSW2-gated Dual-TRNG: Discrete avalanche core (160 B) + STM32U575RIT6 (64 B) + SHA-512</li>
-                <li>Doubles as a wired USB-C desktop/server TRNG (<code>/dev/random</code>, <code>rngd</code>, Unix socket &amp; offline keygen; BLE forced OFF)</li>
-                <li>82 × 88 × 21 mm solid PA12 pocket shell w/ 1:1 aligned guarded USER/WAKE &amp; captive TPU seals</li>
-                <li>Reproducible C99 firmware · SP 800-90B-style health tests (assessment pending) · Eyes-free wipe</li>
-              </ul>
-              <button class="btn btn-primary" type="button" data-add-sku="zbes4-unit">Add ZB-ES-4 Flagship Node — $139</button>
-            </div>
-          </article>
-
-          <!-- SKU 5 -->
-          <article class="sku-card" data-cat="entropy">
-            <div class="sku-thumb">
-              <img src="assets/img/zbes4-pcb-3d.png?v=0.9.3" width="2400" height="1500" alt="ZEMIZDAT ZB-ES-4 Rev 0.2 Auditor Bench Kit matte ENIG PCB render" loading="lazy" decoding="async" />
-            </div>
-            <div class="sku-body">
-              <div class="sku-kicker">ENHANCED SECURITY · SKU: ZBES4-AUDIT-02</div>
-              <h3>ZB-ES-4 Auditor Bench Kit</h3>
-              <div class="sku-price">
-                <span class="amount">$189</span>
-                <span class="unit">USD EST. · FOR LAB CHARACTERIZATION</span>
-              </div>
-              <ul class="sku-features">
-                <li>1× Assembled ZB-ES-4 pocket node in solid PA12 guarded shell (bottom M2 service access)</li>
-                <li>1× Unenclosed bare ZB-ES-4 Rev 0.2 PCB for thermal / EMI / CHAR-COEX oscilloscope testing</li>
-                <li>10-pin 1.27 mm Cortex ES_SWD &amp; J5 ES_SPI tap ribbons + 4-pin BL54L15 SWD cable</li>
-                <li>Spring-loaded probe clips for live <code>TP1–TP5</code> avalanche &amp; bias verification</li>
-                <li>Full open-source characterization scripts &amp; SP 800-90B-style diagnostic guide</li>
-              </ul>
-              <button class="btn btn-ghost" type="button" data-add-sku="zbes4-auditor">Add Auditor Bench Kit — $189</button>
-            </div>
-          </article>
-        </div>
-        </div>
-
-        <!-- Optional Add-ons -->
-        <div class="addons-bar">
-          <div class="addon-card">
             <div>
-              <h3>32 GB Industrial microSD Card</h3>
-              <p>Pre-formatted FAT32 archive card for offline pamphlet import &amp; backup.</p>
+              <div class="eff-row-head">
+                <span class="eff-row-name">AI-Factory Microgrid &amp; Telecom Baseband Shelves</span>
+                <span class="eff-row-val">Up to 63%–73% cut</span>
+              </div>
+              <div class="eff-track"><div class="eff-fill eff-w-74"></div></div>
             </div>
-            <button class="btn btn-ghost" type="button" data-add-sku="addon-microsd">+$14</button>
-          </div>
-          <div class="addon-card">
+
             <div>
-              <h3>USB-C Hardware Data-Blocker</h3>
-              <p>Physical D+/D− disconnect adapter for charging from untrusted public USB ports.</p>
+              <div class="eff-row-head">
+                <span class="eff-row-name">Adaptive Edge AI &amp; Electronic Trading Infrastructure</span>
+                <span class="eff-row-val">Up to 50%–64% cut</span>
+              </div>
+              <div class="eff-track"><div class="eff-fill eff-w-62"></div></div>
             </div>
-            <button class="btn btn-ghost" type="button" data-add-sku="addon-blocker">+$12</button>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Full Technical Specs -->
-    <section class="band" id="specs">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-kicker">06 // TECHNICAL SPECIFICATION</div>
-          <h2>Every rail, pin, and protocol parameter — published.</h2>
-          <p>Zero mystery silicon. Every value below matches the verified <code>v0.9.3</code> CAD (ZB-2 PCB Rev 0.3 / Shell Rev 0.4 + ZB-ES-4 PCB Rev 0.2 / Shell Rev 0.3), firmware, and turnkey BOMs.</p>
-        </div>
-
-        <div class="specs-table-wrap">
-          <table class="specs-table" aria-label="ZEMIZDAT ZB-2 and ZB-ES-4 technical specifications">
-            <tbody>
-              <tr>
-                <th scope="row">Radio &amp; SoC</th>
-                <td><strong>Ezurio BL54L15</strong> (Nordic nRF54L15, Arm Cortex-M33, CRACEN hardware TRNG). BLE 5.4 anonymous extended advertising at 0 dBm; 3.4 mA RX / 4.8 mA TX [spec]. Software HFXO load capacitance <code>INTCAP</code> 4.0–17.0 pF in 0.25 pF steps (end-product FCC/CE modular-grant scope under Ezurio review).</td>
-              </tr>
-              <tr>
-                <th scope="row">Pamphlet Storage</th>
-                <td><strong>Macronix MX25R6435F (8 MB / 64 Mbit)</strong> external ultra-low-power SPI NOR flash. Append-only <code>zm_store</code> with full 32-byte SHA-256 <code>cid</code> index, user tombstone ring, and power-cut-safe GC (5,951 power-cut points + 2,000 mount-corruption fuzz images verified on host).</td>
-              </tr>
-              <tr>
-                <th scope="row">Power &amp; Battery</th>
-                <td><strong>Nordic nPM1300 PMIC</strong> (3.0 V BUCK2, JEITA 10 kΩ NTC charger, fuel gauge, watchdog, 370 nA ship mode). Sourced <strong>103040 (1200 mAh)</strong> LiPo cell (cell-level UN 38.3 / IEC 62133-2; ~23 days crowd COURIER estimate; up to ~38 days with 2000 mAh pack).</td>
-              </tr>
-              <tr>
-                <th scope="row">Interfaces</th>
-                <td><strong>USB-C</strong> (bus-powered Silicon Labs CP2102N UART bridge — 0 µA draw on battery; blank USB serial descriptor), <strong>microSD push-push</strong> (switched via LOADSW1), internal <strong>STEMMA-QT I²C</strong> (LOADSW2), SWD pads for EOL/lab flashing.</td>
-              </tr>
-              <tr>
-                <th scope="row">Controls, Pocket-Guard &amp; Wipe</th>
-                <td>Deeply recessed <code>SW2 USER</code> (−1.20 mm, N/W/E guard) &amp; <code>SW3 SHPHLD</code> (−1.35 mm, W/N/S guard) inside smooth 3-sided ridges; <code>SW1 RESET</code> 1.5 mm pinhole w/ 45° funnel; dual <code>Ø 1.92 mm</code> light pipes (<code>LED1</code> red, <code>LED2</code> amber). Native on-board <code>U6 ST LSM6DSV16X</code> 6-axis IMU (I²C <code>0x6A</code>, <code>INT1 → P2.07</code>, 10.5 µA LP FSM) vetoes pocket-gait presses; 3.0 s <code>SW2+SW3</code> chord or 3-tap+hold triggers verified SPI NOR + RAM zeroization &amp; dark ship mode.</td>
-              </tr>
-              <tr>
-                <th scope="row">Enclosure &amp; Dimensions</th>
-                <td><strong>60.0 × 67.5 × 20.4 mm</strong> (Rev 0.4, CERN-OHL-P-2.0, 100% support-free 3D printable), non-conductive matte PA12 (EVT) / PETG-PLA (DIY) / UL94 V-0 PC-ABS (PVT), fastener-free top face, 4× bottom-entry M2×10 screws into heat-set inserts or captive hex nuts (≥ 12.73 mm clear of RF keep-out), optional captive 95A TPU USB-C/microSD dust cover &amp; perimeter seam gasket, dual S-bend battery &amp; USB-C strain relief, flush lanyard bar, zero serials.</td>
-              </tr>
-              <tr>
-                <th scope="row">ZB-ES-4 Enhanced Security Flagship</th>
-                <td><strong>All-in-one ZB-2 Rev 0.3 + Isolated Dual-TRNG</strong> on a <code>72 × 44 mm</code> 4-layer matte-obsidian ENIG PCB (<code>114</code> populated / <code>115</code> total parts, <code>0</code> DRC errors). Domain A carries full <code>BL54L15</code> BLE 5.4, <code>nPM1300</code> + <code>1200 mAh</code> LiPo, <code>8 MB</code> NOR, push-push <code>microSD</code>, and <code>U6 LSM6DSV16X</code> IMU. Domain B (<code>LOADSW2</code>-gated to 0 µA idle, zero wireless inside entropy domain) pairs a discrete differential avalanche core (<code>Q2/Q3 MMBT3904</code>, <code>U8 TPS61040</code> 12.2 V boost, <code>U9 TLV3501</code> comparator, <code>TP1–TP5</code> pads, 160 B/block) with <code>U7 STM32U575RIT6</code> internal TRNG (64 B/block) + SHA-512 conditioner (SP 800-90B-style RCT/APT health tests; full entropy assessment pending EVT silicon) over internal wired SPI (<code>J5</code> tap), internal locked SWD (<code>J6/SW5</code>), <code>82 × 88 × 21 mm</code> solid PA12 pocket shell (Rev 0.3, no acrylic window) w/ 1:1 aligned guarded controls &amp; captive TPU seals.</td>
-              </tr>
-              <tr>
-                <th scope="row">Software &amp; Verification</th>
-                <td>Zero-heap C99 protocol stack (<code>zm_core</code>, <code>zm_store</code>, <code>zm_sched</code>, <code>zm_gov</code>, <code>zm_cfo</code>, <code>zm_guard</code>, <code>zb2_app</code>) + Python reference + 3-of-5 threshold firmware governance. Licensed Apache-2.0 / CERN-OHL-P-2.0.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- Radical Honesty & Hardware Verification Roadmap -->
-    <section class="band" id="transparency">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-kicker">07 // RADICAL TRANSPARENCY</div>
-          <h2>What is verified today — and what ships next.</h2>
+    <!-- Section 4: Private Briefing Intake -->
+    <section class="section" id="briefing" aria-labelledby="briefing-heading">
+      <div class="container briefing-grid">
+        <div class="briefing-copy">
+          <p class="section-kicker">04 / Private Engagement</p>
+          <h2 id="briefing-heading">Request an NDA Briefing.</h2>
           <p>
-            We refuse to fake hardware specs or sell vaporware. All software, formal models, KiCad CAD,
-            enclosure STLs, and turnkey CM RFQ packages for both <strong>ZB-2</strong> and <strong>ZB-ES-4</strong>
-            are public and CI-tested at <code>v0.9.3</code>.
-            No PCB has been fabricated yet until Gate 0 / EVT silicon characterization passes.
+            alphasort is currently operating in stealth. We engage selectively with enterprise design partners for
+            zero-disruption shadow-mode evaluations, institutional deep-tech investors, and senior systems engineers.
           </p>
-        </div>
 
-        <div class="ledger-grid">
-          <div class="gate-card active-gate">
-            <span class="gate-status">NEXT GATE · GATE 0</span>
-            <h3>Silicon Feasibility</h3>
-            <p>1,000-cycle <code>INTCAP</code> soak (E-RF2 step 1) on nRF54L15 DK + 3-PDU ext-adv check (E1/E2). If E-RF2 fails, ZB-2 falls back cleanly to nRF52840.</p>
-          </div>
-          <div class="gate-card">
-            <span class="gate-status">PLANNED · PHASE 1 · EVT (10 u)</span>
-            <h3>Lab Spin &amp; Bench Proof</h3>
-            <p>Confirm Ezurio BL54L15 DXF land pattern &amp; modular-grant scope; spin 10 EVT boards (ZB-2 + ZB-ES-4); measure real CFO linking (E-RF2), power (E6), 10k flash power cuts (E7), and BLE/avalanche coexistence (CHAR-COEX).</p>
-          </div>
-          <div class="gate-card">
-            <span class="gate-status">PLANNED · PHASE 2 · DVT (50 u)</span>
-            <h3>EMC &amp; 7-Day Thermal Soak</h3>
-            <p>25-node congestion test (E5), end-product FCC Part 15 / CE RED / UKCA compliance testing, Bluetooth SIG &amp; USB PID allocation, 5–40 °C continuous thermal soak.</p>
-          </div>
-          <div class="gate-card">
-            <span class="gate-status">PLANNED · PHASE 3 · PVT &amp; SHIP</span>
-            <h3>Turnkey Production (v1.0)</h3>
-            <p>Planned post-DVT: injection-molded UL94 V-0 PC-ABS shells, 100 % automated EOL + CFO calibration fixture, APPROTECT lockdown, ship-mode verification, and Batch 0 fulfillment (target dates announced only after DVT clears).</p>
-          </div>
-        </div>
+          <div class="channel-list">
+            <a class="channel-card" href="mailto:hello@alphasort.com?subject=%5Balphasort%20NDA%20Briefing%5D%20Enterprise%20Inquiry">
+              <div>
+                <span class="channel-label">Enterprise Pilots &amp; Design Partners</span>
+                <span class="channel-email">hello@alphasort.com</span>
+              </div>
+              <span class="channel-arrow" aria-hidden="true">→</span>
+            </a>
 
-        <div class="evidence-bar">
-          <div class="evidence-stats">
-            <div><b>20 / 20</b>F-12 Starvation Defense</div>
-            <div><b>2,000,000</b>C99 Fuzzed Frames</div>
-            <div><b>120,000</b>Diff-Fuzz Steps (0 div)</div>
-            <div><b>7,951</b>Power-Cut + Corrupt Mounts</div>
-            <div><b>50,000</b>Guard Chord Fuzz Steps</div>
+            <a class="channel-card" href="mailto:founders@alphasort.com?subject=%5Balphasort%20NDA%20Briefing%5D%20Investor%20%2F%20Executive%20Inquiry">
+              <div>
+                <span class="channel-label">Institutional Investors &amp; Founding Talent</span>
+                <span class="channel-email">founders@alphasort.com</span>
+              </div>
+              <span class="channel-arrow" aria-hidden="true">→</span>
+            </a>
           </div>
-          <div class="action-row">
-            <a class="btn btn-ghost" href="docs/index.html">Browse Engineering Archive →</a>
-            <a class="btn btn-primary" href="docs/release-v0.9.3.html">Inspect v0.9.3 Release &amp; Specs →</a>
+
+          <div class="nda-note">
+            <strong>Confidentiality &amp; Deployment Standard:</strong> All technical disclosures, empirical performance
+            verifications, and architectural walkthroughs require a mutual NDA. In safety-critical and regulated sectors,
+            alphasort operates strictly as a deterministic coordination and efficiency layer alongside customer-certified
+            physical safety interlocks.
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- FAQ -->
-    <section class="band" id="faq">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-kicker">08 // QUESTIONS</div>
-          <h2>Straight answers.</h2>
-        </div>
+        <form class="briefing-form" id="briefingForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="briefingName">Full Name</label>
+              <input id="briefingName" name="name" type="text" autocomplete="name" required placeholder="Alex Rivera" />
+            </div>
 
-        <div class="faq-list">
-          <details class="faq-item" open>
-            <summary>When will my card be charged?</summary>
-            <div class="faq-answer">
-              Not today. Stripe Checkout is intentionally staged in reservation mode while Gate 0 / EVT/DVT
-              silicon verification and end-product compliance authorization complete. When Batch 0 production opens,
-              live Stripe Checkout activates and you can complete payment directly on this site.
+            <div class="field">
+              <label for="briefingOrg">Organization</label>
+              <input id="briefingOrg" name="organization" type="text" autocomplete="organization" required placeholder="Enterprise / Fund" />
             </div>
-          </details>
-          <details class="faq-item">
-            <summary>Why doesn't ZEMIZDAT have Wi-Fi, LoRa, or cellular?</summary>
-            <div class="faq-answer">
-              Bluetooth 5.4 runs in the license-free 2.4 GHz ISM band globally, draws 3.4 mA on RX
-              (27× less than Wi-Fi/ESP32-S3), blends into urban BLE traffic, and lets ZB-2 interoperate
-              with standard low-power BLE hardware without carrier towers, SIM registration, or regional
-              sub-GHz regulatory fragmentation.
-            </div>
-          </details>
-          <details class="faq-item">
-            <summary>Does per-session crystal re-trim make COURIER completely untrackable?</summary>
-            <div class="faq-answer">
-              No — and we never claim it does. Per-session <code>INTCAP</code> redraw dramatically
-              reduces carrier-frequency-offset (CFO) linking between sightings in our model, but it cannot
-              hide analog modulation-index differences, shared pamphlet content, or continuous physical
-              observation. <strong>LISTEN mode (zero TX) remains the only strictly untrackable role.</strong>
-            </div>
-          </details>
-          <details class="faq-item">
-            <summary>How does ZB-ES-4 combine full ZB-2 radio hardware with an isolated Dual-TRNG?</summary>
-            <div class="faq-answer">
-              ZB-ES-4 (<em>Enhanced Security, Generation 4</em>) puts the complete ZB-2 Rev 0.3 broadcast node
-              (<code>BL54L15</code> BLE 5.4, <code>1200 mAh</code> LiPo, <code>8 MB</code> NOR, <code>microSD</code>,
-              <code>U6</code> IMU) and an independent Dual-TRNG coprocessor on one <code>72 × 44 mm</code>
-              board with strict physical and power isolation: the <code>BL54L15</code> radio sits in the
-              far-east RF keep-out, while the discrete differential avalanche core (<code>Q2/Q3/U8/U9</code>
-              + <code>TP1–TP5</code> scope pads) and <code>STM32U575RIT6</code> sit in a
-              <code>LOADSW2</code>-power-gated northwest bay with zero wireless peripherals. When idle or
-              transmitting BLE, Domain B is powered off (<code>0 µA</code>); when entropy is needed,
-              <code>U1</code> wakes <code>U7</code> for ~25 ms and pulls SHA-512 conditioned seeds
-              (160 B avalanche + 64 B internal TRNG, guarded by continuous SP 800-90B-style RCT/APT
-              fail-closed health tests; full entropy assessment pending EVT silicon) over deterministic internal SPI.
-            </div>
-          </details>
-          <details class="faq-item">
-            <summary>Can ZB-ES-4 supply hardware entropy to my desktop, server, or air-gapped laptop?</summary>
-            <div class="faq-answer">
-              Yes — strictly over <strong>wired USB-C</strong> (never over Bluetooth). Plugging ZB-ES-4
-              into Linux, macOS, BSD, or a Raspberry Pi lets <code>zb_es4/host_bridge/zbes4_entropy.py</code>
-              stream CRC-32-verified SHA-512 Dual-TRNG blocks (<code>ES4H</code> v1 protocol) into Linux
-              <code>/dev/random</code> (<code>RNDADDENTROPY</code>), <code>rngd</code>, a local-only
-              <code>0600</code> Unix domain socket shared across local apps, or offline WireGuard/LUKS/BIP-39/Diceware
-              key generation. Firmware enforces an <strong>RF-Silent Interlock</strong> refusing host entropy export
-              whenever BLE TX is active. <em>(Physical avalanche noise characterization on EVT silicon is still pending.)</em>
-            </div>
-          </details>
-          <details class="faq-item">
-            <summary>Can I manufacture or modify ZB-2 or ZB-ES-4 myself?</summary>
-            <div class="faq-answer">
-              Yes. Every KiCad schematic, 4-layer Gerber archive, OpenSCAD enclosure model, STL mesh,
-              multi-source Master BOM/AVL, and verification test script for both ZB-2 and ZB-ES-4 is
-              released under permissive open licenses (CERN-OHL-P-2.0 and Apache-2.0). Download the
-              complete fabrication bundles directly from the <code>v0.9.3</code> GitHub Release.
-            </div>
-          </details>
-          <details class="faq-item">
-            <summary>How do firmware updates work without an internet connection?</summary>
-            <div class="faq-answer">
-              Plug ZB-2 into any computer over USB-C and transfer a signed update bundle. The device
-              verifies a 3-of-5 offline maintainer threshold signature, checks the anti-rollback counter,
-              verifies the SHA-256 image digest, and refuses to flash until you physically confirm on the
-              <code>USER</code> button.
-            </div>
-          </details>
-        </div>
-      </div>
-    </section>
 
-    <!-- Pre-EVT Policies, Terms, Privacy & Compliance Disclosures (R-09) -->
-    <section class="band" id="policies">
-      <div class="container">
-        <div class="section-header">
-          <div class="section-kicker">09 // POLICIES, PRIVACY &amp; COMPLIANCE</div>
-          <h2>Pre-EVT terms, privacy &amp; regulatory status.</h2>
-          <p>Plain-language disclosures published before any live payment is ever enabled.</p>
-        </div>
+            <div class="field">
+              <label for="briefingEmail">Work Email</label>
+              <input id="briefingEmail" name="email" type="email" autocomplete="email" required placeholder="alex@company.com" />
+            </div>
 
-        <div class="pillars-grid">
-          <article class="pillar-card">
-            <div class="pillar-index"><span>01 / PRIVACY</span><span>ZERO EXTERNAL CALLS</span></div>
-            <h3>Privacy Policy</h3>
-            <p>
-              This storefront sets <strong>zero tracking cookies</strong>, runs <strong>zero analytics</strong>,
-              and makes <strong>zero third-party network requests</strong> (fonts are self-hosted WOFF2 under a
-              strict <code>default-src 'self'</code> Content-Security-Policy). Reservation bag items remain strictly
-              in your browser's local storage until you manually export or submit them.
-            </p>
-          </article>
+            <div class="field">
+              <label for="briefingType">Engagement Track</label>
+              <select id="briefingType" name="inquiryType">
+                <option value="Enterprise Pilot / Design Partner">Enterprise Pilot / Design Partner</option>
+                <option value="Investor Briefing">Investor Briefing</option>
+                <option value="Engineering &amp; Research Careers">Engineering &amp; Research Careers</option>
+                <option value="Strategic Partnership">Strategic Partnership</option>
+              </select>
+            </div>
 
-          <article class="pillar-card">
-            <div class="pillar-index"><span>02 / TERMS &amp; REFUNDS</span><span>NO CHARGE TODAY</span></div>
-            <h3>Reservation, Refund &amp; Cancellation Terms</h3>
-            <p>
-              No money is collected in staged Pre-EVT mode. Before live Batch 0 Checkout activates, we will
-              publish our final landed-cost model, shipping schedule, and fulfilling entity details. All future
-              pre-orders will be <strong>100 % cancellable and refundable</strong> at any time prior to shipment.
-            </p>
-          </article>
+            <div class="field field-full">
+              <label for="briefingVertical">Primary Vertical of Interest</label>
+              <select id="briefingVertical" name="vertical">
+                <option value="Multi-Vertical / Platform Overview">Multi-Vertical / Platform Overview</option>
+                <option value="ZeroGhost — Capital Markets">01 · ZeroGhost — Capital Markets</option>
+                <option value="VetoWall — Network Security">02 · VetoWall — Network Security</option>
+                <option value="ClearCausal — Payments &amp; Settlement">03 · ClearCausal — Payments &amp; Settlement</option>
+                <option value="VoltMesh — AI-Factory Power">04 · VoltMesh — AI-Factory Power</option>
+                <option value="NeuroPulse — Adaptive Edge AI">05 · NeuroPulse — Adaptive Edge AI</option>
+                <option value="SparseFlux — Hybrid Sparse AI">06 · SparseFlux — Hybrid Sparse AI</option>
+                <option value="KineticVeto — Autonomous Robotics">07 · KineticVeto — Autonomous Robotics</option>
+                <option value="FlowDeconflict — Mobility &amp; Logistics">08 · FlowDeconflict — Mobility &amp; Logistics</option>
+                <option value="GridGuard — Utility Substations">09 · GridGuard — Utility Substations</option>
+                <option value="SliceCancel — 5G / 6G Telecom RAN">10 · SliceCancel — 5G / 6G Telecom RAN</option>
+              </select>
+            </div>
 
-          <article class="pillar-card">
-            <div class="pillar-index"><span>03 / COMPLIANCE</span><span>PRE-CERTIFICATION</span></div>
-            <h3>Regulatory &amp; Radio Compliance</h3>
-            <p>
-              ZB-2 and ZB-ES-4 are currently <strong>pre-EVT open hardware</strong> and have not yet completed
-              end-product FCC Part 15, ISED, CE RED, or UKCA authorization. UN 38.3 / IEC 62133-2 applies to the
-              sourced LiPo cell; end-product EMC testing and Ezurio <code>BL54L15</code> modular-grant review
-              (including <code>INTCAP</code> re-trim) are required gates before any retail shipment.
-            </p>
-          </article>
-        </div>
+            <div class="field field-full">
+              <label for="briefingNotes">Brief Context (Optional — Do Not Include Confidential Data)</label>
+              <textarea id="briefingNotes" name="notes" rows="3" placeholder="Share your target latency, throughput, or facility power/thermal challenge..."></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Prepare NDA Briefing Request</button>
+            <button class="btn btn-secondary" id="copyBriefBtn" type="button">Copy Request</button>
+          </div>
+
+          <div class="form-status" id="formStatus" role="status" aria-live="polite" hidden></div>
+        </form>
       </div>
     </section>
   </main>
 
-  <!-- Footer -->
   <footer class="site-footer">
     <div class="container">
-      <div class="footer-grid">
-        <div class="footer-col">
-          <div class="brand footer-brand">
-            <span class="brand-mark" aria-hidden="true"><span class="brand-dot"></span></span>
-            <span>ZEMIZDAT</span>
-          </div>
-          <p class="footer-blurb">
-            Open-hardware pocket broadcast node for resilient, server-free text circulation.
-            Hosted at <strong>alphasort.com</strong> with zero analytics, zero tracking cookies, self-hosted
-            WOFF2 fonts, and zero third-party network calls.
-          </p>
-        </div>
-        <div class="footer-col">
-          <h2>Product</h2>
-          <ul>
-            <li><a href="#shop" data-reset-shop>ZB-2 Pocket Node</a></li>
-            <li><a href="#shop" data-reset-shop>ZB-2 Courier Duo</a></li>
-            <li><a href="#shop" data-reset-shop>ZB-2 Field &amp; Lab Kit</a></li>
-            <li><a href="#entropy-sources">ZB-ES-4 Enhanced Security Flagship</a></li>
-            <li><a href="#specs">Technical Specs</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h2>Open Engineering</h2>
-          <ul>
-            <li><a href="docs/index.html">Engineering Archive Hub</a></li>
-            <li><a href="docs/release-v0.9.3.html">v0.9.3 Release &amp; Evidence</a></li>
-            <li><a href="docs/zb-es4.html">ZB-ES-4 Hardware &amp; Firmware</a></li>
-            <li><a href="docs/arduino-zemizdat.html">Arduino IDE Library (Zemizdat)</a></li>
-            <li><a href="docs/datasheets.html">Component Datasheets</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h2>Policies &amp; Trust</h2>
-          <ul>
-            <li><a href="#policies">Privacy, Terms &amp; Refund Policy</a></li>
-            <li><a href="docs/security.html">Security Policy &amp; Contact</a></li>
-            <li><a href="docs/licensing.html">CERN-OHL-P &amp; Apache-2.0</a></li>
-            <li><a href="docs/zb2-compliance.html">FCC / CE / UN 38.3 Plan</a></li>
-            <li><a href="keybase.txt">Keybase Domain Proof</a></li>
-          </ul>
+      <div class="footer-inner">
+        <a class="brand" href="#top" aria-label="alphasort back to top">
+          <img class="brand-mark" src="assets/img/logo-mark.svg" alt="alphasort electric neuromorphic mark" width="28" height="28" />
+          <span class="brand-name">alphasort</span>
+        </a>
+
+        <div class="footer-links">
+          <a href="#thesis">Thesis</a>
+          <a href="#verticals">Verticals</a>
+          <a href="#efficiency">Power &amp; Thermal</a>
+          <a href="mailto:hello@alphasort.com">hello@alphasort.com</a>
+          <a href="mailto:founders@alphasort.com">founders@alphasort.com</a>
         </div>
       </div>
 
-      <div class="footer-bottom">
-        <span>© 2026 ZEMIZDAT / ALPHASORT.COM · HARDWARE DESIGN CERN-OHL-P-2.0</span>
-        <span>SPEC v0.9.3 · PRE-EVT HARDWARE · ZERO COOKIES · SELF-HOSTED FONTS</span>
+      <div class="footer-legal">
+        <span>© 2026 alphasort. All rights reserved. Operating in stealth.</span>
+        <span>Zero third-party scripts · Zero tracking cookies · NDA briefings only</span>
       </div>
     </div>
   </footer>
 
-  <!-- Slide-out Reservation Bag Drawer -->
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle" aria-hidden="true" inert>
-    <div class="drawer-head">
-      <h2 id="cartDrawerTitle">RESERVATION BAG // BATCH 0</h2>
-      <button class="icon-close" id="closeCartBtn" type="button" aria-label="Close bag">✕</button>
-    </div>
-    <div class="drawer-body" id="cartItems"></div>
-    <div class="drawer-foot">
-      <div class="summary-row"><span>Subtotal</span><span class="mono" id="cartSubtotal">$0</span></div>
-      <div class="summary-row"><span id="cartShippingLabel">Est. Shipping (UN 3481)</span><span class="mono" id="cartShipping">$0</span></div>
-      <div class="summary-row total"><span>Estimated Total</span><span id="cartTotal">$0 USD</span></div>
-      <button class="btn btn-primary btn-full" id="openCheckoutBtn" type="button" disabled>
-        Proceed to Stripe Checkout →
-      </button>
-      <div class="stripe-note">Staged checkout · No charge today until Stripe live keys are activated</div>
-    </div>
-  </aside>
-
-  <!-- Stripe-Ready Checkout / Reservation Modal -->
-  <div class="modal-wrap" id="checkoutModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle" inert>
-    <div class="modal-card">
-      <div class="drawer-head">
-        <h2 id="checkoutTitle">STRIPE CHECKOUT // BATCH 0</h2>
-        <button class="icon-close" id="closeModalBtn" type="button" aria-label="Close checkout">✕</button>
-      </div>
-      <form class="modal-body" id="checkoutForm">
-        <div class="stripe-status-box">
-          <strong>STRIPE CHECKOUT STAGED (NO PAYMENT CAPTURED)</strong>
-          Live Stripe Checkout Sessions will activate only after EVT/DVT silicon verification,
-          regulatory compliance, and final landed-cost pricing clear. Configure <code>js/stripe-config.js</code>
-          to flip live, or export your Batch 0 reservation manifest below.
-        </div>
-
-        <div class="mono modal-summary" id="modalOrderSummary"></div>
-
-        <div class="field">
-          <label for="checkoutEmail">Contact Email (optional — kept strictly in your local JSON)</label>
-          <input id="checkoutEmail" type="email" placeholder="you@example.org" autocomplete="email" />
-        </div>
-
-        <div class="field">
-          <label for="checkoutRegion">Shipping Region (UN 3481 Li-Ion Battery Rules)</label>
-          <select id="checkoutRegion">
-            <option value="US">United States (FCC / UN 3481)</option>
-            <option value="CA">Canada (ISED / UN 3481)</option>
-            <option value="EU">European Union (CE RED / UN 3481)</option>
-            <option value="UK">United Kingdom (UKCA / UN 3481)</option>
-            <option value="INTL">Other International</option>
-          </select>
-        </div>
-
-        <div>
-          <div class="mono manifest-label">RESERVATION PAYLOAD (STRIPE-READY SCHEMA)</div>
-          <pre class="manifest-pre" id="reservationManifest"></pre>
-        </div>
-
-        <div class="action-row">
-          <button class="btn btn-primary btn-flex" type="submit">Generate / Dispatch Checkout</button>
-          <button class="btn btn-ghost" id="copyManifestBtn" type="button">Copy JSON</button>
-          <button class="btn btn-ghost" id="downloadManifestBtn" type="button">Download</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script src="js/stripe-config.js?v=0.9.3"></script>
-  <script src="js/simulator.js?v=0.9.3"></script>
-  <script src="js/store.js?v=0.9.3"></script>
+  <script src="js/config.js?v=2.0.0" defer></script>
+  <script src="js/app.js?v=2.0.0" defer></script>
 </body>
 </html>

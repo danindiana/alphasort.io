@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="alphasort electric neuromorphic logo mark">
+  <defs>
+    <linearGradient id="as-grad" x1="8" y1="54" x2="56" y2="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00E5FF"/>
+      <stop offset="52%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#818CF8"/>
+    </linearGradient>
+  </defs>
+
+  <path d="M 38.6 25.4 L 33.8 11 L 28.4 11 L 11 53 L 18.8 53 L 22.8 43.2 L 36.4 37.2 L 31.2 49.4 L 54.5 23.6 L 27.6 35.2 L 31.1 21.8 L 35.8 31.6" stroke="url(#as-grad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="miter" stroke-miterlimit="5"/>
+  <path d="M 45.6 38.2 L 51.8 53 L 43.4 53 L 40.6 46.2" stroke="url(#as-grad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="miter" stroke-miterlimit="5"/>
+
+  <path d="M 27.6 35.2 L 31.1 21.8" stroke="#00E5FF" stroke-width="1.3" stroke-opacity="0.72"/>
+  <path d="M 34.4 26.8 L 39.2 24.8" stroke="#38BDF8" stroke-width="1.2" stroke-opacity="0.78"/>
+  <path d="M 45.2 44.2 L 42.2 48.6" stroke="#818CF8" stroke-width="1.2" stroke-opacity="0.78"/>
+  <circle cx="31.1" cy="21.8" r="2.1" fill="#00E5FF"/>
+  <circle cx="27.6" cy="35.2" r="2.2" fill="#00E5FF"/>
+  <circle cx="39.2" cy="24.8" r="1.7" fill="#38BDF8"/>
+  <circle cx="45.2" cy="44.2" r="1.9" fill="#818CF8"/>
+  <circle cx="42.2" cy="48.6" r="1.5" fill="#818CF8"/>
+</svg>
