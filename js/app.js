@@ -215,7 +215,7 @@
 
       const loadWasmEngine = async () => {
         if (typeof WebAssembly !== "object") return null;
-        const url = "assets/wasm/field.wasm?v=2.1.0";
+        const url = "assets/wasm/field.wasm?v=2.2.0";
         try {
           let result;
           if (typeof WebAssembly.instantiateStreaming === "function") {
@@ -265,40 +265,43 @@
           const sCount = wasm.sparks_len();
           const wCount = wasm.waves_len();
           const cCount = wasm.cursor_links_len();
+          const smoothPx = typeof wasm.pointer_x === "function" ? wasm.pointer_x() : pointerX;
+          const smoothPy = typeof wasm.pointer_y === "function" ? wasm.pointer_y() : pointerY;
+          const pStr = typeof wasm.pointer_strength === "function" ? wasm.pointer_strength() : (pointerActive ? 1 : 0);
 
           ctx.clearRect(0, 0, width, height);
 
-          /* 1. Subtle electromagnetic cursor glow */
-          if (pointerActive) {
-            const grad = ctx.createRadialGradient(pointerX, pointerY, 0, pointerX, pointerY, 210);
-            grad.addColorStop(0, "rgba(0, 229, 255, 0.11)");
-            grad.addColorStop(0.45, "rgba(129, 140, 248, 0.045)");
+          /* 1. Subtle hysteresis-smoothed electromagnetic cursor glow */
+          if (pStr > 0.02) {
+            const grad = ctx.createRadialGradient(smoothPx, smoothPy, 0, smoothPx, smoothPy, 195);
+            grad.addColorStop(0, `rgba(0, 229, 255, ${(0.072 * pStr).toFixed(3)})`);
+            grad.addColorStop(0.45, `rgba(129, 140, 248, ${(0.028 * pStr).toFixed(3)})`);
             grad.addColorStop(1, "rgba(5, 7, 11, 0)");
             ctx.fillStyle = grad;
             ctx.beginPath();
-            ctx.arc(pointerX, pointerY, 210, 0, Math.PI * 2);
+            ctx.arc(smoothPx, smoothPy, 195, 0, Math.PI * 2);
             ctx.fill();
           }
 
-          /* 2. Spatial synaptic lattice edges */
+          /* 2. Spatial synaptic lattice edges (restrained brightness for crisp text legibility) */
           ctx.lineCap = "round";
           for (let i = 0; i < eCount; i += 1) {
             const o = edgesOff + i * 5;
             const intensity = f32[o + 4];
             if (intensity < 0.02) continue;
-            const alpha = Math.min(0.42, intensity * 0.34);
+            const alpha = Math.min(0.28, intensity * 0.22);
             ctx.strokeStyle = intensity > 0.55
               ? `rgba(0, 229, 255, ${alpha.toFixed(3)})`
               : `rgba(100, 148, 215, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = intensity > 0.6 ? 1.25 : 0.85;
+            ctx.lineWidth = intensity > 0.6 ? 1.1 : 0.8;
             ctx.beginPath();
             ctx.moveTo(f32[o], f32[o + 1]);
             ctx.lineTo(f32[o + 2], f32[o + 3]);
             ctx.stroke();
           }
 
-          /* 3. Magnetic cursor-to-node electric filaments */
-          if (pointerActive && cCount > 0) {
+          /* 3. Magnetic cursor-to-node electric filaments (anchored to smoothed WASM pointer) */
+          if (pStr > 0.02 && cCount > 0) {
             for (let i = 0; i < cCount; i += 1) {
               const o = clinksOff + i * 4;
               const nx = f32[o];
@@ -307,14 +310,14 @@
               const kind = f32[o + 3];
               const rgb = kind > 0.5 ? "129, 140, 248" : "0, 229, 255";
               drawLightning(
-                pointerX,
-                pointerY,
+                smoothPx,
+                smoothPy,
                 nx,
                 ny,
-                frameIdx * 0.17 + i * 3.1,
+                frameIdx * 0.075 + i * 3.1,
                 rgb,
-                Math.min(0.62, 0.16 + strg * 0.52),
-                0.9 + strg * 0.75
+                Math.min(0.42, (0.11 + strg * 0.36) * pStr),
+                0.8 + strg * 0.55
               );
             }
           }
@@ -324,14 +327,14 @@
             const o = wavesOff + i * 4;
             const alpha = f32[o + 3];
             if (alpha <= 0.01) continue;
-            ctx.strokeStyle = `rgba(0, 229, 255, ${(alpha * 0.36).toFixed(3)})`;
-            ctx.lineWidth = 1.4;
+            ctx.strokeStyle = `rgba(0, 229, 255, ${(alpha * 0.24).toFixed(3)})`;
+            ctx.lineWidth = 1.25;
             ctx.beginPath();
             ctx.arc(f32[o], f32[o + 1], f32[o + 2], 0, Math.PI * 2);
             ctx.stroke();
           }
 
-          /* 5. Action-potential electric sparks racing across edges */
+          /* 5. Action-potential electric sparks racing across edges (calm pace) */
           for (let i = 0; i < sCount; i += 1) {
             const o = sparksOff + i * 6;
             const x1 = f32[o];
@@ -342,17 +345,17 @@
             const kind = f32[o + 5];
             const rgb = kind > 0.5 ? "129, 140, 248" : "0, 229, 255";
 
-            const tail = Math.max(0, t - 0.34);
+            const tail = Math.max(0, t - 0.32);
             const sx = x1 + (x2 - x1) * tail;
             const sy = y1 + (y2 - y1) * tail;
             const hx = x1 + (x2 - x1) * t;
             const hy = y1 + (y2 - y1) * t;
 
-            drawLightning(sx, sy, hx, hy, frameIdx * 0.29 + i * 5.7, rgb, 0.78, 1.45);
+            drawLightning(sx, sy, hx, hy, frameIdx * 0.11 + i * 5.7, rgb, 0.56, 1.25);
 
-            ctx.fillStyle = "rgba(224, 249, 255, 0.95)";
+            ctx.fillStyle = "rgba(224, 249, 255, 0.78)";
             ctx.beginPath();
-            ctx.arc(hx, hy, 2.2, 0, Math.PI * 2);
+            ctx.arc(hx, hy, 1.9, 0, Math.PI * 2);
             ctx.fill();
           }
 
@@ -363,18 +366,18 @@
             const y = f32[o + 1];
             const charge = f32[o + 2];
             const depth = f32[o + 3];
-            const r = (1.35 + depth * 1.15) + charge * 1.35;
+            const r = (1.25 + depth * 1.0) + charge * 1.15;
 
             if (charge > 0.25) {
-              ctx.fillStyle = `rgba(0, 229, 255, ${(charge * 0.22).toFixed(3)})`;
+              ctx.fillStyle = `rgba(0, 229, 255, ${(charge * 0.14).toFixed(3)})`;
               ctx.beginPath();
-              ctx.arc(x, y, r * 3.1, 0, Math.PI * 2);
+              ctx.arc(x, y, r * 2.8, 0, Math.PI * 2);
               ctx.fill();
             }
 
             ctx.fillStyle = charge > 0.45
-              ? `rgba(224, 249, 255, ${(0.55 + charge * 0.45).toFixed(3)})`
-              : `rgba(148, 163, 184, ${(0.28 + depth * 0.32).toFixed(3)})`;
+              ? `rgba(224, 249, 255, ${(0.42 + charge * 0.36).toFixed(3)})`
+              : `rgba(148, 163, 184, ${(0.22 + depth * 0.24).toFixed(3)})`;
             ctx.beginPath();
             ctx.arc(x, y, r, 0, Math.PI * 2);
             ctx.fill();

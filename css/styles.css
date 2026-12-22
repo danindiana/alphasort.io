@@ -131,7 +131,7 @@ textarea {
   height: 100%;
   z-index: 0;
   pointer-events: none;
-  opacity: 0.82;
+  opacity: 0.56;
 }
 
 main,
@@ -521,7 +521,7 @@ main,
   padding: 26px;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-hairline);
-  background: rgba(10, 15, 25, 0.78);
+  background: rgba(10, 15, 25, 0.86);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;

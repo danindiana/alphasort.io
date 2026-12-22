@@ -80,10 +80,13 @@ struct World {
     time: f32,
     rng: u32,
     count: usize,
+    target_px: f32,
+    target_py: f32,
     px: f32,
     py: f32,
     pvx: f32,
     pvy: f32,
+    p_strength: f32,
     p_active: bool,
     ambient_timer: f32,
     nodes: [Node; MAX_NODES],
@@ -106,10 +109,13 @@ static mut WORLD: World = World {
     time: 0.0,
     rng: 0,
     count: 0,
+    target_px: 0.0,
+    target_py: 0.0,
     px: 0.0,
     py: 0.0,
     pvx: 0.0,
     pvy: 0.0,
+    p_strength: 0.0,
     p_active: false,
     ambient_timer: 0.0,
     nodes: [Node::zero(); MAX_NODES],
@@ -178,7 +184,7 @@ fn spawn_spark(w: &mut World, from: usize, to: usize, kind: f32) {
     }
     for i in 0..MAX_SPARKS {
         if !w.sparks[i].active {
-            let spd = 1.55 + next_rand(&mut w.rng) * 1.15;
+            let spd = 0.78 + next_rand(&mut w.rng) * 0.52;
             w.sparks[i] = Spark {
                 a: from,
                 b: to,
@@ -294,9 +300,9 @@ fn pack_outputs(w: &mut World) {
     }
     w.out_waves_len = wc;
 
-    // Cursor magnetic filaments to nearest energized nodes
+    // Cursor magnetic filaments to nearest energized nodes (using hysteresis-smoothed pointer)
     let mut cc = 0usize;
-    if w.p_active {
+    if w.p_strength > 0.02 {
         let c_dist = if w.w < 760.0 { 185.0 } else { 255.0 };
         let c_d2 = c_dist * c_dist;
         for i in 0..w.count {
@@ -305,7 +311,7 @@ fn pack_outputs(w: &mut World) {
             let dy = n.y - w.py;
             let d2 = dx * dx + dy * dy;
             if d2 < c_d2 {
-                let strg = 1.0 - sqrtf(d2) / c_dist;
+                let strg = (1.0 - sqrtf(d2) / c_dist) * w.p_strength;
                 if cc < MAX_CURSOR_LINKS {
                     let o = cc * CLINK_STRIDE;
                     w.out_clinks[o] = n.x;
@@ -421,15 +427,12 @@ pub extern "C" fn set_pointer(x: f32, y: f32, active: i32) {
     unsafe {
         let w = &mut *core::ptr::addr_of_mut!(WORLD);
         let is_active = active != 0;
-        if is_active && w.p_active {
-            w.pvx = (x - w.px) * 0.6 + w.pvx * 0.4;
-            w.pvy = (y - w.py) * 0.6 + w.pvy * 0.4;
-        } else {
-            w.pvx = 0.0;
-            w.pvy = 0.0;
+        if is_active && w.p_strength < 0.01 {
+            w.px = x;
+            w.py = y;
         }
-        w.px = x;
-        w.py = y;
+        w.target_px = x;
+        w.target_py = y;
         w.p_active = is_active;
     }
 }
@@ -479,17 +482,42 @@ pub extern "C" fn step(raw_dt: f32) {
         w.time += dt;
         w.ambient_timer += dt;
 
+        // Hysteresis-smoothed pointer follow (spring-damped electromagnetic lag)
+        if w.p_active {
+            w.p_strength += dt * 3.2;
+            if w.p_strength > 1.0 {
+                w.p_strength = 1.0;
+            }
+            let pax = (w.target_px - w.px) * 26.0;
+            let pay = (w.target_py - w.py) * 26.0;
+            let pdamp = 1.0 - (7.4 * dt);
+            let pdamp_c = if pdamp < 0.35 { 0.35 } else { pdamp };
+            w.pvx = (w.pvx + pax * dt) * pdamp_c;
+            w.pvy = (w.pvy + pay * dt) * pdamp_c;
+            w.px += w.pvx * dt;
+            w.py += w.pvy * dt;
+        } else {
+            w.p_strength -= dt * 1.45;
+            if w.p_strength < 0.0 {
+                w.p_strength = 0.0;
+            }
+            w.pvx *= 0.90;
+            w.pvy *= 0.90;
+            w.px += w.pvx * dt;
+            w.py += w.pvy * dt;
+        }
+
         // Advance shockwaves
         for wi in 0..MAX_WAVES {
             if w.waves[wi].active {
-                w.waves[wi].r += 340.0 * dt;
+                w.waves[wi].r += 235.0 * dt;
                 if w.waves[wi].r >= w.waves[wi].max_r {
                     w.waves[wi].active = false;
                 }
             }
         }
 
-        let pointer_r = if w.w < 760.0 { 200.0 } else { 270.0 };
+        let pointer_r = if w.w < 760.0 { 200.0 } else { 275.0 };
         let pointer_r2 = pointer_r * pointer_r;
         let pointer_speed = sqrtf(w.pvx * w.pvx + w.pvy * w.pvy);
 
@@ -503,30 +531,29 @@ pub extern "C" fn step(raw_dt: f32) {
             }
 
             // Gentle organic drift around home anchor
-            let tx = n.bx + cos_approx(w.time * 0.42 + n.phase) * 16.0 * n.depth;
-            let ty = n.by + sin_approx(w.time * 0.36 + n.phase * 1.3) * 14.0 * n.depth;
+            let tx = n.bx + cos_approx(w.time * 0.34 + n.phase) * 16.0 * n.depth;
+            let ty = n.by + sin_approx(w.time * 0.29 + n.phase * 1.3) * 14.0 * n.depth;
 
-            // Spring return to anchor
-            let mut ax = (tx - n.x) * 2.8;
-            let mut ay = (ty - n.y) * 2.8;
+            // Softer spring return for smooth hysteresis settle
+            let mut ax = (tx - n.x) * 1.95;
+            let mut ay = (ty - n.y) * 1.95;
 
-            // Mouse electromagnetic field: gentle orbital pull + swirl + synaptic charge injection
-            if w.p_active {
+            // Mouse electromagnetic field: gentle orbital pull + trailing inertia + synaptic charge
+            if w.p_strength > 0.02 {
                 let dx = w.px - n.x;
                 let dy = w.py - n.y;
                 let d2 = dx * dx + dy * dy;
                 if d2 < pointer_r2 && d2 > 4.0 {
                     let dist = sqrtf(d2);
-                    let falloff = 1.0 - dist / pointer_r;
+                    let falloff = (1.0 - dist / pointer_r) * w.p_strength;
                     let nx = dx / dist;
                     let ny = dy / dist;
 
-                    // Subtle magnetic attraction outside 58px, crisp repulsion inside 58px
-                    let radial = if dist > 58.0 { 78.0 * falloff * n.depth } else { -120.0 * (1.0 - dist / 58.0) };
-                    ax += nx * radial + w.pvx * falloff * 2.2;
-                    ay += ny * radial + w.pvy * falloff * 2.2;
+                    let radial = if dist > 62.0 { 66.0 * falloff * n.depth } else { -105.0 * (1.0 - dist / 62.0) * w.p_strength };
+                    ax += nx * radial + w.pvx * falloff * 0.45;
+                    ay += ny * radial + w.pvy * falloff * 0.45;
 
-                    let boost = falloff * (0.9 + pointer_speed * 0.04) * dt * 2.4;
+                    let boost = falloff * (0.75 + pointer_speed * 0.004) * dt * 2.1;
                     n.charge += boost;
                     if n.charge > 1.0 {
                         n.charge = 1.0;
@@ -547,26 +574,26 @@ pub extern "C" fn step(raw_dt: f32) {
                 if band > -26.0 && band < 26.0 {
                     let strg = 1.0 - (if band < 0.0 { -band } else { band }) / 26.0;
                     if dist > 1.0 {
-                        ax += (dx / dist) * 180.0 * strg;
-                        ay += (dy / dist) * 180.0 * strg;
+                        ax += (dx / dist) * 145.0 * strg;
+                        ay += (dy / dist) * 145.0 * strg;
                     }
-                    n.charge += strg * 0.85;
+                    n.charge += strg * 0.78;
                     if n.charge > 1.0 {
                         n.charge = 1.0;
                     }
                 }
             }
 
-            // Integrate damped velocity
-            let damp = 1.0 - (3.4 * dt);
-            let damp_c = if damp < 0.5 { 0.5 } else { damp };
+            // Integrate damped velocity (smoother glide / hysteresis)
+            let damp = 1.0 - (2.7 * dt);
+            let damp_c = if damp < 0.55 { 0.55 } else { damp };
             n.vx = (n.vx + ax * dt) * damp_c;
             n.vy = (n.vy + ay * dt) * damp_c;
             n.x += n.vx * dt;
             n.y += n.vy * dt;
 
-            // Membrane charge decay
-            n.charge -= 0.42 * dt;
+            // Slower membrane charge decay for smooth trailing glow
+            n.charge -= 0.34 * dt;
             if n.charge < 0.0 {
                 n.charge = 0.0;
             }
@@ -577,17 +604,17 @@ pub extern "C" fn step(raw_dt: f32) {
         // Threshold synaptic firing (action potential sparks)
         for i in 0..w.count {
             if w.nodes[i].charge > 0.78 && w.nodes[i].cooldown <= 0.0 {
-                w.nodes[i].cooldown = 0.75 + next_rand(&mut w.rng) * 0.65;
+                w.nodes[i].cooldown = 1.05 + next_rand(&mut w.rng) * 0.85;
                 fire_from_node(w, i, 215.0, 2);
             }
         }
 
         // Periodic ambient neural spark even when cursor is still
-        if w.ambient_timer > 0.68 && w.count > 1 {
+        if w.ambient_timer > 1.05 && w.count > 1 {
             w.ambient_timer = 0.0;
             let idx = (next_rand(&mut w.rng) * (w.count as f32)) as usize % w.count;
             w.nodes[idx].charge = 0.82;
-            w.nodes[idx].cooldown = 0.85;
+            w.nodes[idx].cooldown = 1.15;
             fire_from_node(w, idx, 210.0, 1);
         }
 
@@ -599,16 +626,12 @@ pub extern "C" fn step(raw_dt: f32) {
                     let target = w.sparks[i].b;
                     w.sparks[i].active = false;
                     if target < w.count {
-                        let c = w.nodes[target].charge + 0.55;
+                        let c = w.nodes[target].charge + 0.52;
                         w.nodes[target].charge = if c > 1.0 { 1.0 } else { c };
                     }
                 }
             }
         }
-
-        // Decay pointer velocity
-        w.pvx *= 0.86;
-        w.pvy *= 0.86;
 
         pack_outputs(w);
     }
@@ -662,4 +685,19 @@ pub extern "C" fn cursor_links_ptr() -> *const f32 {
 #[no_mangle]
 pub extern "C" fn cursor_links_len() -> usize {
     unsafe { (*core::ptr::addr_of!(WORLD)).out_clinks_len }
+}
+
+#[no_mangle]
+pub extern "C" fn pointer_x() -> f32 {
+    unsafe { (*core::ptr::addr_of!(WORLD)).px }
+}
+
+#[no_mangle]
+pub extern "C" fn pointer_y() -> f32 {
+    unsafe { (*core::ptr::addr_of!(WORLD)).py }
+}
+
+#[no_mangle]
+pub extern "C" fn pointer_strength() -> f32 {
+    unsafe { (*core::ptr::addr_of!(WORLD)).p_strength }
 }
