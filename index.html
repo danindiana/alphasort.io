@@ -28,8 +28,8 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/space-grotesk-400-latin.woff2" crossorigin />
   <link rel="preload" as="image" href="assets/img/logo-mark.svg" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
-  <link rel="stylesheet" href="css/fonts.css?v=2.3.0" />
-  <link rel="stylesheet" href="css/styles.css?v=2.3.0" />
+  <link rel="stylesheet" href="css/fonts.css?v=2.4.0" />
+  <link rel="stylesheet" href="css/styles.css?v=2.4.0" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -71,6 +71,15 @@
       </nav>
 
       <div class="header-actions">
+        <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Toggle Dark / Light Mode">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round"/>
+          </svg>
+        </button>
         <a class="btn btn-primary btn-sm" href="#briefing">Request Briefing</a>
         <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false">☰</button>
       </div>
@@ -653,7 +662,62 @@
     </div>
   </footer>
 
-  <script src="js/config.js?v=2.3.0" defer></script>
-  <script src="js/app.js?v=2.3.0" defer></script>
+  <!-- Collapsible Field Effects & Theme Instrument Widget -->
+  <aside class="fx-widget" aria-label="Visual field and theme controls">
+    <div class="fx-panel" id="fxPanel" hidden>
+      <div class="fx-head">
+        <span class="fx-title">Field Controls</span>
+        <button class="fx-close" id="fxCloseBtn" type="button" aria-label="Close field controls">×</button>
+      </div>
+
+      <div class="fx-theme-row" role="group" aria-label="Color theme">
+        <button class="fx-seg-btn is-active" id="themeDarkBtn" type="button" data-set-theme="dark" aria-pressed="true">Dark</button>
+        <button class="fx-seg-btn" id="themeLightBtn" type="button" data-set-theme="light" aria-pressed="false">Light</button>
+      </div>
+
+      <div class="fx-slider-group">
+        <div class="fx-control">
+          <div class="fx-control-head">
+            <label for="fxSpeedSlider">Bolt Speed</label>
+            <span class="fx-val" id="fxSpeedVal">0.7×</span>
+          </div>
+          <input id="fxSpeedSlider" type="range" min="0.2" max="2.2" step="0.05" value="0.70" />
+        </div>
+
+        <div class="fx-control">
+          <div class="fx-control-head">
+            <label for="fxHystSlider">Mouse Hysteresis</label>
+            <span class="fx-val" id="fxHystVal">68%</span>
+          </div>
+          <input id="fxHystSlider" type="range" min="0" max="100" step="2" value="68" />
+        </div>
+
+        <div class="fx-control">
+          <div class="fx-control-head">
+            <label for="fxBrightSlider">Backdrop Brightness</label>
+            <span class="fx-val" id="fxBrightVal">48%</span>
+          </div>
+          <input id="fxBrightSlider" type="range" min="0" max="100" step="2" value="48" />
+        </div>
+      </div>
+
+      <div class="fx-foot">
+        <button class="fx-mini-btn" id="fxPauseBtn" type="button" aria-pressed="false">Pause Field</button>
+        <button class="fx-mini-btn" id="fxResetBtn" type="button">Reset</button>
+      </div>
+    </div>
+
+    <button class="fx-toggle" id="fxToggleBtn" type="button" aria-expanded="false" aria-controls="fxPanel" aria-label="Open visual field and theme controls">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+        <path d="M4 7h16M4 17h16" stroke-linecap="round"/>
+        <circle cx="9" cy="7" r="2.2" fill="currentColor"/>
+        <circle cx="15" cy="17" r="2.2" fill="currentColor"/>
+      </svg>
+      <span>Field</span>
+    </button>
+  </aside>
+
+  <script src="js/config.js?v=2.4.0" defer></script>
+  <script src="js/app.js?v=2.4.0" defer></script>
 </body>
 </html>

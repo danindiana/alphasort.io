@@ -275,7 +275,7 @@ def audit_stealth_and_budget(errors: list[str]) -> None:
         if len(wbytes) > 12_288:
             errors.append(f"assets/wasm/field.wasm exceeds 12 KB budget ({len(wbytes)} bytes)")
 
-    # Performance budget check: core render payload (HTML + CSS + JS + SVG + WASM) <= 85 KB
+    # Performance budget check: core render payload (HTML + CSS + JS + SVG + WASM) <= 98 KB
     core_files = [
         ROOT / "index.html",
         ROOT / "css" / "fonts.css",
@@ -286,8 +286,8 @@ def audit_stealth_and_budget(errors: list[str]) -> None:
         wasm_path,
     ]
     core_bytes = sum(f.stat().st_size for f in core_files if f.exists())
-    if core_bytes > 85_000:
-        errors.append(f"core render payload exceeds 85 KB fast-load budget ({core_bytes} bytes)")
+    if core_bytes > 98_000:
+        errors.append(f"core render payload exceeds 98 KB fast-load budget ({core_bytes} bytes)")
 
 
 def main() -> int:

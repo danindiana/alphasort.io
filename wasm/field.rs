@@ -89,6 +89,8 @@ struct World {
     p_strength: f32,
     p_active: bool,
     ambient_timer: f32,
+    spark_speed_mult: f32,
+    hysteresis: f32,
     nodes: [Node; MAX_NODES],
     sparks: [Spark; MAX_SPARKS],
     waves: [Wave; MAX_WAVES],
@@ -118,6 +120,8 @@ static mut WORLD: World = World {
     p_strength: 0.0,
     p_active: false,
     ambient_timer: 0.0,
+    spark_speed_mult: 0.0,
+    hysteresis: 0.0,
     nodes: [Node::zero(); MAX_NODES],
     sparks: [Spark::zero(); MAX_SPARKS],
     waves: [Wave::zero(); MAX_WAVES],
@@ -184,7 +188,7 @@ fn spawn_spark(w: &mut World, from: usize, to: usize, kind: f32) {
     }
     for i in 0..MAX_SPARKS {
         if !w.sparks[i].active {
-            let spd = 0.32 + next_rand(&mut w.rng) * 0.24;
+            let spd = 0.22 + next_rand(&mut w.rng) * 0.16;
             w.sparks[i] = Spark {
                 a: from,
                 b: to,
@@ -353,6 +357,12 @@ pub extern "C" fn init(width: f32, height: f32, seed: u32) {
         w.rng = if seed == 0 { 0xA1F5_0A71 } else { seed };
         w.time = 0.0;
         w.ambient_timer = 0.0;
+        if w.spark_speed_mult <= 0.01 {
+            w.spark_speed_mult = 0.72;
+        }
+        if w.hysteresis <= 0.001 {
+            w.hysteresis = 0.68;
+        }
 
         let cols: usize = if w.w < 680.0 { 5 } else if w.w < 1100.0 { 7 } else { 9 };
         let rows: usize = if w.h < 680.0 { 5 } else { 6 };
@@ -482,35 +492,40 @@ pub extern "C" fn step(raw_dt: f32) {
         w.time += dt;
         w.ambient_timer += dt;
 
-        // Hysteresis-smoothed pointer follow (silky spring-damped electromagnetic lag)
+        // Hysteresis-smoothed pointer follow controlled live by w.hysteresis (0.0 snappy .. 1.0 liquid lag)
+        let h = w.hysteresis;
+        let p_stiff = 34.0 - h * 26.5; // 34.0 -> 7.5
+        let p_damp_k = 9.2 - h * 5.2;  // 9.2 -> 4.0
         if w.p_active {
-            w.p_strength += dt * 2.6;
+            w.p_strength += dt * (3.6 - h * 1.4);
             if w.p_strength > 1.0 {
                 w.p_strength = 1.0;
             }
-            let pax = (w.target_px - w.px) * 14.0;
-            let pay = (w.target_py - w.py) * 14.0;
-            let pdamp = 1.0 - (5.2 * dt);
-            let pdamp_c = if pdamp < 0.45 { 0.45 } else { pdamp };
+            let pax = (w.target_px - w.px) * p_stiff;
+            let pay = (w.target_py - w.py) * p_stiff;
+            let pdamp = 1.0 - (p_damp_k * dt);
+            let pdamp_c = if pdamp < 0.38 { 0.38 } else { pdamp };
             w.pvx = (w.pvx + pax * dt) * pdamp_c;
             w.pvy = (w.pvy + pay * dt) * pdamp_c;
             w.px += w.pvx * dt;
             w.py += w.pvy * dt;
         } else {
-            w.p_strength -= dt * 1.15;
+            w.p_strength -= dt * (1.7 - h * 0.85);
             if w.p_strength < 0.0 {
                 w.p_strength = 0.0;
             }
-            w.pvx *= 0.92;
-            w.pvy *= 0.92;
+            let coast = 0.86 + h * 0.08;
+            w.pvx *= coast;
+            w.pvy *= coast;
             w.px += w.pvx * dt;
             w.py += w.pvy * dt;
         }
 
-        // Advance shockwaves
+        // Advance shockwaves scaled subtly with spark speed
+        let wave_spd = 135.0 + 45.0 * w.spark_speed_mult;
         for wi in 0..MAX_WAVES {
             if w.waves[wi].active {
-                w.waves[wi].r += 175.0 * dt;
+                w.waves[wi].r += wave_spd * dt;
                 if w.waves[wi].r >= w.waves[wi].max_r {
                     w.waves[wi].active = false;
                 }
@@ -610,18 +625,19 @@ pub extern "C" fn step(raw_dt: f32) {
         }
 
         // Periodic ambient neural spark even when cursor is still
-        if w.ambient_timer > 1.05 && w.count > 1 {
+        if w.ambient_timer > 1.25 && w.count > 1 {
             w.ambient_timer = 0.0;
             let idx = (next_rand(&mut w.rng) * (w.count as f32)) as usize % w.count;
             w.nodes[idx].charge = 0.82;
-            w.nodes[idx].cooldown = 1.15;
+            w.nodes[idx].cooldown = 1.25;
             fire_from_node(w, idx, 210.0, 1);
         }
 
-        // Advance active sparks and deliver charge to target soma
+        // Advance active sparks scaled live by w.spark_speed_mult
+        let smult = w.spark_speed_mult;
         for i in 0..MAX_SPARKS {
             if w.sparks[i].active {
-                w.sparks[i].t += w.sparks[i].speed * dt;
+                w.sparks[i].t += w.sparks[i].speed * smult * dt;
                 if w.sparks[i].t >= 1.0 {
                     let target = w.sparks[i].b;
                     w.sparks[i].active = false;
@@ -700,4 +716,32 @@ pub extern "C" fn pointer_y() -> f32 {
 #[no_mangle]
 pub extern "C" fn pointer_strength() -> f32 {
     unsafe { (*core::ptr::addr_of!(WORLD)).p_strength }
+}
+
+#[no_mangle]
+pub extern "C" fn set_spark_speed(mult: f32) {
+    unsafe {
+        let w = &mut *core::ptr::addr_of_mut!(WORLD);
+        w.spark_speed_mult = if mult < 0.15 {
+            0.15
+        } else if mult > 2.5 {
+            2.5
+        } else {
+            mult
+        };
+    }
+}
+
+#[no_mangle]
+pub extern "C" fn set_hysteresis(amount: f32) {
+    unsafe {
+        let w = &mut *core::ptr::addr_of_mut!(WORLD);
+        w.hysteresis = if amount < 0.0 {
+            0.0
+        } else if amount > 1.0 {
+            1.0
+        } else {
+            amount
+        };
+    }
 }

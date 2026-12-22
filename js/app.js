@@ -165,7 +165,180 @@
     });
   }
 
-  /* 5. Dynamic Mouse-Reactive WebAssembly Electric-Neuromorphic Background */
+  /* 5. Theme Switcher & Live Field Controls State (Persisted in localStorage) */
+  const STORAGE_KEY = "alphasort_field_prefs_v1";
+  const DEFAULTS = Object.freeze({
+    theme: "dark",
+    speed: 0.7,
+    hysteresis: 68,
+    brightness: 48,
+    paused: false
+  });
+
+  const loadPrefs = () => {
+    try {
+      const raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { ...DEFAULTS };
+      const parsed = JSON.parse(raw);
+      return {
+        theme: parsed.theme === "light" ? "light" : "dark",
+        speed: Number.isFinite(parsed.speed) ? Math.min(2.2, Math.max(0.2, parsed.speed)) : DEFAULTS.speed,
+        hysteresis: Number.isFinite(parsed.hysteresis) ? Math.min(100, Math.max(0, parsed.hysteresis)) : DEFAULTS.hysteresis,
+        brightness: Number.isFinite(parsed.brightness) ? Math.min(100, Math.max(0, parsed.brightness)) : DEFAULTS.brightness,
+        paused: Boolean(parsed.paused)
+      };
+    } catch (_err) {
+      return { ...DEFAULTS };
+    }
+  };
+
+  const prefs = loadPrefs();
+  const savePrefs = () => {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+    } catch (_err) {
+      /* ignore private-mode storage restrictions */
+    }
+  };
+
+  const rootEl = document.documentElement;
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const themeToggleBtn = document.getElementById("themeToggleBtn");
+  const themeDarkBtn = document.getElementById("themeDarkBtn");
+  const themeLightBtn = document.getElementById("themeLightBtn");
+
+  const applyTheme = (theme) => {
+    prefs.theme = theme === "light" ? "light" : "dark";
+    rootEl.setAttribute("data-theme", prefs.theme);
+    if (themeMeta) {
+      themeMeta.setAttribute("content", prefs.theme === "light" ? "#f4f7fb" : "#05070b");
+    }
+    if (themeToggleBtn) {
+      const isLight = prefs.theme === "light";
+      themeToggleBtn.setAttribute("aria-pressed", String(isLight));
+      themeToggleBtn.setAttribute("aria-label", isLight ? "Switch to dark mode" : "Switch to light mode");
+    }
+    if (themeDarkBtn && themeLightBtn) {
+      const isLight = prefs.theme === "light";
+      themeDarkBtn.classList.toggle("is-active", !isLight);
+      themeDarkBtn.setAttribute("aria-pressed", String(!isLight));
+      themeLightBtn.classList.toggle("is-active", isLight);
+      themeLightBtn.setAttribute("aria-pressed", String(isLight));
+    }
+    savePrefs();
+    if (drawSingleFrame) drawSingleFrame();
+  };
+
+  applyTheme(prefs.theme);
+
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener("click", () => {
+      applyTheme(prefs.theme === "light" ? "dark" : "light");
+    });
+  }
+  [themeDarkBtn, themeLightBtn].forEach((btn) => {
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      applyTheme(btn.getAttribute("data-set-theme") || "dark");
+    });
+  });
+
+  /* Collapsible Field Controls Popover */
+  const fxPanel = document.getElementById("fxPanel");
+  const fxToggleBtn = document.getElementById("fxToggleBtn");
+  const fxCloseBtn = document.getElementById("fxCloseBtn");
+  const fxSpeedSlider = document.getElementById("fxSpeedSlider");
+  const fxSpeedVal = document.getElementById("fxSpeedVal");
+  const fxHystSlider = document.getElementById("fxHystSlider");
+  const fxHystVal = document.getElementById("fxHystVal");
+  const fxBrightSlider = document.getElementById("fxBrightSlider");
+  const fxBrightVal = document.getElementById("fxBrightVal");
+  const fxPauseBtn = document.getElementById("fxPauseBtn");
+  const fxResetBtn = document.getElementById("fxResetBtn");
+
+  let wasmRef = null;
+  let resumeFieldLoop = null;
+  let drawSingleFrame = null;
+
+  const syncControlsUI = () => {
+    if (fxSpeedSlider) fxSpeedSlider.value = String(prefs.speed);
+    if (fxSpeedVal) fxSpeedVal.textContent = `${prefs.speed.toFixed(2).replace(/0$/, "")}×`;
+    if (fxHystSlider) fxHystSlider.value = String(prefs.hysteresis);
+    if (fxHystVal) fxHystVal.textContent = `${Math.round(prefs.hysteresis)}%`;
+    if (fxBrightSlider) fxBrightSlider.value = String(prefs.brightness);
+    if (fxBrightVal) fxBrightVal.textContent = `${Math.round(prefs.brightness)}%`;
+    if (fxPauseBtn) {
+      fxPauseBtn.textContent = prefs.paused ? "Resume Field" : "Pause Field";
+      fxPauseBtn.setAttribute("aria-pressed", String(prefs.paused));
+    }
+    if (wasmRef) {
+      if (typeof wasmRef.set_spark_speed === "function") wasmRef.set_spark_speed(prefs.speed);
+      if (typeof wasmRef.set_hysteresis === "function") wasmRef.set_hysteresis(prefs.hysteresis / 100);
+    }
+  };
+
+  syncControlsUI();
+
+  if (fxToggleBtn && fxPanel) {
+    const setPanelOpen = (open) => {
+      fxPanel.hidden = !open;
+      fxToggleBtn.setAttribute("aria-expanded", String(open));
+    };
+    fxToggleBtn.addEventListener("click", () => setPanelOpen(fxPanel.hidden));
+    if (fxCloseBtn) fxCloseBtn.addEventListener("click", () => setPanelOpen(false));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !fxPanel.hidden) setPanelOpen(false);
+    });
+  }
+
+  if (fxSpeedSlider) {
+    fxSpeedSlider.addEventListener("input", () => {
+      prefs.speed = parseFloat(fxSpeedSlider.value);
+      syncControlsUI();
+      savePrefs();
+    });
+  }
+
+  if (fxHystSlider) {
+    fxHystSlider.addEventListener("input", () => {
+      prefs.hysteresis = parseFloat(fxHystSlider.value);
+      syncControlsUI();
+      savePrefs();
+    });
+  }
+
+  if (fxBrightSlider) {
+    fxBrightSlider.addEventListener("input", () => {
+      prefs.brightness = parseFloat(fxBrightSlider.value);
+      syncControlsUI();
+      savePrefs();
+      if (prefs.paused && drawSingleFrame) drawSingleFrame();
+    });
+  }
+
+  if (fxPauseBtn) {
+    fxPauseBtn.addEventListener("click", () => {
+      prefs.paused = !prefs.paused;
+      syncControlsUI();
+      savePrefs();
+      if (!prefs.paused && resumeFieldLoop) resumeFieldLoop();
+    });
+  }
+
+  if (fxResetBtn) {
+    fxResetBtn.addEventListener("click", () => {
+      prefs.speed = DEFAULTS.speed;
+      prefs.hysteresis = DEFAULTS.hysteresis;
+      prefs.brightness = DEFAULTS.brightness;
+      prefs.paused = false;
+      applyTheme(DEFAULTS.theme);
+      syncControlsUI();
+      savePrefs();
+      if (resumeFieldLoop) resumeFieldLoop();
+    });
+  }
+
+  /* 6. Dynamic Mouse-Reactive WebAssembly Electric-Neuromorphic Background */
   const canvas = document.getElementById("bgCanvas");
   const prefersReduced = Boolean(
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -215,7 +388,7 @@
 
       const loadWasmEngine = async () => {
         if (typeof WebAssembly !== "object") return null;
-        const url = "assets/wasm/field.wasm?v=2.3.0";
+        const url = "assets/wasm/field.wasm?v=2.4.0";
         try {
           let result;
           if (typeof WebAssembly.instantiateStreaming === "function") {
@@ -238,9 +411,11 @@
       };
 
       const startWasmLoop = (wasm) => {
+        wasmRef = wasm;
         resizeCanvas();
         const seed = (Date.now() ^ 0x5f3759df) >>> 0;
         wasm.init(width, height, seed);
+        syncControlsUI();
 
         const mem = wasm.memory;
         const nodesOff = wasm.nodes_ptr() >>> 2;
@@ -252,12 +427,17 @@
         let lastTs = performance.now();
         let frameIdx = 0;
 
-        const renderFrame = (ts) => {
-          const dt = Math.min(0.05, Math.max(0.004, (ts - lastTs) / 1000));
-          lastTs = ts;
-          frameIdx += 1;
+        const paintBuffers = () => {
+          const bright = prefs.brightness / 100;
+          ctx.clearRect(0, 0, width, height);
+          if (bright <= 0.005) return;
 
-          wasm.step(dt);
+          const isLight = prefs.theme === "light";
+          const cPrimary = isLight ? "2, 132, 199" : "0, 229, 255";
+          const cSecondary = isLight ? "79, 70, 229" : "129, 140, 248";
+          const cEdgeBase = isLight ? "71, 85, 105" : "100, 148, 215";
+          const cHead = isLight ? "15, 23, 42" : "224, 249, 255";
+          const cNodeIdle = isLight ? "71, 85, 105" : "148, 163, 184";
 
           const f32 = new Float32Array(mem.buffer);
           const nCount = wasm.node_count();
@@ -269,38 +449,39 @@
           const smoothPy = typeof wasm.pointer_y === "function" ? wasm.pointer_y() : pointerY;
           const pStr = typeof wasm.pointer_strength === "function" ? wasm.pointer_strength() : (pointerActive ? 1 : 0);
 
-          ctx.clearRect(0, 0, width, height);
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, bright * 1.18);
 
           /* 1. Subtle hysteresis-smoothed electromagnetic cursor glow */
           if (pStr > 0.02) {
             const grad = ctx.createRadialGradient(smoothPx, smoothPy, 0, smoothPx, smoothPy, 195);
-            grad.addColorStop(0, `rgba(0, 229, 255, ${(0.072 * pStr).toFixed(3)})`);
-            grad.addColorStop(0.45, `rgba(129, 140, 248, ${(0.028 * pStr).toFixed(3)})`);
-            grad.addColorStop(1, "rgba(5, 7, 11, 0)");
+            grad.addColorStop(0, `rgba(${cPrimary}, ${(0.095 * pStr).toFixed(3)})`);
+            grad.addColorStop(0.45, `rgba(${cSecondary}, ${(0.036 * pStr).toFixed(3)})`);
+            grad.addColorStop(1, isLight ? "rgba(244, 247, 251, 0)" : "rgba(5, 7, 11, 0)");
             ctx.fillStyle = grad;
             ctx.beginPath();
             ctx.arc(smoothPx, smoothPy, 195, 0, Math.PI * 2);
             ctx.fill();
           }
 
-          /* 2. Spatial synaptic lattice edges (restrained brightness for crisp text legibility) */
+          /* 2. Spatial synaptic lattice edges */
           ctx.lineCap = "round";
           for (let i = 0; i < eCount; i += 1) {
             const o = edgesOff + i * 5;
             const intensity = f32[o + 4];
             if (intensity < 0.02) continue;
-            const alpha = Math.min(0.28, intensity * 0.22);
+            const alpha = Math.min(0.36, intensity * 0.28);
             ctx.strokeStyle = intensity > 0.55
-              ? `rgba(0, 229, 255, ${alpha.toFixed(3)})`
-              : `rgba(100, 148, 215, ${alpha.toFixed(3)})`;
-            ctx.lineWidth = intensity > 0.6 ? 1.1 : 0.8;
+              ? `rgba(${cPrimary}, ${alpha.toFixed(3)})`
+              : `rgba(${cEdgeBase}, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = intensity > 0.6 ? 1.15 : 0.8;
             ctx.beginPath();
             ctx.moveTo(f32[o], f32[o + 1]);
             ctx.lineTo(f32[o + 2], f32[o + 3]);
             ctx.stroke();
           }
 
-          /* 3. Magnetic cursor-to-node electric filaments (anchored to smoothed WASM pointer) */
+          /* 3. Magnetic cursor-to-node electric filaments */
           if (pStr > 0.02 && cCount > 0) {
             for (let i = 0; i < cCount; i += 1) {
               const o = clinksOff + i * 4;
@@ -308,16 +489,16 @@
               const ny = f32[o + 1];
               const strg = f32[o + 2];
               const kind = f32[o + 3];
-              const rgb = kind > 0.5 ? "129, 140, 248" : "0, 229, 255";
+              const rgb = kind > 0.5 ? cSecondary : cPrimary;
               drawLightning(
                 smoothPx,
                 smoothPy,
                 nx,
                 ny,
-                frameIdx * 0.025 + i * 3.1,
+                frameIdx * 0.024 + i * 3.1,
                 rgb,
-                Math.min(0.40, (0.10 + strg * 0.34) * pStr),
-                0.8 + strg * 0.5
+                Math.min(0.52, (0.14 + strg * 0.42) * pStr),
+                0.85 + strg * 0.55
               );
             }
           }
@@ -327,14 +508,14 @@
             const o = wavesOff + i * 4;
             const alpha = f32[o + 3];
             if (alpha <= 0.01) continue;
-            ctx.strokeStyle = `rgba(0, 229, 255, ${(alpha * 0.24).toFixed(3)})`;
-            ctx.lineWidth = 1.25;
+            ctx.strokeStyle = `rgba(${cPrimary}, ${(alpha * 0.30).toFixed(3)})`;
+            ctx.lineWidth = 1.3;
             ctx.beginPath();
             ctx.arc(f32[o], f32[o + 1], f32[o + 2], 0, Math.PI * 2);
             ctx.stroke();
           }
 
-          /* 5. Action-potential electric sparks racing across edges (calm pace) */
+          /* 5. Action-potential electric sparks racing across edges */
           for (let i = 0; i < sCount; i += 1) {
             const o = sparksOff + i * 6;
             const x1 = f32[o];
@@ -343,7 +524,7 @@
             const y2 = f32[o + 3];
             const t = f32[o + 4];
             const kind = f32[o + 5];
-            const rgb = kind > 0.5 ? "129, 140, 248" : "0, 229, 255";
+            const rgb = kind > 0.5 ? cSecondary : cPrimary;
 
             const tail = Math.max(0, t - 0.28);
             const sx = x1 + (x2 - x1) * tail;
@@ -351,11 +532,11 @@
             const hx = x1 + (x2 - x1) * t;
             const hy = y1 + (y2 - y1) * t;
 
-            drawLightning(sx, sy, hx, hy, frameIdx * 0.028 + i * 5.7, rgb, 0.54, 1.2);
+            drawLightning(sx, sy, hx, hy, frameIdx * 0.026 + i * 5.7, rgb, 0.68, 1.3);
 
-            ctx.fillStyle = "rgba(224, 249, 255, 0.78)";
+            ctx.fillStyle = `rgba(${cHead}, 0.85)`;
             ctx.beginPath();
-            ctx.arc(hx, hy, 1.9, 0, Math.PI * 2);
+            ctx.arc(hx, hy, 2.0, 0, Math.PI * 2);
             ctx.fill();
           }
 
@@ -366,32 +547,54 @@
             const y = f32[o + 1];
             const charge = f32[o + 2];
             const depth = f32[o + 3];
-            const r = (1.25 + depth * 1.0) + charge * 1.15;
+            const r = (1.3 + depth * 1.0) + charge * 1.15;
 
             if (charge > 0.25) {
-              ctx.fillStyle = `rgba(0, 229, 255, ${(charge * 0.14).toFixed(3)})`;
+              ctx.fillStyle = `rgba(${cPrimary}, ${(charge * 0.18).toFixed(3)})`;
               ctx.beginPath();
               ctx.arc(x, y, r * 2.8, 0, Math.PI * 2);
               ctx.fill();
             }
 
             ctx.fillStyle = charge > 0.45
-              ? `rgba(224, 249, 255, ${(0.42 + charge * 0.36).toFixed(3)})`
-              : `rgba(148, 163, 184, ${(0.22 + depth * 0.24).toFixed(3)})`;
+              ? `rgba(${cHead}, ${(0.48 + charge * 0.40).toFixed(3)})`
+              : `rgba(${cNodeIdle}, ${(0.28 + depth * 0.28).toFixed(3)})`;
             ctx.beginPath();
             ctx.arc(x, y, r, 0, Math.PI * 2);
             ctx.fill();
           }
 
-          if (running && !prefersReduced) {
+          ctx.restore();
+        };
+
+        const renderFrame = (ts) => {
+          const dt = Math.min(0.05, Math.max(0.004, (ts - lastTs) / 1000));
+          lastTs = ts;
+          frameIdx += 1;
+
+          wasm.step(dt);
+          paintBuffers();
+
+          if (running && !prefersReduced && !prefs.paused) {
             rafId = window.requestAnimationFrame(renderFrame);
           }
+        };
+
+        drawSingleFrame = paintBuffers;
+        resumeFieldLoop = () => {
+          if (prefersReduced || prefs.paused || !running) {
+            paintBuffers();
+            return;
+          }
+          lastTs = performance.now();
+          window.cancelAnimationFrame(rafId);
+          rafId = window.requestAnimationFrame(renderFrame);
         };
 
         window.addEventListener("resize", () => {
           resizeCanvas();
           wasm.resize(width, height);
-          if (prefersReduced) renderFrame(performance.now());
+          if (prefersReduced || prefs.paused) paintBuffers();
         }, { passive: true });
 
         if (!prefersReduced) {
@@ -408,8 +611,10 @@
           }, { passive: true });
 
           window.addEventListener("pointerdown", (e) => {
-            const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : "";
-            if (tag === "input" || tag === "textarea" || tag === "select") return;
+            const target = e.target;
+            if (target && target.closest && target.closest(".fx-widget, input, textarea, select, button, a")) {
+              return;
+            }
             pointerX = e.clientX;
             pointerY = e.clientY;
             pointerActive = true;
@@ -419,7 +624,7 @@
 
           document.addEventListener("visibilitychange", () => {
             running = !document.hidden;
-            if (running) {
+            if (running && !prefs.paused) {
               lastTs = performance.now();
               window.cancelAnimationFrame(rafId);
               rafId = window.requestAnimationFrame(renderFrame);
@@ -427,7 +632,12 @@
           });
         }
 
-        rafId = window.requestAnimationFrame(renderFrame);
+        if (prefs.paused || prefersReduced) {
+          wasm.step(0.016);
+          paintBuffers();
+        } else {
+          rafId = window.requestAnimationFrame(renderFrame);
+        }
       };
 
       const startJsFallback = () => {
