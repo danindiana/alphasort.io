@@ -201,6 +201,10 @@
     }
   };
 
+  let wasmRef = null;
+  let resumeFieldLoop = null;
+  let drawSingleFrame = null;
+
   const rootEl = document.documentElement;
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   const themeToggleBtn = document.getElementById("themeToggleBtn");
@@ -255,10 +259,6 @@
   const fxBrightVal = document.getElementById("fxBrightVal");
   const fxPauseBtn = document.getElementById("fxPauseBtn");
   const fxResetBtn = document.getElementById("fxResetBtn");
-
-  let wasmRef = null;
-  let resumeFieldLoop = null;
-  let drawSingleFrame = null;
 
   const syncControlsUI = () => {
     if (fxSpeedSlider) fxSpeedSlider.value = String(prefs.speed);
