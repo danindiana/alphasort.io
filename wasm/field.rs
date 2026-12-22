@@ -184,7 +184,7 @@ fn spawn_spark(w: &mut World, from: usize, to: usize, kind: f32) {
     }
     for i in 0..MAX_SPARKS {
         if !w.sparks[i].active {
-            let spd = 0.78 + next_rand(&mut w.rng) * 0.52;
+            let spd = 0.32 + next_rand(&mut w.rng) * 0.24;
             w.sparks[i] = Spark {
                 a: from,
                 b: to,
@@ -482,27 +482,27 @@ pub extern "C" fn step(raw_dt: f32) {
         w.time += dt;
         w.ambient_timer += dt;
 
-        // Hysteresis-smoothed pointer follow (spring-damped electromagnetic lag)
+        // Hysteresis-smoothed pointer follow (silky spring-damped electromagnetic lag)
         if w.p_active {
-            w.p_strength += dt * 3.2;
+            w.p_strength += dt * 2.6;
             if w.p_strength > 1.0 {
                 w.p_strength = 1.0;
             }
-            let pax = (w.target_px - w.px) * 26.0;
-            let pay = (w.target_py - w.py) * 26.0;
-            let pdamp = 1.0 - (7.4 * dt);
-            let pdamp_c = if pdamp < 0.35 { 0.35 } else { pdamp };
+            let pax = (w.target_px - w.px) * 14.0;
+            let pay = (w.target_py - w.py) * 14.0;
+            let pdamp = 1.0 - (5.2 * dt);
+            let pdamp_c = if pdamp < 0.45 { 0.45 } else { pdamp };
             w.pvx = (w.pvx + pax * dt) * pdamp_c;
             w.pvy = (w.pvy + pay * dt) * pdamp_c;
             w.px += w.pvx * dt;
             w.py += w.pvy * dt;
         } else {
-            w.p_strength -= dt * 1.45;
+            w.p_strength -= dt * 1.15;
             if w.p_strength < 0.0 {
                 w.p_strength = 0.0;
             }
-            w.pvx *= 0.90;
-            w.pvy *= 0.90;
+            w.pvx *= 0.92;
+            w.pvy *= 0.92;
             w.px += w.pvx * dt;
             w.py += w.pvy * dt;
         }
@@ -510,7 +510,7 @@ pub extern "C" fn step(raw_dt: f32) {
         // Advance shockwaves
         for wi in 0..MAX_WAVES {
             if w.waves[wi].active {
-                w.waves[wi].r += 235.0 * dt;
+                w.waves[wi].r += 175.0 * dt;
                 if w.waves[wi].r >= w.waves[wi].max_r {
                     w.waves[wi].active = false;
                 }

@@ -215,7 +215,7 @@
 
       const loadWasmEngine = async () => {
         if (typeof WebAssembly !== "object") return null;
-        const url = "assets/wasm/field.wasm?v=2.2.0";
+        const url = "assets/wasm/field.wasm?v=2.3.0";
         try {
           let result;
           if (typeof WebAssembly.instantiateStreaming === "function") {
@@ -314,10 +314,10 @@
                 smoothPy,
                 nx,
                 ny,
-                frameIdx * 0.075 + i * 3.1,
+                frameIdx * 0.025 + i * 3.1,
                 rgb,
-                Math.min(0.42, (0.11 + strg * 0.36) * pStr),
-                0.8 + strg * 0.55
+                Math.min(0.40, (0.10 + strg * 0.34) * pStr),
+                0.8 + strg * 0.5
               );
             }
           }
@@ -345,13 +345,13 @@
             const kind = f32[o + 5];
             const rgb = kind > 0.5 ? "129, 140, 248" : "0, 229, 255";
 
-            const tail = Math.max(0, t - 0.32);
+            const tail = Math.max(0, t - 0.28);
             const sx = x1 + (x2 - x1) * tail;
             const sy = y1 + (y2 - y1) * tail;
             const hx = x1 + (x2 - x1) * t;
             const hy = y1 + (y2 - y1) * t;
 
-            drawLightning(sx, sy, hx, hy, frameIdx * 0.11 + i * 5.7, rgb, 0.56, 1.25);
+            drawLightning(sx, sy, hx, hy, frameIdx * 0.028 + i * 5.7, rgb, 0.54, 1.2);
 
             ctx.fillStyle = "rgba(224, 249, 255, 0.78)";
             ctx.beginPath();
