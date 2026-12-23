@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroPulse (Adaptive Edge AI) — NDA Interactive Walkthrough · alphasort</title>
+  <meta name="description" content="NDA-authorized WebAssembly architecture walkthrough for alphasort NeuroPulse (Adaptive Edge AI). Access requires a valid mutual NDA token." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#05070b" />
+  <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <link rel="stylesheet" href="../../css/fonts.css?v=2.5.0" />
+  <link rel="stylesheet" href="../../css/styles.css?v=2.5.0" />
+  <link rel="stylesheet" href="../../css/vertical.css?v=2.5.0" />
+</head>
+<body id="top" data-vertical="neuropulse" data-vertical-idx="05">
+  <canvas class="bg-canvas" id="bgCanvas" aria-hidden="true"></canvas>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../../index.html" aria-label="alphasort home">
+        <img class="brand-mark" src="../../assets/img/logo-mark.svg" alt="alphasort electric neuromorphic mark" width="32" height="32" />
+        <span class="brand-name">alphasort</span>
+        <span class="brand-tag">NDA Vault</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="../../index.html#thesis">Thesis</a>
+        <a href="../../index.html#verticals">All 10 Verticals</a>
+        <a href="../../index.html#efficiency">Power &amp; Thermal</a>
+        <a href="../../index.html#briefing">Request NDA Token</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Toggle Dark / Light Mode">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <a class="btn btn-secondary btn-sm" href="../../index.html#verticals">← Portfolio</a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="v-portal-main" id="main">
+    <div class="container">
+      <nav class="v-breadcrumb" aria-label="Breadcrumb">
+        <a href="../../index.html">alphasort</a>
+        <span aria-hidden="true">/</span>
+        <a href="../../index.html#verticals">Verticals</a>
+        <span aria-hidden="true">/</span>
+        <span class="v-crumb-cur">05 · NeuroPulse</span>
+      </nav>
+
+      <section class="v-hero" aria-labelledby="v-heading">
+        <div class="v-hero-copy">
+          <div class="v-hero-badges">
+            <span class="v-pill v-pill-accent">Vertical 05 / 10 · Adaptive Edge AI</span>
+            <span class="v-pill v-pill-lock" id="ndaStatusPill">NDA Token Required</span>
+          </div>
+          <h1 id="v-heading">NeuroPulse</h1>
+          <p class="v-hero-sub">Continuous, event-driven online learning and neuromorphic-inspired real-time adaptation for streaming scientific, industrial, and telemetry workloads at a fraction of conventional accelerator power budgets.</p>
+        </div>
+        <div class="v-tags" aria-label="Vertical highlights">
+          <span class="v-tag">Continuous Learning</span>
+          <span class="v-tag">Ultra-Low Wattage</span>
+        </div>
+      </section>
+
+      <!-- Locked State: Zero-Knowledge Cryptographic NDA Gate -->
+      <section class="nda-gate-section" id="ndaGateSection" aria-labelledby="nda-gate-heading">
+        <div class="nda-gate-grid">
+          <div class="nda-gate-card">
+            <p class="section-kicker">Confidential Briefing Access</p>
+            <h2 id="nda-gate-heading">Authenticate with Your Mutual NDA Token</h2>
+            <p class="nda-gate-lead">
+              The interactive Rust WebAssembly engine, proprietary causal architecture, empirical benchmarks,
+              and power-thermal models for <strong>NeuroPulse</strong> are cryptographically sealed with AES-256-GCM.
+              Enter your issued NDA token to decrypt and instantiate this vertical locally in your browser.
+            </p>
+
+            <form id="ndaTokenForm" novalidate>
+              <div class="field">
+                <label for="ndaTokenInput">NDA Authorized Token</label>
+                <div class="token-input-wrap">
+                  <input
+                    class="token-input"
+                    id="ndaTokenInput"
+                    name="token"
+                    type="password"
+                    autocomplete="off"
+                    spellcheck="false"
+                    required
+                    placeholder="AS-NDA-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"
+                  />
+                  <button class="token-vis-btn" id="tokenVisBtn" type="button" aria-pressed="false">Show</button>
+                </div>
+                <p class="token-hint">Tokens are case-insensitive and never leave your browser in static vault mode.</p>
+              </div>
+
+              <div class="nda-gate-actions">
+                <button class="btn btn-primary" id="ndaUnlockBtn" type="submit">Decrypt &amp; Launch WebAssembly Demo</button>
+                <a class="btn btn-secondary" href="../../index.html#briefing">Request an NDA Token</a>
+              </div>
+
+              <div class="nda-status" id="ndaGateStatus" role="status" aria-live="polite" hidden></div>
+              <div class="nda-scope-links" id="ndaScopeLinks"></div>
+            </form>
+          </div>
+
+          <aside class="nda-info-card" aria-labelledby="nda-sec-heading">
+            <p class="section-kicker">Proprietary Protection Architecture</p>
+            <h2 id="nda-sec-heading">Zero-Plaintext Cryptographic Vault</h2>
+            <ul class="nda-crypto-list">
+              <li>
+                <strong>AES-256-GCM Authenticated Ciphertext</strong>
+                Both the compiled WebAssembly simulation binary and briefing architecture are encrypted per vertical with unique 256-bit keys bound via AAD.
+              </li>
+              <li>
+                <strong>PBKDF2-SHA256 Key Wrapping (310,000 Rounds)</strong>
+                Each NDA token derives a non-extractable Web Crypto key in-browser. Unrecognized, expired, or out-of-scope tokens cannot decrypt the vault.
+              </li>
+              <li>
+                <strong>In-Memory WASM Instantiation &amp; Scrubbing</strong>
+                Decrypted WebAssembly bytes are instantiated directly in memory, watermarked with your NDA reference, and zeroed on session lock.
+              </li>
+            </ul>
+            <p class="nda-note">
+              Need access to <strong>NeuroPulse</strong> or multiple verticals? Contact
+              <a href="mailto:hello@alphasort.com?subject=%5Balphasort%20NDA%20Token%5D%20NeuroPulse">hello@alphasort.com</a>
+              to execute a mutual NDA and receive a scoped access token.
+            </p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Unlocked State: Live Rust WebAssembly Interactive Walkthrough -->
+      <section class="nda-workbench" id="ndaWorkbench" aria-label="Interactive WebAssembly Solution Walkthrough" hidden>
+        <div class="nda-session-bar">
+          <div class="nda-session-meta" id="ndaSessionMeta"></div>
+          <div class="nda-session-actions">
+            <button class="btn btn-secondary btn-sm" id="lockSessionBtn" type="button">Lock &amp; Purge Session</button>
+          </div>
+        </div>
+
+        <nav class="v-switcher" id="vSwitcher" aria-label="Authorized vertical switcher"></nav>
+
+        <div class="sim-shell">
+          <div class="sim-topbar">
+            <div class="sim-title-group">
+              <span class="sim-title">Live Rust WebAssembly Simulation · NeuroPulse</span>
+            </div>
+            <div class="sim-mode-group" role="group" aria-label="Simulation viewport mode">
+              <button class="sim-seg-btn is-active" type="button" data-sim-view="split" aria-pressed="true">Split Compare</button>
+              <button class="sim-seg-btn" type="button" data-sim-view="alphasort" aria-pressed="false">alphasort Focus</button>
+              <button class="sim-seg-btn" type="button" data-sim-view="legacy" aria-pressed="false">Legacy Failure</button>
+            </div>
+          </div>
+
+          <div class="sim-canvas-wrap">
+            <canvas class="sim-canvas" id="simCanvas" aria-label="Interactive WebAssembly architecture simulation comparing legacy stack against alphasort deterministic coordination"></canvas>
+          </div>
+
+          <div class="sim-alert-bar" id="simAlertBar" role="status" aria-live="polite">
+            <span class="sim-alert-tag">Live Telemetry</span>
+            <span id="simAlertText">Initializing WebAssembly simulation...</span>
+          </div>
+
+          <div class="sim-controls">
+            <div class="ctrl-group">
+              <div class="ctrl-heading">1 · Operating Scenario</div>
+              <div class="ctrl-btn-row" id="simScenarios"></div>
+              <div class="ctrl-heading">Playback</div>
+              <div class="ctrl-btn-row">
+                <button class="ctrl-btn" id="simPauseBtn" type="button">Pause</button>
+                <button class="ctrl-btn" id="simStepBtn" type="button">Step +1</button>
+                <button class="ctrl-btn" id="simResetBtn" type="button">Reset</button>
+              </div>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="ctrl-heading">2 · Inject Adversarial / Real-Time Events</div>
+              <div class="ctrl-btn-row" id="simTriggers"></div>
+            </div>
+
+            <div class="ctrl-group">
+              <div class="ctrl-heading">3 · Live Stress Parameters</div>
+              <div id="simSliders"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="telemetry-grid" aria-label="Real-time WebAssembly telemetry comparison">
+          <article class="tel-card">
+            <div class="tel-label" id="telDefectLabel">Causal Defects</div>
+            <div class="tel-compare">
+              <span class="tel-as tel-as-safe" id="telDefAs">0</span>
+              <span class="tel-leg" id="telDefLeg">Legacy: 0</span>
+            </div>
+            <div class="tel-sub" id="telDefSub">Causal guard active</div>
+          </article>
+
+          <article class="tel-card">
+            <div class="tel-label">Decision Coordination Latency</div>
+            <div class="tel-compare">
+              <span class="tel-as" id="telLatAs">--</span>
+              <span class="tel-leg" id="telLatLeg">Legacy: --</span>
+            </div>
+            <div class="tel-sub" id="telLatSub">Sub-ms deterministic envelope</div>
+          </article>
+
+          <article class="tel-card">
+            <div class="tel-label">Facility Power &amp; Heat Load</div>
+            <div class="tel-compare">
+              <span class="tel-as" id="telPwrAs">--</span>
+              <span class="tel-leg" id="telPwrLeg">Legacy: --</span>
+            </div>
+            <div class="tel-sub" id="telPwrSub">Host chassis + PUE included</div>
+          </article>
+
+          <article class="tel-card">
+            <div class="tel-label">Thermal Junction Envelope</div>
+            <div class="tel-compare">
+              <span class="tel-as tel-as-safe" id="telTempAs">--</span>
+              <span class="tel-leg" id="telTempLeg">Legacy: --</span>
+            </div>
+            <div class="tel-sub" id="telTempSub">Calibrated RC thermal response</div>
+          </article>
+
+          <article class="tel-card">
+            <div class="tel-label">Sync / Compute Traffic</div>
+            <div class="tel-compare">
+              <span class="tel-as" id="telSyncAs">--</span>
+              <span class="tel-leg" id="telSyncLeg">Legacy: 100%</span>
+            </div>
+            <div class="tel-sub" id="telSyncSub">Event-driven sparsity</div>
+          </article>
+
+          <article class="tel-card">
+            <div class="tel-label" id="telTputLabel">Domain Performance</div>
+            <div class="tel-compare">
+              <span class="tel-as" id="telTpAs">--</span>
+              <span class="tel-leg" id="telTpLeg">Legacy: --</span>
+            </div>
+            <div class="tel-sub" id="telTpSub">Shared event stream</div>
+          </article>
+        </div>
+
+        <section class="brief-tabs" aria-label="Proprietary vertical briefing documentation">
+          <div class="brief-tablist" role="tablist" aria-label="Briefing sections">
+            <button class="brief-tab-btn is-active" id="tabHow" type="button" role="tab" aria-selected="true" aria-controls="panelHow" data-brief-tab="how">01 · How Our Solution Works</button>
+            <button class="brief-tab-btn" id="tabBench" type="button" role="tab" aria-selected="false" aria-controls="panelBench" data-brief-tab="bench">02 · Verified Benchmarks</button>
+            <button class="brief-tab-btn" id="tabDefense" type="button" role="tab" aria-selected="false" aria-controls="panelDefense" data-brief-tab="defense">03 · Adversarial &amp; Safety Defenses</button>
+            <button class="brief-tab-btn" id="tabEcon" type="button" role="tab" aria-selected="false" aria-controls="panelEcon" data-brief-tab="econ">04 · Power, Thermal &amp; Economics</button>
+          </div>
+
+          <div class="brief-panel" id="panelHow" role="tabpanel" aria-labelledby="tabHow" data-brief-panel="how"></div>
+          <div class="brief-panel" id="panelBench" role="tabpanel" aria-labelledby="tabBench" data-brief-panel="bench" hidden></div>
+          <div class="brief-panel" id="panelDefense" role="tabpanel" aria-labelledby="tabDefense" data-brief-panel="defense" hidden></div>
+          <div class="brief-panel" id="panelEcon" role="tabpanel" aria-labelledby="tabEcon" data-brief-panel="econ" hidden></div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="brand" href="../../index.html" aria-label="alphasort home">
+          <img class="brand-mark" src="../../assets/img/logo-mark.svg" alt="alphasort electric neuromorphic mark" width="28" height="28" />
+          <span class="brand-name">alphasort</span>
+        </a>
+        <div class="footer-links">
+          <a href="../../index.html#verticals">All 10 Verticals</a>
+          <a href="../../index.html#briefing">Request Briefing</a>
+          <a href="mailto:hello@alphasort.com">hello@alphasort.com</a>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <span>© 2026 alphasort. Confidential — Authorized Mutual NDA Access Only.</span>
+        <span>AES-256-GCM Vault · In-Browser Rust WebAssembly · Zero Third-Party Scripts</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../js/config.js?v=2.5.0" defer></script>
+  <script src="../../js/nda-vault.js?v=2.5.0" defer></script>
+  <script src="../../js/vertical-app.js?v=2.5.0" defer></script>
+</body>
+</html>

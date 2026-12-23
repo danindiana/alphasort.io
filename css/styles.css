@@ -709,6 +709,29 @@ html[data-theme="light"] .icon-moon {
   transform: translateX(2px);
 }
 
+.v-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.v-demo-link {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 4px 9px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card-soft);
+  transition: color 0.16s ease, border-color 0.16s ease;
+}
+
+.v-demo-link:hover {
+  color: var(--accent-cyan);
+  border-color: var(--border-electric);
+}
+
 /* Efficiency / Physics Strip */
 .efficiency-panel {
   display: grid;

@@ -1,0 +1,8 @@
+# Never commit private NDA keys or build secrets to the public website repo
+.secrets/
+*.key
+*.pem
+.env
+__pycache__/
+*.pyc
+.DS_Store

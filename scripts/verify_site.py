@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Static integrity, security, accessibility, performance, and stealth verifier for alphasort."""
+"""Static integrity, security, accessibility, performance, NDA vault, and stealth verifier for alphasort."""
 from __future__ import annotations
 
 import hashlib
 import json
+import math
 import re
 import shutil
 import subprocess
@@ -42,6 +43,11 @@ EXPECTED_VERTICALS = [
     "SparseFlux", "KineticVeto", "FlowDeconflict", "GridGuard", "SliceCancel",
 ]
 
+VERTICAL_SLUGS = [
+    "zeroghost", "vetowall", "clearcausal", "voltmesh", "neuropulse",
+    "sparseflux", "kineticveto", "flowdeconflict", "gridguard", "slicecancel",
+]
+
 
 class PageAuditParser(HTMLParser):
     def __init__(self) -> None:
@@ -59,6 +65,8 @@ class PageAuditParser(HTMLParser):
         self.imgs: list[dict[str, str]] = []
         self.inline_scripts: list[tuple[str | None, str]] = []
         self.has_csp = False
+        self.robots_meta = ""
+        self.body_vertical = ""
         self._in_script = False
         self._script_type: str | None = None
         self._script_has_src = False
@@ -69,6 +77,10 @@ class PageAuditParser(HTMLParser):
 
         if tag == "meta" and amap.get("http-equiv", "").lower() == "content-security-policy":
             self.has_csp = True
+        if tag == "meta" and amap.get("name", "").lower() == "robots":
+            self.robots_meta = amap.get("content", "").lower()
+        if tag == "body" and "data-vertical" in amap:
+            self.body_vertical = amap["data-vertical"]
 
         if "id" in amap and amap["id"]:
             ident = amap["id"]
@@ -150,11 +162,30 @@ def resolve_local(url: str, page_path: Path) -> Path:
     if not p or p == "/":
         return (ROOT / "index.html").resolve()
     if p.startswith("/"):
-        return (ROOT / p.lstrip("/")).resolve()
-    return (page_path.parent / p).resolve()
+        target = (ROOT / p.lstrip("/")).resolve()
+    else:
+        target = (page_path.parent / p).resolve()
+    if target.is_dir():
+        return (target / "index.html").resolve()
+    return target
 
 
-def audit_html(path: Path, errors: list[str]) -> None:
+def shannon_entropy(data: bytes) -> float:
+    if not data:
+        return 0.0
+    counts = [0] * 256
+    for b in data:
+        counts[b] += 1
+    n = len(data)
+    ent = 0.0
+    for c in counts:
+        if c:
+            p = c / n
+            ent -= p * math.log2(p)
+    return ent
+
+
+def audit_html(path: Path, errors: list[str], expected_vertical: str | None = None) -> None:
     rel_name = str(path.relative_to(ROOT))
     text = path.read_text(encoding="utf-8")
     p = PageAuditParser()
@@ -170,6 +201,12 @@ def audit_html(path: Path, errors: list[str]) -> None:
         errors.append(f"{rel_name}: inline event handler(s) forbidden by CSP: {p.inline_handlers}")
     if p.third_party_assets:
         errors.append(f"{rel_name}: third-party asset URL(s) forbidden: {p.third_party_assets}")
+
+    if expected_vertical is not None:
+        if "noindex" not in p.robots_meta:
+            errors.append(f"{rel_name}: NDA vertical page must include <meta name=\"robots\" content=\"noindex, nofollow\">")
+        if p.body_vertical != expected_vertical:
+            errors.append(f"{rel_name}: expected body data-vertical={expected_vertical!r}, got {p.body_vertical!r}")
 
     for stype, body in p.inline_scripts:
         if stype != "application/ld+json":
@@ -244,9 +281,48 @@ def audit_js(errors: list[str]) -> None:
                 errors.append(f"{jf.name}: node --check failed:\n{res.stderr.strip()}")
 
 
+def audit_nda_vaults(errors: list[str]) -> None:
+    vault_dir = ROOT / "assets" / "vault"
+    keyring_path = vault_dir / "keyring.json"
+    if not keyring_path.exists():
+        errors.append("missing NDA vault keyring: assets/vault/keyring.json")
+    else:
+        try:
+            kr = json.loads(keyring_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            errors.append(f"assets/vault/keyring.json: invalid JSON: {exc}")
+            kr = {}
+        if kr.get("vault_format") != "ASV1" or kr.get("kdf") != "PBKDF2-SHA256":
+            errors.append("assets/vault/keyring.json: unexpected vault_format or kdf")
+        if int(kr.get("iterations", 0)) < 310_000:
+            errors.append("assets/vault/keyring.json: PBKDF2 iterations below OWASP 310,000 minimum")
+        if kr.get("verticals") != VERTICAL_SLUGS:
+            errors.append("assets/vault/keyring.json: verticals list mismatch")
+        kr_raw = keyring_path.read_text(encoding="utf-8")
+        if "AS-NDA-" in kr_raw:
+            errors.append("assets/vault/keyring.json: raw NDA token leaked in public keyring!")
+
+    for slug in VERTICAL_SLUGS:
+        vp = vault_dir / f"{slug}.vault"
+        if not vp.exists():
+            errors.append(f"missing encrypted NDA vault: assets/vault/{slug}.vault")
+            continue
+        vbytes = vp.read_bytes()
+        if len(vbytes) < 1024 or vbytes[:4] != b"ASV1":
+            errors.append(f"assets/vault/{slug}.vault: invalid ASV1 header or truncated file")
+            continue
+        if b"\x00asm" in vbytes:
+            errors.append(f"assets/vault/{slug}.vault: unencrypted WebAssembly header detected!")
+        if slug.encode("utf-8") in vbytes:
+            errors.append(f"assets/vault/{slug}.vault: plaintext vertical slug detected inside vault!")
+        ent = shannon_entropy(vbytes[20:])
+        if ent < 7.85:
+            errors.append(f"assets/vault/{slug}.vault: ciphertext entropy too low ({ent:.3f} bits/B)")
+
+
 def audit_stealth_and_budget(errors: list[str]) -> None:
     token_re = re.compile(r"[a-z0-9][a-z0-9_-]{1,31}")
-    scan_exts = {".html", ".css", ".js", ".svg", ".xml", ".txt", ".md", ".rs"}
+    scan_exts = {".html", ".css", ".js", ".svg", ".xml", ".txt", ".md", ".rs", ".json"}
     for path in sorted(ROOT.rglob("*")):
         if not path.is_file() or ".git" in path.parts or path.name == "verify_site.py":
             continue
@@ -264,7 +340,7 @@ def audit_stealth_and_budget(errors: list[str]) -> None:
         if vname not in index_text:
             errors.append(f"index.html: missing expected vertical {vname}")
 
-    # Validate WebAssembly binary header & size budget (<= 12 KB raw)
+    # Validate public WebAssembly field binary header & size budget (<= 12 KB raw)
     wasm_path = ROOT / "assets" / "wasm" / "field.wasm"
     if not wasm_path.exists():
         errors.append("missing WebAssembly binary: assets/wasm/field.wasm")
@@ -275,7 +351,12 @@ def audit_stealth_and_budget(errors: list[str]) -> None:
         if len(wbytes) > 12_288:
             errors.append(f"assets/wasm/field.wasm exceeds 12 KB budget ({len(wbytes)} bytes)")
 
-    # Performance budget check: core render payload (HTML + CSS + JS + SVG + WASM) <= 110 KB (~21 KB gzipped)
+    # Confirm robots.txt blocks crawling NDA vertical portals and encrypted vaults
+    robots_txt = (ROOT / "robots.txt").read_text(encoding="utf-8")
+    if "Disallow: /verticals/" not in robots_txt or "Disallow: /assets/vault/" not in robots_txt:
+        errors.append("robots.txt: must Disallow /verticals/ and /assets/vault/")
+
+    # Performance budget check: landing page core render payload <= 110 KB (~21 KB gzipped)
     core_files = [
         ROOT / "index.html",
         ROOT / "css" / "fonts.css",
@@ -297,7 +378,9 @@ def main() -> int:
         "index.html", "404.html", "CNAME", ".nojekyll", "robots.txt", "sitemap.xml", "keybase.txt",
         "assets/img/logo-mark.svg", "assets/img/favicon.svg", "assets/img/og-card.jpg",
         "assets/wasm/field.wasm", "wasm/field.rs",
-    ]
+        "css/vertical.css", "js/nda-vault.js", "js/vertical-app.js", "assets/vault/keyring.json",
+    ] + [f"verticals/{s}/index.html" for s in VERTICAL_SLUGS] + [f"assets/vault/{s}.vault" for s in VERTICAL_SLUGS]
+
     for name in required:
         if not (ROOT / name).exists():
             errors.append(f"missing required site file: {name}")
@@ -306,12 +389,16 @@ def main() -> int:
     if cname != "www.alphasort.com":
         errors.append(f"unexpected CNAME content: {cname!r}")
 
-    html_pages = [ROOT / "index.html", ROOT / "404.html"]
-    for page in html_pages:
-        audit_html(page, errors)
+    audit_html(ROOT / "index.html", errors)
+    audit_html(ROOT / "404.html", errors)
+    for slug in VERTICAL_SLUGS:
+        vpage = ROOT / "verticals" / slug / "index.html"
+        if vpage.exists():
+            audit_html(vpage, errors, expected_vertical=slug)
 
     audit_css(errors)
     audit_js(errors)
+    audit_nda_vaults(errors)
     audit_stealth_and_budget(errors)
 
     if errors:
@@ -324,7 +411,11 @@ def main() -> int:
         (ROOT / p).stat().st_size
         for p in ("index.html", "css/fonts.css", "css/styles.css", "js/config.js", "js/app.js", "assets/img/logo-mark.svg", "assets/wasm/field.wasm")
     ) / 1024.0
-    print(f"alphasort stealth site verification OK: 2 HTML pages, 10/10 verticals, WASM field engine OK, {core_kb:.1f} KB core payload, CSP/ARIA/OPSEC clean")
+    print(
+        f"alphasort stealth site verification OK: 12 HTML pages (10/10 NDA vertical WASM vaults, "
+        f"ASV1 AES-256-GCM entropy > 7.85), WASM field engine OK, {core_kb:.1f} KB landing core payload, "
+        f"CSP/ARIA/OPSEC clean"
+    )
     return 0
 
 
