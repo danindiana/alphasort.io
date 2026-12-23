@@ -775,6 +775,102 @@ html[data-theme="light"] .tel-leg {
   background: #ef4444;
 }
 
+/* Site-Sizing & Coupled Thermal Calculator (WASM) */
+.sz-shell {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  overflow: hidden;
+  margin-bottom: 32px;
+}
+
+.sz-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border-hairline);
+  background: var(--bg-card-soft);
+}
+
+.sz-select-bar {
+  display: grid;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 18px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.sz-canvas {
+  display: block;
+  width: 100%;
+  height: 280px;
+}
+
+.status-badge-warn {
+  border-color: rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.14);
+  color: #fbbf24;
+}
+
+.status-badge-fail {
+  border-color: rgba(248, 113, 113, 0.55);
+  background: rgba(248, 113, 113, 0.14);
+  color: #f87171;
+}
+
+/* Portfolio Executive Data Room Styles */
+.port-canvas {
+  display: block;
+  width: 100%;
+  height: 360px;
+}
+
+.port-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.port-vcard {
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-card-soft);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.port-vcard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.port-vcard h3 {
+  margin: 4px 0 4px;
+  font-size: 1.08rem;
+}
+
+.port-vcard p {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.port-vstats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--accent-cyan);
+}
+
 /* Deep-Dive Briefing Tabs */
 .brief-tabs {
   border-radius: var(--radius-lg);
@@ -1029,6 +1125,9 @@ html[data-theme="light"] .status-badge {
   .sim-controls,
   .sil-controls,
   .tp-controls,
+  .sz-controls,
+  .sz-select-bar,
+  .port-grid,
   .sil-compare-strip,
   .sil-pillars-grid,
   .telemetry-grid,
@@ -1047,6 +1146,28 @@ html[data-theme="light"] .status-badge {
   }
   .tp-canvas {
     height: 500px;
+  }
+}
+
+@media print {
+  .bg-canvas,
+  .site-header,
+  .nda-session-actions,
+  .v-switcher,
+  .sim-controls,
+  .sil-controls,
+  .tp-controls,
+  .sz-controls,
+  .sz-select-bar,
+  .site-footer {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0b1220 !important;
+  }
+  .brief-panel[hidden] {
+    display: block !important;
   }
 }
 

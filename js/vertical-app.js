@@ -1473,6 +1473,302 @@
       setTp("tpKpiOvhSub", `0 drops on target · ${dropped} legacy contention stalls`);
     };
 
+    // Site-Sizing, 3-Year TCO & 2-Node Coupled Thermal Calculator Setup
+    const szCanvas = document.getElementById("szCanvas");
+    const szCtx = szCanvas ? szCanvas.getContext("2d") : null;
+    const hasSzWasm = Boolean(
+      sil &&
+      szCtx &&
+      typeof wasm.sz_compute === "function" &&
+      typeof wasm.sz_metrics_ptr === "function" &&
+      typeof wasm.sz_therm_ptr === "function"
+    );
+
+    let szw = 960;
+    let szh = 280;
+    const fitSzCanvas = () => {
+      if (!szCanvas || !szCtx) return;
+      const rect = szCanvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      szw = Math.max(320, Math.floor(rect.width || 960));
+      szh = Math.max(240, Math.floor(rect.height || 280));
+      szCanvas.width = Math.floor(szw * dpr);
+      szCanvas.height = Math.floor(szh * dpr);
+      szCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    let szSites = 5;
+    let szPue = 1.35;
+    let szAmb = 27;
+    let szKwh = 0.14;
+    let szTierIdx = 1;
+    let szIncIdx = 0;
+
+    const szMetricOff = hasSzWasm ? (wasm.sz_metrics_ptr() >>> 2) : 0;
+    const szThermOff = hasSzWasm ? (wasm.sz_therm_ptr() >>> 2) : 0;
+    const szThermLen = hasSzWasm ? wasm.sz_therm_len() : 0;
+
+    const paintSizing = () => {
+      if (!hasSzWasm || !szCtx) return;
+      wasm.sz_compute(szSites, szPue, szAmb, szKwh, szTierIdx, szIncIdx);
+      const f32 = new Float32Array(mem.buffer);
+      const isLight = prefs.theme === "light";
+
+      const fmtMoney = (v) => {
+        const av = Math.abs(v);
+        const sign = v < 0 ? "-" : "";
+        if (av >= 1000000) return `${sign}$${(av / 1000000).toFixed(2)}M`;
+        if (av >= 1000) return `${sign}$${Math.round(av / 1000).toLocaleString("en-US")}K`;
+        return `${sign}$${Math.round(av)}`;
+      };
+
+      const setSz = (id, txt) => {
+        const node = document.getElementById(id);
+        if (node) node.textContent = txt;
+      };
+
+      const cutPct = f32[szMetricOff + 8];
+      const mwhSaved = f32[szMetricOff + 9];
+      const tonsSaved = f32[szMetricOff + 11];
+      const co2Saved = f32[szMetricOff + 12];
+      const usdSaved = f32[szMetricOff + 13];
+      const tt3yr = f32[szMetricOff + 14];
+      const inc3yr = f32[szMetricOff + 15];
+      const ratio = f32[szMetricOff + 16];
+      const payback = f32[szMetricOff + 17];
+      const ttPeak = f32[szMetricOff + 18];
+      const incPeak = f32[szMetricOff + 19];
+      const tMax = f32[szMetricOff + 20];
+      const headroom = f32[szMetricOff + 21];
+      const ashStatus = Math.round(f32[szMetricOff + 22]);
+      const netSav = f32[szMetricOff + 23];
+
+      setSz("szKpiTco", `${ratio.toFixed(2)}× (${fmtMoney(tt3yr)})`);
+      setSz("szKpiTcoSub", `vs. ${fmtMoney(inc3yr)} incumbent (${szSites} site${szSites > 1 ? "s" : ""})`);
+      setSz("szKpiPayback", `${payback.toFixed(1)} mo`);
+      setSz("szKpiPaybackSub", netSav >= 0 ? `Net 3-yr savings: ${fmtMoney(netSav)}` : `3-yr delta: ${fmtMoney(netSav)} (efficiency ROI)`);
+      setSz("szKpiPower", cutPct >= 0 ? `-${Math.round(cutPct)}% (${mwhSaved.toFixed(1)} MWh/yr)` : `Multi-Zone (${mwhSaved.toFixed(1)} MWh/yr)`);
+      setSz("szKpiPowerSub", `${fmtMoney(usdSaved)}/yr power · ${co2Saved.toFixed(1)} tCO2e/yr`);
+      setSz("szKpiThermal", `${ttPeak.toFixed(1)} °C / ${tMax.toFixed(0)} °C`);
+      setSz("szKpiThermalSub", `+${headroom.toFixed(1)} °C headroom · ${tonsSaved.toFixed(2)} cooling tons saved`);
+
+      const badge = document.getElementById("szAshraeBadge");
+      if (badge) {
+        if (ashStatus === 2) {
+          badge.textContent = `ASHRAE DERATE (${ttPeak.toFixed(1)}°C > ${tMax.toFixed(0)}°C)`;
+          badge.className = "status-badge status-badge-fail";
+        } else if (ashStatus === 1) {
+          badge.textContent = `ASHRAE CAUTION (+${headroom.toFixed(1)}°C margin)`;
+          badge.className = "status-badge status-badge-warn";
+        } else {
+          badge.textContent = `ASHRAE PASS (+${headroom.toFixed(1)}°C headroom)`;
+          badge.className = "status-badge";
+        }
+      }
+
+      // Draw 2-Node Coupled Thermal Step-Response Canvas
+      szCtx.clearRect(0, 0, szw, szh);
+      szCtx.fillStyle = isLight ? "rgba(248, 250, 252, 0.96)" : "rgba(5, 10, 19, 0.96)";
+      szCtx.fillRect(0, 0, szw, szh);
+
+      const padL = 52;
+      const padR = 20;
+      const padT = 34;
+      const padB = 34;
+      const gw = Math.max(120, szw - padL - padR);
+      const gh = Math.max(80, szh - padT - padB);
+
+      const curTier = (sil.tt_tiers || [])[szTierIdx] || {};
+      const curInc = (sil.incumbents || [])[szIncIdx] || {};
+
+      szCtx.font = "600 10.5px 'JetBrains Mono', monospace";
+      szCtx.fillStyle = isLight ? "#334155" : "#cbd5e1";
+      szCtx.fillText(
+        `2-NODE COUPLED THERMAL STEP RESPONSE (AMBIENT ${szAmb}°C · 112% BURST) · CYAN=${curTier.name || "TARGET"} · RED=${curInc.arch_tag || "INCUMBENT"}`,
+        14,
+        20
+      );
+
+      let maxC = Math.max(tMax + 10, incPeak + 8, ttPeak + 8, 95);
+      const minC = Math.max(10, szAmb - 4);
+      const mapY = (c) => padT + gh - ((c - minC) / Math.max(1, maxC - minC)) * gh;
+
+      // Grid lines
+      szCtx.strokeStyle = isLight ? "rgba(15, 23, 42, 0.08)" : "rgba(148, 163, 184, 0.12)";
+      szCtx.lineWidth = 1;
+      for (let g = 0; g <= 4; g += 1) {
+        const cVal = minC + ((maxC - minC) * g) / 4;
+        const y = mapY(cVal);
+        szCtx.beginPath();
+        szCtx.moveTo(padL, y);
+        szCtx.lineTo(padL + gw, y);
+        szCtx.stroke();
+        szCtx.font = "500 9.5px 'JetBrains Mono', monospace";
+        szCtx.fillStyle = isLight ? "#64748b" : "#94a3b8";
+        szCtx.textAlign = "right";
+        szCtx.fillText(`${Math.round(cVal)}°C`, padL - 6, y + 3);
+      }
+      szCtx.textAlign = "left";
+
+      // T_max thermal ceiling dashed line
+      const yMax = mapY(tMax);
+      szCtx.save();
+      szCtx.strokeStyle = "#f59e0b";
+      szCtx.setLineDash([5, 4]);
+      szCtx.lineWidth = 1.4;
+      szCtx.beginPath();
+      szCtx.moveTo(padL, yMax);
+      szCtx.lineTo(padL + gw, yMax);
+      szCtx.stroke();
+      szCtx.font = "600 9.5px 'JetBrains Mono', monospace";
+      szCtx.fillStyle = "#f59e0b";
+      szCtx.fillText(`T_max ${tMax.toFixed(0)}°C`, padL + 6, yMax - 5);
+      szCtx.restore();
+
+      const steps = Math.max(1, szThermLen - 1);
+      const plotTrace = (colIdx, color, lw) => {
+        szCtx.strokeStyle = color;
+        szCtx.lineWidth = lw;
+        szCtx.beginPath();
+        for (let i = 0; i < szThermLen; i += 1) {
+          const o = szThermOff + i * 4;
+          const x = padL + (i / steps) * gw;
+          const y = mapY(f32[o + colIdx]);
+          if (i === 0) szCtx.moveTo(x, y);
+          else szCtx.lineTo(x, y);
+        }
+        szCtx.stroke();
+      };
+      plotTrace(2, isLight ? "#dc2626" : "#f87171", 2.0);
+      plotTrace(1, isLight ? "#0284c7" : "#00e5ff", 2.6);
+
+      // X-axis time labels (0s .. 600s)
+      szCtx.font = "500 9.5px 'JetBrains Mono', monospace";
+      szCtx.fillStyle = isLight ? "#64748b" : "#94a3b8";
+      szCtx.textAlign = "center";
+      [0, 150, 300, 450, 600].forEach((sec) => {
+        const x = padL + (sec / 600) * gw;
+        szCtx.fillText(`${sec}s`, x, padT + gh + 16);
+      });
+      szCtx.textAlign = "left";
+
+      if (meta && meta.watermark) {
+        szCtx.font = "600 9.5px 'JetBrains Mono', monospace";
+        szCtx.fillStyle = isLight ? "rgba(15, 23, 42, 0.24)" : "rgba(148, 163, 184, 0.24)";
+        szCtx.textAlign = "right";
+        szCtx.fillText(meta.watermark, szw - 12, padT + gh - 6);
+        szCtx.textAlign = "left";
+      }
+    };
+
+    if (hasSzWasm) {
+      fitSzCanvas();
+      const wireSlider = (id, valId, initVal, fmt, onChange) => {
+        const inp = document.getElementById(id);
+        const out = document.getElementById(valId);
+        if (!inp) return;
+        inp.value = String(initVal);
+        if (out) out.textContent = fmt(initVal);
+        inp.oninput = () => {
+          const v = Number(inp.value);
+          if (out) out.textContent = fmt(v);
+          onChange(v);
+          paintSizing();
+        };
+      };
+      wireSlider("szSitesSlider", "szSitesVal", szSites, (v) => `${v} site${v > 1 ? "s" : ""}`, (v) => { szSites = v; });
+      wireSlider("szPueSlider", "szPueVal", szPue, (v) => v.toFixed(2), (v) => { szPue = v; });
+      wireSlider("szAmbSlider", "szAmbVal", szAmb, (v) => `${v} °C`, (v) => { szAmb = v; });
+      wireSlider("szKwhSlider", "szKwhVal", szKwh, (v) => `$${v.toFixed(2)}`, (v) => { szKwh = v; });
+
+      const szTierBox = document.getElementById("szTierBtns");
+      if (szTierBox) {
+        clearChildren(szTierBox);
+        (sil.tt_tiers || []).forEach((tier, idx) => {
+          const b = el("button", idx === szTierIdx ? "ctrl-btn is-active" : "ctrl-btn", tier.name);
+          b.type = "button";
+          b.onclick = () => {
+            szTierIdx = idx;
+            szTierBox.querySelectorAll("button").forEach((o) => o.classList.remove("is-active"));
+            b.classList.add("is-active");
+            paintSizing();
+          };
+          szTierBox.appendChild(b);
+        });
+      }
+
+      const szIncBox = document.getElementById("szIncBtns");
+      if (szIncBox) {
+        clearChildren(szIncBox);
+        (sil.incumbents || []).forEach((inc, idx) => {
+          const b = el("button", idx === szIncIdx ? "ctrl-btn is-active" : "ctrl-btn", inc.name);
+          b.type = "button";
+          b.onclick = () => {
+            szIncIdx = idx;
+            szIncBox.querySelectorAll("button").forEach((o) => o.classList.remove("is-active"));
+            b.classList.add("is-active");
+            paintSizing();
+          };
+          szIncBox.appendChild(b);
+        });
+      }
+
+      paintSizing();
+    }
+
+    // Watermarked NDA Executive Summary Export (.md) & Print/PDF
+    const exportBtn = document.getElementById("exportBriefBtn");
+    if (exportBtn) {
+      exportBtn.onclick = () => {
+        const f32 = new Float32Array(mem.buffer);
+        const curTier = sil && sil.tt_tiers ? sil.tt_tiers[szTierIdx] : {};
+        const curInc = sil && sil.incumbents ? sil.incumbents[szIncIdx] : {};
+        const lines = [
+          `# alphasort Confidential NDA Briefing — ${briefing.name} (${briefing.sector})`,
+          "",
+          `> **WATERMARK:** ${meta.watermark || meta.nda_id}`,
+          `> **NDA ID:** ${meta.nda_id} | **Licensee:** ${meta.licensee} | **Expires:** ${meta.expires_at}`,
+          `> **Generated:** ${new Date().toISOString()}`,
+          "",
+          "## 1. Executive Summary",
+          briefing.tagline || "",
+          "",
+          "## 2. Site-Sizing, 3-Year TCO & ASHRAE Thermal Snapshot (Rust WASM 2-Node ODE)",
+          `- **Target Tier:** ${curTier.name || "Target"} (${szSites} sites, PUE ${szPue.toFixed(2)}, Ambient ${szAmb}°C, $${szKwh.toFixed(2)}/kWh)`,
+          `- **Incumbent Baseline:** ${curInc.name || "Incumbent"}`,
+          `- **3-Year All-In TCO:** $${Math.round(f32[szMetricOff + 14]).toLocaleString("en-US")} vs. $${Math.round(f32[szMetricOff + 15]).toLocaleString("en-US")} (${f32[szMetricOff + 16].toFixed(2)}x, Payback ${f32[szMetricOff + 17].toFixed(1)} mo)`,
+          `- **Facility Power Reduction:** ${f32[szMetricOff + 8].toFixed(1)}% (${f32[szMetricOff + 9].toFixed(2)} MWh/yr, ${f32[szMetricOff + 12].toFixed(2)} tCO2e/yr, ${f32[szMetricOff + 11].toFixed(2)} cooling tons)`,
+          `- **Transient Peak Junction Temp:** ${f32[szMetricOff + 18].toFixed(1)}°C / ${f32[szMetricOff + 20].toFixed(0)}°C (+${f32[szMetricOff + 21].toFixed(1)}°C headroom)`,
+          "",
+          "## 3. Verified Benchmarks",
+          ...(briefing.benchmarks || []).map((b) => `- **${b.label}:** ${b.value} (${b.detail}) [${b.provenance}]`),
+          "",
+          "## 4. Comparison Tiers",
+          ...(briefing.power_comparisons || []).map((c) => `- **${c.tier}** vs. ${c.incumbent}: ${c.tt_w}W vs. ${c.inc_w}W (${c.reduction_pct}%) — ${c.mc_ci}`),
+          ""
+        ];
+        const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `alphasort-${briefing.slug}-${meta.nda_id}.md`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+    }
+
+    const printBtn = document.getElementById("printBriefBtn");
+    if (printBtn) {
+      printBtn.onclick = () => window.print();
+    }
+
+    const hubBtn = document.getElementById("portfolioHubBtn");
+    if (hubBtn) {
+      hubBtn.hidden = !(Array.isArray(meta.scopes) && meta.scopes.includes("portfolio"));
+    }
+
     const updateDomTelemetry = (f32) => {
       const legDef = Math.round(f32[tOff + 2]);
       const asDef = Math.round(f32[tOff + 3]);
@@ -1873,13 +2169,17 @@
       paintThroughput(f32, isLight);
     };
 
-    repaintSimOnce = paintAll;
+    repaintSimOnce = () => {
+      paintAll();
+      if (hasSzWasm) paintSizing();
+    };
 
     // Single unified resize handler cleaned up automatically in stopSimulation()
     activeResizeHandler = () => {
       fitCanvas();
       if (hasSilWasm) fitSilCanvas();
       if (hasTpWasm) fitTpCanvas();
+      if (hasSzWasm) fitSzCanvas();
       if (repaintSimOnce) repaintSimOnce();
     };
     window.addEventListener("resize", activeResizeHandler, { passive: true });

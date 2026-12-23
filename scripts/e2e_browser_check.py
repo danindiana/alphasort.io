@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Headless Chromium E2E verification for alphasort static site & NDA WebAssembly portals.
+
+Runs in GitHub Actions (Playwright + Chromium) against a local loopback server
+(127.0.0.1 is a W3C Secure Context so Web Crypto and WebAssembly execute live).
+"""
+from __future__ import annotations
+
+import functools
+import http.server
+import os
+import socketserver
+import sys
+import threading
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, format: str, *args: object) -> None:
+        return
+
+
+def start_static_server() -> tuple[socketserver.TCPServer, int]:
+    handler = functools.partial(QuietHandler, directory=str(ROOT))
+    socketserver.TCPServer.allow_reuse_address = True
+    httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    port = httpd.server_address[1]
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    return httpd, port
+
+
+def canvas_has_pixels(page, selector: str) -> bool:
+    return bool(
+        page.evaluate(
+            """(sel) => {
+                const c = document.querySelector(sel);
+                if (!c || c.width < 10 || c.height < 10) return false;
+                const ctx = c.getContext('2d');
+                if (!ctx) return false;
+                const d = ctx.getImageData(0, 0, c.width, c.height).data;
+                let nonZero = 0;
+                for (let i = 3; i < d.length; i += 16) {
+                    if (d[i] > 0) nonZero += 1;
+                    if (nonZero > 40) return true;
+                }
+                return false;
+            }""",
+            selector,
+        )
+    )
+
+
+def run_e2e() -> int:
+    httpd, port = start_static_server()
+    base = f"http://127.0.0.1:{port}"
+    errors: list[str] = []
+    test_token = os.environ.get("E2E_NDA_TEST_TOKEN", "").strip()
+
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context(viewport={"width": 1280, "height": 840})
+            page = context.new_page()
+
+            console_errs: list[str] = []
+            page_errs: list[str] = []
+            failed_reqs: list[str] = []
+
+            page.on(
+                "console",
+                lambda msg: console_errs.append(f"[{msg.type}] {msg.text}")
+                if msg.type == "error"
+                else None,
+            )
+            page.on("pageerror", lambda err: page_errs.append(str(err)))
+            page.on(
+                "response",
+                lambda res: failed_reqs.append(f"HTTP {res.status} {res.url}")
+                if res.status >= 400 and not res.url.endswith("/favicon.ico")
+                else None,
+            )
+
+            def assert_clean(label: str) -> None:
+                if console_errs:
+                    errors.append(f"{label}: console errors: {console_errs}")
+                    console_errs.clear()
+                if page_errs:
+                    errors.append(f"{label}: page errors: {page_errs}")
+                    page_errs.clear()
+                if failed_reqs:
+                    errors.append(f"{label}: failed requests: {failed_reqs}")
+                    failed_reqs.clear()
+
+            # 1. Landing page: WASM field canvas, theme toggle, field controls, vertical filters
+            page.goto(f"{base}/", wait_until="networkidle")
+            page.wait_for_timeout(450)
+            if not canvas_has_pixels(page, "#bgCanvas"):
+                errors.append("landing: #bgCanvas rendered blank")
+
+            page.click("#themeToggleBtn")
+            if page.get_attribute("html", "data-theme") != "light":
+                errors.append("landing: theme toggle failed to switch to light mode")
+            page.click("#themeToggleBtn")
+            if page.get_attribute("html", "data-theme") != "dark":
+                errors.append("landing: theme toggle failed to switch back to dark mode")
+
+            page.click("#fxToggleBtn")
+            if page.locator("#fxPanel").is_hidden():
+                errors.append("landing: #fxPanel failed to open")
+            page.click("#fxCloseBtn")
+
+            page.click('button[data-filter="finance"]')
+            cnt_txt = page.locator("#verticalCount").inner_text()
+            if "2 of 10" not in cnt_txt:
+                errors.append(f"landing: unexpected finance filter count: {cnt_txt!r}")
+            page.click('button[data-filter="all"]')
+            assert_clean("landing")
+
+            # Mobile viewport overflow check
+            page.set_viewport_size({"width": 390, "height": 844})
+            page.wait_for_timeout(150)
+            overflow = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            if overflow > 4:
+                errors.append(f"landing mobile (390px): horizontal overflow of {overflow}px")
+            page.set_viewport_size({"width": 1280, "height": 840})
+
+            # 2. Executive Data Room locked gate + invalid token rejection
+            page.goto(f"{base}/verticals/", wait_until="networkidle")
+            page.fill("#ndaTokenInput", "AS-NDA-0000-0000-0000-0000-0000-0000")
+            page.click("#ndaUnlockBtn")
+            page.wait_for_selector("#ndaGateStatus.is-error", timeout=8000)
+            if not page.locator("#ndaWorkbench").is_hidden():
+                errors.append("portfolio: workbench became visible on bogus token!")
+            assert_clean("portfolio-locked")
+
+            # 3. Representative NDA vertical pages locked gate + invalid token rejection
+            for slug in ("zeroghost", "vetowall", "neuropulse", "slicecancel"):
+                page.goto(f"{base}/verticals/{slug}/", wait_until="networkidle")
+                page.fill("#ndaTokenInput", "AS-NDA-0000-0000-0000-0000-0000-0000")
+                page.click("#ndaUnlockBtn")
+                page.wait_for_selector("#ndaGateStatus.is-error", timeout=8000)
+                if not page.locator("#ndaWorkbench").is_hidden():
+                    errors.append(f"{slug}: workbench became visible on bogus token!")
+                assert_clean(f"vertical-locked-{slug}")
+
+            # 4. Optional full authenticated Web Crypto + WASM unlock check (when env token provided)
+            if test_token:
+                page.goto(f"{base}/verticals/", wait_until="networkidle")
+                page.fill("#ndaTokenInput", test_token)
+                page.click("#ndaUnlockBtn")
+                page.wait_for_selector("#ndaWorkbench:not([hidden])", timeout=15000)
+                page.wait_for_timeout(350)
+                if not canvas_has_pixels(page, "#portCanvas"):
+                    errors.append("portfolio-unlocked: #portCanvas rendered blank")
+                page.click("#portSeriesABtn")
+                page.click("#lockSessionBtn")
+                if not page.locator("#ndaWorkbench").is_hidden():
+                    errors.append("portfolio-unlocked: lock button did not hide workbench")
+                assert_clean("portfolio-unlocked")
+
+                page.goto(f"{base}/verticals/zeroghost/", wait_until="networkidle")
+                page.fill("#ndaTokenInput", test_token)
+                page.click("#ndaUnlockBtn")
+                page.wait_for_selector("#ndaWorkbench:not([hidden])", timeout=15000)
+                page.wait_for_timeout(600)
+                for cid in ("#simCanvas", "#silCanvas", "#tpCanvas", "#szCanvas"):
+                    if not canvas_has_pixels(page, cid):
+                        errors.append(f"zeroghost-unlocked: canvas {cid} rendered blank")
+                page.click("#lockSessionBtn")
+                assert_clean("zeroghost-unlocked")
+
+            browser.close()
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+    if errors:
+        print(f"BROWSER E2E FAILED ({len(errors)} error(s)):", file=sys.stderr)
+        for e in errors:
+            print(f"  - {e}", file=sys.stderr)
+        return 1
+
+    mode = "full authenticated WASM + locked gate" if test_token else "public WASM + locked NDA gates"
+    print(f"BROWSER E2E OK ({mode}): 0 console errors, 0 page errors, 0 CSP/network failures, responsive mobile verified.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_e2e())

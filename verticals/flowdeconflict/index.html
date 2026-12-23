@@ -10,9 +10,9 @@
   <meta name="theme-color" content="#05070b" />
   <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
-  <link rel="stylesheet" href="../../css/fonts.css?v=2.7.0" />
-  <link rel="stylesheet" href="../../css/styles.css?v=2.7.0" />
-  <link rel="stylesheet" href="../../css/vertical.css?v=2.7.0" />
+  <link rel="stylesheet" href="../../css/fonts.css?v=2.9.0" />
+  <link rel="stylesheet" href="../../css/styles.css?v=2.9.0" />
+  <link rel="stylesheet" href="../../css/vertical.css?v=2.9.0" />
 </head>
 <body id="top" data-vertical="flowdeconflict" data-vertical-idx="08">
   <canvas class="bg-canvas" id="bgCanvas" aria-hidden="true"></canvas>
@@ -146,6 +146,9 @@
         <div class="nda-session-bar">
           <div class="nda-session-meta" id="ndaSessionMeta"></div>
           <div class="nda-session-actions">
+            <a class="btn btn-secondary btn-sm" id="portfolioHubBtn" href="../index.html">Portfolio Data Room</a>
+            <button class="btn btn-secondary btn-sm" id="exportBriefBtn" type="button">Export Summary (.md)</button>
+            <button class="btn btn-secondary btn-sm" id="printBriefBtn" type="button">Print / PDF</button>
             <button class="btn btn-secondary btn-sm" id="lockSessionBtn" type="button">Lock &amp; Purge Session</button>
           </div>
         </div>
@@ -362,6 +365,87 @@
           </div>
         </section>
 
+        <section class="sz-shell" aria-labelledby="szHeading">
+          <div class="sim-topbar">
+            <div class="sim-title-group">
+              <span class="sim-title" id="szHeading">Site Sizing, 3-Year TCO &amp; ASHRAE Thermal Calculator · Live Rust WebAssembly (2-Node ODE)</span>
+            </div>
+            <div class="ctrl-btn-row">
+              <span class="status-badge" id="szAshraeBadge">ASHRAE PASS</span>
+            </div>
+          </div>
+
+          <div class="sz-controls">
+            <div class="ctrl-slider-row">
+              <div class="ctrl-slider-head">
+                <label for="szSitesSlider">Deployment Sites</label>
+                <span class="ctrl-slider-val" id="szSitesVal">5 sites</span>
+              </div>
+              <input id="szSitesSlider" type="range" min="1" max="50" step="1" value="5" />
+            </div>
+
+            <div class="ctrl-slider-row">
+              <div class="ctrl-slider-head">
+                <label for="szPueSlider">Facility PUE</label>
+                <span class="ctrl-slider-val" id="szPueVal">1.35</span>
+              </div>
+              <input id="szPueSlider" type="range" min="1.10" max="1.65" step="0.05" value="1.35" />
+            </div>
+
+            <div class="ctrl-slider-row">
+              <div class="ctrl-slider-head">
+                <label for="szAmbSlider">Ambient Intake Temp (ASHRAE A1–A4)</label>
+                <span class="ctrl-slider-val" id="szAmbVal">27 °C</span>
+              </div>
+              <input id="szAmbSlider" type="range" min="18" max="45" step="1" value="27" />
+            </div>
+
+            <div class="ctrl-slider-row">
+              <div class="ctrl-slider-head">
+                <label for="szKwhSlider">Electricity Rate ($/kWh)</label>
+                <span class="ctrl-slider-val" id="szKwhVal">$0.14</span>
+              </div>
+              <input id="szKwhSlider" type="range" min="0.06" max="0.35" step="0.01" value="0.14" />
+            </div>
+          </div>
+
+          <div class="sz-select-bar">
+            <div class="ctrl-group">
+              <div class="ctrl-heading">Target Hardware Tier</div>
+              <div class="ctrl-btn-row" id="szTierBtns"></div>
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-heading">Incumbent Baseline</div>
+              <div class="ctrl-btn-row" id="szIncBtns"></div>
+            </div>
+          </div>
+
+          <div class="sim-canvas-wrap">
+            <canvas class="sz-canvas" id="szCanvas" aria-label="Rust WebAssembly 2-node coupled transient thermal step-response curve comparing target junction temperature against incumbent and ASHRAE thermal ceiling"></canvas>
+          </div>
+
+          <div class="sil-details">
+            <div class="econ-summary-grid" aria-label="Site sizing economic and thermal outputs">
+              <div class="econ-tile">
+                <div class="econ-tile-val" id="szKpiTco">--</div>
+                <div class="econ-tile-lbl" id="szKpiTcoSub">3-Yr Fleet All-In vs. Incumbent</div>
+              </div>
+              <div class="econ-tile">
+                <div class="econ-tile-val" id="szKpiPayback">--</div>
+                <div class="econ-tile-lbl" id="szKpiPaybackSub">Payback &amp; Net 3-Yr Savings</div>
+              </div>
+              <div class="econ-tile">
+                <div class="econ-tile-val" id="szKpiPower">--</div>
+                <div class="econ-tile-lbl" id="szKpiPowerSub">Annual Energy &amp; Utility Cost Saved</div>
+              </div>
+              <div class="econ-tile">
+                <div class="econ-tile-val" id="szKpiThermal">--</div>
+                <div class="econ-tile-lbl" id="szKpiThermalSub">Transient Peak Junction &amp; Cooling Tons Saved</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section class="brief-tabs" aria-label="Proprietary vertical briefing documentation">
           <div class="brief-tablist" role="tablist" aria-label="Briefing sections">
             <button class="brief-tab-btn is-active" id="tabHow" type="button" role="tab" aria-selected="true" aria-controls="panelHow" data-brief-tab="how">01 · How Our Solution Works</button>
@@ -399,8 +483,8 @@
     </div>
   </footer>
 
-  <script src="../../js/config.js?v=2.8.0" defer></script>
-  <script src="../../js/nda-vault.js?v=2.8.0" defer></script>
-  <script src="../../js/vertical-app.js?v=2.8.0" defer></script>
+  <script src="../../js/config.js?v=2.9.0" defer></script>
+  <script src="../../js/nda-vault.js?v=2.9.0" defer></script>
+  <script src="../../js/vertical-app.js?v=2.9.0" defer></script>
 </body>
 </html>

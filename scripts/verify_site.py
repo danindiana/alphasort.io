@@ -48,6 +48,8 @@ VERTICAL_SLUGS = [
     "sparseflux", "kineticveto", "flowdeconflict", "gridguard", "slicecancel",
 ]
 
+ALL_VAULT_SLUGS = VERTICAL_SLUGS + ["portfolio"]
+
 
 class PageAuditParser(HTMLParser):
     def __init__(self) -> None:
@@ -302,7 +304,7 @@ def audit_nda_vaults(errors: list[str]) -> None:
         if "AS-NDA-" in kr_raw:
             errors.append("assets/vault/keyring.json: raw NDA token leaked in public keyring!")
 
-    for slug in VERTICAL_SLUGS:
+    for slug in ALL_VAULT_SLUGS:
         vp = vault_dir / f"{slug}.vault"
         if not vp.exists():
             errors.append(f"missing encrypted NDA vault: assets/vault/{slug}.vault")
@@ -314,7 +316,7 @@ def audit_nda_vaults(errors: list[str]) -> None:
         if b"\x00asm" in vbytes:
             errors.append(f"assets/vault/{slug}.vault: unencrypted WebAssembly header detected!")
         if slug.encode("utf-8") in vbytes:
-            errors.append(f"assets/vault/{slug}.vault: plaintext vertical slug detected inside vault!")
+            errors.append(f"assets/vault/{slug}.vault: plaintext vault slug detected inside vault!")
         ent = shannon_entropy(vbytes[20:])
         if ent < 7.85:
             errors.append(f"assets/vault/{slug}.vault: ciphertext entropy too low ({ent:.3f} bits/B)")
@@ -378,8 +380,9 @@ def main() -> int:
         "index.html", "404.html", "CNAME", ".nojekyll", "robots.txt", "sitemap.xml", "keybase.txt",
         "assets/img/logo-mark.svg", "assets/img/favicon.svg", "assets/img/og-card.jpg",
         "assets/wasm/field.wasm", "wasm/field.rs",
-        "css/vertical.css", "js/nda-vault.js", "js/vertical-app.js", "assets/vault/keyring.json",
-    ] + [f"verticals/{s}/index.html" for s in VERTICAL_SLUGS] + [f"assets/vault/{s}.vault" for s in VERTICAL_SLUGS]
+        "css/vertical.css", "js/nda-vault.js", "js/vertical-app.js", "js/portfolio-app.js",
+        "verticals/index.html", "assets/vault/keyring.json",
+    ] + [f"verticals/{s}/index.html" for s in VERTICAL_SLUGS] + [f"assets/vault/{s}.vault" for s in ALL_VAULT_SLUGS]
 
     for name in required:
         if not (ROOT / name).exists():
@@ -391,6 +394,9 @@ def main() -> int:
 
     audit_html(ROOT / "index.html", errors)
     audit_html(ROOT / "404.html", errors)
+    port_page = ROOT / "verticals" / "index.html"
+    if port_page.exists():
+        audit_html(port_page, errors, expected_vertical="portfolio")
     for slug in VERTICAL_SLUGS:
         vpage = ROOT / "verticals" / slug / "index.html"
         if vpage.exists():
@@ -412,7 +418,7 @@ def main() -> int:
         for p in ("index.html", "css/fonts.css", "css/styles.css", "js/config.js", "js/app.js", "assets/img/logo-mark.svg", "assets/wasm/field.wasm")
     ) / 1024.0
     print(
-        f"alphasort stealth site verification OK: 12 HTML pages (10/10 NDA vertical WASM vaults, "
+        f"alphasort stealth site verification OK: 13 HTML pages (10/10 NDA vertical vaults + Executive Data Room vault, "
         f"ASV1 AES-256-GCM entropy > 7.85), WASM field engine OK, {core_kb:.1f} KB landing core payload, "
         f"CSP/ARIA/OPSEC clean"
     )

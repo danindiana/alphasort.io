@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Executive NDA Data Room — alphasort</title>
+  <meta name="description" content="NDA-authorized executive portfolio data room and 36-month WebAssembly financial model for alphasort." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#05070b" />
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <link rel="stylesheet" href="../css/fonts.css?v=2.9.0" />
+  <link rel="stylesheet" href="../css/styles.css?v=2.9.0" />
+  <link rel="stylesheet" href="../css/vertical.css?v=2.9.0" />
+</head>
+<body id="top" data-vertical="portfolio">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="alphasort home">
+        <img class="brand-mark" src="../assets/img/logo-mark.svg" alt="alphasort electric neuromorphic mark" width="32" height="32" />
+        <span class="brand-name">alphasort</span>
+        <span class="brand-tag">Data Room</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="../index.html#thesis">Thesis</a>
+        <a href="../index.html#verticals">Ten Verticals</a>
+        <a href="../index.html#efficiency">Power &amp; Thermal</a>
+        <a href="../index.html#briefing">Request NDA Token</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Toggle Dark / Light Mode">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <a class="btn btn-secondary btn-sm" href="../index.html">← Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="v-portal-main" id="main">
+    <div class="container">
+      <nav class="v-breadcrumb" aria-label="Breadcrumb">
+        <a href="../index.html">alphasort</a>
+        <span aria-hidden="true">/</span>
+        <span class="v-crumb-cur">Executive NDA Data Room</span>
+      </nav>
+
+      <section class="v-hero" aria-labelledby="portTitle">
+        <div class="v-hero-copy">
+          <div class="v-hero-badges">
+            <span class="v-pill v-pill-accent">10-Vertical Portfolio · Financial &amp; GTM Model</span>
+            <span class="v-pill v-pill-lock" id="ndaStatusPill">NDA Token Required</span>
+          </div>
+          <h1 id="portTitle">Executive NDA Data Room</h1>
+          <p class="v-hero-sub" id="portSubtitle">
+            Consolidated portfolio overview, 36-month WebAssembly financial stress simulator, and direct access to all ten encrypted vertical walkthroughs.
+          </p>
+        </div>
+      </section>
+
+      <!-- Locked Gate -->
+      <section class="nda-gate-section" id="ndaGateSection" aria-labelledby="nda-gate-heading">
+        <div class="nda-gate-grid">
+          <div class="nda-gate-card">
+            <p class="section-kicker">Investor &amp; Executive Access</p>
+            <h2 id="nda-gate-heading">Enter Your Portfolio-Scoped NDA Token</h2>
+            <p class="nda-gate-lead">
+              The consolidated 36-month financial stress engine, unit economics matrix, and aggregate portfolio telemetry
+              are sealed inside an AES-256-GCM encrypted WebAssembly vault.
+            </p>
+            <form id="ndaTokenForm" novalidate>
+              <div class="field">
+                <label for="ndaTokenInput">NDA Authorized Token</label>
+                <div class="token-input-wrap">
+                  <input class="token-input" id="ndaTokenInput" name="token" type="password" autocomplete="off" spellcheck="false" required placeholder="AS-NDA-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" />
+                  <button class="token-vis-btn" id="tokenVisBtn" type="button" aria-pressed="false">Show</button>
+                </div>
+                <p class="token-hint">Requires an all-vertical / executive NDA token. Scoped single-vertical tokens unlock their individual vertical pages directly.</p>
+              </div>
+              <div class="nda-gate-actions">
+                <button class="btn btn-primary" id="ndaUnlockBtn" type="submit">Decrypt Executive Data Room</button>
+                <a class="btn btn-secondary" href="../index.html#briefing">Request NDA Access</a>
+              </div>
+              <div class="nda-status" id="ndaGateStatus" role="status" aria-live="polite" hidden></div>
+              <div class="nda-scope-links" id="ndaScopeLinks"></div>
+            </form>
+          </div>
+
+          <aside class="nda-info-card" aria-labelledby="nda-sec-heading">
+            <p class="section-kicker">Strict Scope Isolation</p>
+            <h2 id="nda-sec-heading">Zero-Plaintext Portfolio Vault</h2>
+            <ul class="nda-crypto-list">
+              <li>
+                <strong>Separate Executive Key (CEK)</strong>
+                The portfolio financial vault uses an isolated 256-bit key so single-vertical design-partner tokens cannot decrypt corporate financials.
+              </li>
+              <li>
+                <strong>In-Browser Rust WebAssembly Financial Engine</strong>
+                Simulate all four stress scenarios (Base, Downside, 1-Year Slip, Zero-Revenue Runway) interactively in memory.
+              </li>
+              <li>
+                <strong>Watermarked Memo Export</strong>
+                Export a forensic-watermarked Markdown executive summary or print directly to PDF for diligence memos.
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Unlocked Executive Data Room -->
+      <section class="nda-workbench" id="ndaWorkbench" aria-label="Unlocked Executive Portfolio Data Room" hidden>
+        <div class="nda-session-bar">
+          <div class="nda-session-meta" id="ndaSessionMeta"></div>
+          <div class="nda-session-actions">
+            <button class="btn btn-secondary btn-sm" id="portExportBtn" type="button">Export Memo (.md)</button>
+            <button class="btn btn-secondary btn-sm" id="portPrintBtn" type="button">Print / PDF</button>
+            <button class="btn btn-secondary btn-sm" id="lockSessionBtn" type="button">Lock &amp; Purge Session</button>
+          </div>
+        </div>
+
+        <div class="econ-summary-grid" id="portHighlights"></div>
+
+        <section class="sim-shell" aria-labelledby="portFinHeading">
+          <div class="sim-topbar">
+            <div class="sim-title-group">
+              <span class="sim-title" id="portFinHeading">36-Month Financial &amp; Runway Stress Simulator · Live Rust WebAssembly</span>
+            </div>
+            <div class="ctrl-btn-row">
+              <button class="ctrl-btn is-active" id="portSeriesABtn" type="button">Series A ($14M @ M15): ON</button>
+            </div>
+          </div>
+
+          <div class="tp-controls">
+            <div class="ctrl-group">
+              <div class="ctrl-heading">Stress Scenario</div>
+              <div class="ctrl-btn-row" id="portScenarios"></div>
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-heading">Seed Round Sizing</div>
+              <div class="ctrl-slider-row">
+                <div class="ctrl-slider-head">
+                  <label for="portSeedSlider">Seed Capital</label>
+                  <span class="ctrl-slider-val" id="portSeedVal">$3.5M</span>
+                </div>
+                <input id="portSeedSlider" type="range" min="2.5" max="6.0" step="0.5" value="3.5" />
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-alert-bar">
+            <span class="sim-alert-tag">Scenario</span>
+            <span id="portScDesc">Loading scenario parameters...</span>
+          </div>
+
+          <div class="sim-canvas-wrap">
+            <canvas class="port-canvas" id="portCanvas" aria-label="36-month WebAssembly financial trajectory plotting cash balance, Net ARR, and cumulative recognized revenue"></canvas>
+          </div>
+
+          <div class="sil-details">
+            <div class="econ-summary-grid">
+              <div class="econ-tile">
+                <div class="econ-tile-val" id="pkArr">--</div>
+                <div class="econ-tile-lbl" id="pkArrSub">Year-3 Net ARR</div>
+              </div>
+              <div class="econ-tile">
+                <div class="econ-tile-val" id="pkRev">--</div>
+                <div class="econ-tile-lbl" id="pkRevSub">36m Recognized Revenue</div>
+              </div>
+              <div class="econ-tile">
+                <div class="econ-tile-val" id="pkCash">--</div>
+                <div class="econ-tile-lbl" id="pkCashSub">Ending Cash</div>
+              </div>
+              <div class="econ-tile">
+                <div class="econ-tile-val" id="pkRunway">--</div>
+                <div class="econ-tile-lbl" id="pkRunwaySub">Runway Envelope</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="brief-tabs" aria-labelledby="portMatrixHeading">
+          <div class="sim-topbar">
+            <div class="sim-title-group">
+              <span class="sim-title" id="portMatrixHeading">Ten-Vertical Commercial &amp; GTM Matrix</span>
+            </div>
+            <div class="filter-pills" role="group" aria-label="Filter verticals by GTM wave">
+              <button class="filter-btn is-active" type="button" data-wave-filter="all" aria-pressed="true">All 10</button>
+              <button class="filter-btn" type="button" data-wave-filter="w1a" aria-pressed="false">Wave 1A Beachhead</button>
+              <button class="filter-btn" type="button" data-wave-filter="w1b" aria-pressed="false">Wave 1B Shadow</button>
+              <button class="filter-btn" type="button" data-wave-filter="w2" aria-pressed="false">Wave 2 SDK/Fleet</button>
+              <button class="filter-btn" type="button" data-wave-filter="w3" aria-pressed="false">Wave 3 Regulated</button>
+            </div>
+          </div>
+          <div class="sil-details">
+            <div class="port-grid" id="portVerticalGrid"></div>
+            <div class="boundary-box" id="portLegalNote"></div>
+          </div>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="brand" href="../index.html" aria-label="alphasort home">
+          <img class="brand-mark" src="../assets/img/logo-mark.svg" alt="alphasort electric neuromorphic mark" width="28" height="28" />
+          <span class="brand-name">alphasort</span>
+        </a>
+        <div class="footer-links">
+          <a href="../index.html#verticals">Public Overview</a>
+          <a href="mailto:founders@alphasort.com">founders@alphasort.com</a>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <span>© 2026 alphasort. Confidential — Authorized Mutual NDA Access Only.</span>
+        <span>AES-256-GCM Portfolio Vault · Rust WebAssembly · Zero Third-Party Scripts</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/config.js?v=2.9.0" defer></script>
+  <script src="../js/nda-vault.js?v=2.9.0" defer></script>
+  <script src="../js/portfolio-app.js?v=2.9.0" defer></script>
+</body>
+</html>
