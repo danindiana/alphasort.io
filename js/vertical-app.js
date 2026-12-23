@@ -359,9 +359,15 @@
         tr.appendChild(el("td", "", pc.incumbent));
         tr.appendChild(el("td", "", `${pc.tt_w} W vs ${pc.inc_w} W`));
         const tdCut = el("td");
-        tdCut.appendChild(el("span", "status-badge", `-${pc.reduction_pct}% (${Math.round(pc.heat_saved_btu_hr).toLocaleString("en-US")} BTU/hr)`));
+        const cutTxt = pc.reduction_pct >= 0
+          ? `-${pc.reduction_pct}% (${Math.round(pc.heat_saved_btu_hr).toLocaleString("en-US")} BTU/hr)`
+          : `Multi-Zone Box (+${Math.abs(pc.reduction_pct)}% W · 4×–8× cap)`;
+        tdCut.appendChild(el("span", "status-badge", cutTxt));
         tr.appendChild(tdCut);
-        tr.appendChild(el("td", "", `${pc.annual_mwh_saved} MWh · ${pc.annual_co2_saved_t} tCO2e`));
+        const savTxt = pc.annual_mwh_saved >= 0
+          ? `${pc.annual_mwh_saved} MWh · ${pc.annual_co2_saved_t} tCO2e`
+          : "Consolidates 4–8 site bays";
+        tr.appendChild(el("td", "", savTxt));
         tr.appendChild(el("td", "", pc.mc_ci));
         tbody.appendChild(tr);
       });
@@ -1011,8 +1017,11 @@
       const pwrCut = f32[silMetricOff + 11];
       const latX = f32[silMetricOff + 12];
 
+      const pwrTitle = pwrCut >= 0
+        ? `FACILITY POWER (-${Math.round(pwrCut)}%)`
+        : `8-ASIC BOX (+${Math.round(-pwrCut)}% W · 4×–8× CAP)`;
       const bars = [
-        { title: `FACILITY POWER (-${Math.round(pwrCut)}%)`, incV: incW, ttV: ttW, incS: `${Math.round(incW)}W`, ttS: `${Math.round(ttW)}W` },
+        { title: pwrTitle, incV: incW, ttV: ttW, incS: `${Math.round(incW)}W`, ttS: `${Math.round(ttW)}W` },
         { title: "HEAT REJECTION (BTU/HR)", incV: incBtu, ttV: ttBtu, incS: `${Math.round(incBtu).toLocaleString("en-US")}`, ttS: `${Math.round(ttBtu).toLocaleString("en-US")}` },
         { title: "PEAK JUNCTION TEMP", incV: incTj, ttV: ttTj, incS: `${incTj.toFixed(1)}°C`, ttS: `${ttTj.toFixed(1)}°C` },
         { title: `CONTROL LATENCY (${latX.toFixed(1)}× FASTER)`, incV: incLat, ttV: ttLat, incS: `${Math.round(incLat)}µs`, ttS: `${ttLat.toFixed(1)}µs` }
