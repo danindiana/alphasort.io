@@ -10,9 +10,9 @@
   <meta name="theme-color" content="#05070b" />
   <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
-  <link rel="stylesheet" href="../../css/fonts.css?v=2.5.0" />
-  <link rel="stylesheet" href="../../css/styles.css?v=2.5.0" />
-  <link rel="stylesheet" href="../../css/vertical.css?v=2.5.0" />
+  <link rel="stylesheet" href="../../css/fonts.css?v=2.6.0" />
+  <link rel="stylesheet" href="../../css/styles.css?v=2.6.0" />
+  <link rel="stylesheet" href="../../css/vertical.css?v=2.6.0" />
 </head>
 <body id="top" data-vertical="clearcausal" data-vertical-idx="03">
   <canvas class="bg-canvas" id="bgCanvas" aria-hidden="true"></canvas>
@@ -253,6 +253,54 @@
           </article>
         </div>
 
+        <section class="sil-shell" aria-labelledby="silHeading">
+          <div class="sim-topbar">
+            <div class="sim-title-group">
+              <span class="sim-title" id="silHeading">Hardware Architecture Comparator · Live Rust WebAssembly</span>
+            </div>
+            <div class="ctrl-btn-row">
+              <button class="ctrl-btn ctrl-btn-inject" id="silFireBtn" type="button">⚡ Fire Execution Wave</button>
+            </div>
+          </div>
+
+          <div class="sil-headline-bar">
+            <h2 class="sil-headline" id="silHeadline">Hardware Architecture Comparison</h2>
+            <p class="sil-summary" id="silSummary">Decrypting hardware architecture profile...</p>
+          </div>
+
+          <div class="sil-controls">
+            <div class="ctrl-group">
+              <div class="ctrl-heading">Target Accelerator Tier</div>
+              <div class="ctrl-btn-row" id="silTierBtns"></div>
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-heading">Compare Against Existing Vendor Hardware</div>
+              <div class="ctrl-btn-row" id="silIncBtns"></div>
+            </div>
+          </div>
+
+          <div class="sim-canvas-wrap">
+            <canvas class="sil-canvas" id="silCanvas" aria-label="Interactive Rust WebAssembly hardware architecture visualizer comparing target accelerator die against incumbent vendor hardware"></canvas>
+          </div>
+
+          <div class="sil-compare-strip">
+            <div class="sil-note-card sil-note-inc">
+              <div class="sil-note-kicker" id="silIncTag">Incumbent Bottleneck</div>
+              <p id="silIncBottleneck"></p>
+            </div>
+            <div class="sil-note-card sil-note-tt">
+              <div class="sil-note-kicker" id="silTierTag">Target Hardware Provenance</div>
+              <p id="silTierProvenance"></p>
+            </div>
+          </div>
+
+          <div class="sil-details">
+            <div class="sil-pillars-grid" id="silPillars"></div>
+            <div class="data-table-wrap sil-matrix-wrap" id="silMatrixWrap"></div>
+            <div class="boundary-box" id="silProvBox"></div>
+          </div>
+        </section>
+
         <section class="brief-tabs" aria-label="Proprietary vertical briefing documentation">
           <div class="brief-tablist" role="tablist" aria-label="Briefing sections">
             <button class="brief-tab-btn is-active" id="tabHow" type="button" role="tab" aria-selected="true" aria-controls="panelHow" data-brief-tab="how">01 · How Our Solution Works</button>
@@ -290,8 +338,8 @@
     </div>
   </footer>
 
-  <script src="../../js/config.js?v=2.5.0" defer></script>
-  <script src="../../js/nda-vault.js?v=2.5.0" defer></script>
-  <script src="../../js/vertical-app.js?v=2.5.0" defer></script>
+  <script src="../../js/config.js?v=2.6.0" defer></script>
+  <script src="../../js/nda-vault.js?v=2.6.0" defer></script>
+  <script src="../../js/vertical-app.js?v=2.6.0" defer></script>
 </body>
 </html>

@@ -596,6 +596,480 @@
     const hOff = wasm.history_ptr() >>> 2;
     const hLen = wasm.history_len();
 
+    // Silicon Architecture Comparator (WASM Die Visualizer) Setup
+    const sil = briefing.silicon || null;
+    const silCanvas = document.getElementById("silCanvas");
+    const silCtx = silCanvas ? silCanvas.getContext("2d") : null;
+    const hasSilWasm = Boolean(
+      sil &&
+      silCtx &&
+      typeof wasm.sil_tiles_ptr === "function" &&
+      typeof wasm.sil_metrics_ptr === "function"
+    );
+
+    let scw = 960;
+    let sch = 470;
+    const fitSilCanvas = () => {
+      if (!silCanvas || !silCtx) return;
+      const rect = silCanvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      scw = Math.max(320, Math.floor(rect.width || 960));
+      sch = Math.max(360, Math.floor(rect.height || 470));
+      silCanvas.width = Math.floor(scw * dpr);
+      silCanvas.height = Math.floor(sch * dpr);
+      silCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    let activeTierIdx = 0;
+    let activeIncIdx = 0;
+
+    if (hasSilWasm) {
+      fitSilCanvas();
+      window.addEventListener("resize", () => {
+        fitSilCanvas();
+        if (repaintSimOnce) repaintSimOnce();
+      }, { passive: true });
+
+      const hl = document.getElementById("silHeadline");
+      const sm = document.getElementById("silSummary");
+      if (hl) hl.textContent = sil.headline || "";
+      if (sm) sm.textContent = sil.advantage_summary || "";
+
+      const updateSilNotes = () => {
+        const tier = (sil.tt_tiers || [])[activeTierIdx] || {};
+        const inc = (sil.incumbents || [])[activeIncIdx] || {};
+        const incTag = document.getElementById("silIncTag");
+        const incBot = document.getElementById("silIncBottleneck");
+        const tierTag = document.getElementById("silTierTag");
+        const tierProv = document.getElementById("silTierProvenance");
+        if (incTag) incTag.textContent = `Incumbent Bottleneck · ${inc.name || ""}`;
+        if (incBot) incBot.textContent = inc.bottleneck || "";
+        if (tierTag) tierTag.textContent = `${tier.name || ""} · ${tier.badge || ""}`;
+        if (tierProv) tierProv.textContent = `${tier.specs || ""} — ${tier.provenance || ""}`;
+      };
+
+      const tierBtnsBox = document.getElementById("silTierBtns");
+      if (tierBtnsBox) {
+        clearChildren(tierBtnsBox);
+        (sil.tt_tiers || []).forEach((tier, idx) => {
+          const b = el("button", idx === 0 ? "ctrl-btn is-active" : "ctrl-btn", tier.name);
+          b.type = "button";
+          b.title = tier.specs || "";
+          b.onclick = () => {
+            activeTierIdx = idx;
+            wasm.sil_set_mode(activeTierIdx, activeIncIdx);
+            tierBtnsBox.querySelectorAll("button").forEach((o) => o.classList.remove("is-active"));
+            b.classList.add("is-active");
+            updateSilNotes();
+            if (repaintSimOnce) repaintSimOnce();
+          };
+          tierBtnsBox.appendChild(b);
+        });
+      }
+
+      const incBtnsBox = document.getElementById("silIncBtns");
+      if (incBtnsBox) {
+        clearChildren(incBtnsBox);
+        (sil.incumbents || []).forEach((inc, idx) => {
+          const b = el("button", idx === 0 ? "ctrl-btn is-active" : "ctrl-btn", inc.name);
+          b.type = "button";
+          b.title = inc.arch_tag || "";
+          b.onclick = () => {
+            activeIncIdx = idx;
+            wasm.sil_set_mode(activeTierIdx, activeIncIdx);
+            incBtnsBox.querySelectorAll("button").forEach((o) => o.classList.remove("is-active"));
+            b.classList.add("is-active");
+            updateSilNotes();
+            if (repaintSimOnce) repaintSimOnce();
+          };
+          incBtnsBox.appendChild(b);
+        });
+      }
+
+      const fireBtn = document.getElementById("silFireBtn");
+      if (fireBtn) {
+        fireBtn.onclick = () => {
+          wasm.sil_fire_wave();
+          if (simPaused) {
+            wasm.step(0.016);
+            if (repaintSimOnce) repaintSimOnce();
+          }
+        };
+      }
+
+      updateSilNotes();
+
+      // Render 4 Vertical-Specific Architectural Pillars
+      const pillarsBox = document.getElementById("silPillars");
+      if (pillarsBox) {
+        clearChildren(pillarsBox);
+        (sil.pillars || []).forEach((pl) => {
+          const card = el("article", "step-card");
+          card.appendChild(el("div", "step-num", pl.code));
+          card.appendChild(el("h3", "", pl.title));
+          card.appendChild(el("p", "", pl.body));
+          pillarsBox.appendChild(card);
+        });
+      }
+
+      // Render Vendor Hardware Comparison Matrix Table
+      const matWrap = document.getElementById("silMatrixWrap");
+      if (matWrap) {
+        clearChildren(matWrap);
+        const table = el("table", "data-table");
+        const thead = el("thead");
+        const hr = el("tr");
+        const inc0 = (sil.incumbents || [])[0] || {};
+        const inc1 = (sil.incumbents || [])[1] || {};
+        [
+          "Architecture Dimension",
+          sil.target_col_header || "alphasort Target Silicon",
+          inc0.name || "Incumbent A",
+          inc1.name || "Incumbent B"
+        ].forEach((h) => hr.appendChild(el("th", "", h)));
+        thead.appendChild(hr);
+        table.appendChild(thead);
+
+        const tbody = el("tbody");
+        (sil.comparison_matrix || []).forEach((row) => {
+          const tr = el("tr");
+          const c0 = el("td");
+          c0.appendChild(el("strong", "", row.dimension));
+          const c1 = el("td", "sil-col-tt", row.target_hw || "");
+          const c2 = el("td", "", row.inc_a);
+          const c3 = el("td", "", row.inc_b);
+          tr.appendChild(c0);
+          tr.appendChild(c1);
+          tr.appendChild(c2);
+          tr.appendChild(c3);
+          tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+        matWrap.appendChild(table);
+      }
+
+      const provBox = document.getElementById("silProvBox");
+      if (provBox) {
+        clearChildren(provBox);
+        provBox.appendChild(el("strong", "", "Verification & Provenance: "));
+        provBox.appendChild(document.createTextNode(sil.provenance_note || ""));
+      }
+    }
+
+    const silTileOff = hasSilWasm ? (wasm.sil_tiles_ptr() >>> 2) : 0;
+    const silLinkOff = hasSilWasm ? (wasm.sil_links_ptr() >>> 2) : 0;
+    const silPulseOff = hasSilWasm ? (wasm.sil_pulses_ptr() >>> 2) : 0;
+    const silMetricOff = hasSilWasm ? (wasm.sil_metrics_ptr() >>> 2) : 0;
+
+    const paintSilicon = (f32, isLight) => {
+      if (!hasSilWasm || !silCtx) return;
+      silCtx.clearRect(0, 0, scw, sch);
+
+      const gaugeH = 92;
+      const dieH = sch - gaugeH;
+      const stacked = scw < 740;
+      const labels = sil.tile_labels || [];
+      const curTier = (sil.tt_tiers || [])[activeTierIdx] || {};
+      const curInc = (sil.incumbents || [])[activeIncIdx] || {};
+
+      const drawDiePane = (paneId, rx, ry, rw, rh) => {
+        const padX = 22;
+        const padTop = 44;
+        const padBot = 16;
+        const gx = rx + padX;
+        const gy = ry + padTop;
+        const gw = Math.max(100, rw - padX * 2);
+        const gh = Math.max(100, rh - padTop - padBot);
+
+        silCtx.save();
+        silCtx.fillStyle = isLight
+          ? (paneId === 1 ? "rgba(255, 255, 255, 0.94)" : "rgba(248, 250, 252, 0.92)")
+          : (paneId === 1 ? "rgba(6, 13, 25, 0.95)" : "rgba(15, 11, 18, 0.92)");
+        silCtx.fillRect(rx, ry, rw, rh);
+
+        // Die outline frame
+        silCtx.strokeStyle = paneId === 1
+          ? (isLight ? "rgba(2, 132, 199, 0.25)" : "rgba(0, 229, 255, 0.22)")
+          : (isLight ? "rgba(220, 38, 38, 0.22)" : "rgba(248, 113, 113, 0.22)");
+        silCtx.lineWidth = 1;
+        silCtx.strokeRect(gx - 8, gy - 6, gw + 16, gh + 12);
+
+        // Pane Header
+        silCtx.font = "600 11px 'JetBrains Mono', monospace";
+        silCtx.fillStyle = paneId === 1
+          ? (isLight ? "#0284c7" : "#00e5ff")
+          : (isLight ? "#dc2626" : "#f87171");
+        const headTag = paneId === 1
+          ? `● ${curTier.name || "TARGET DIE"} · ${curTier.badge || ""}`
+          : `▲ ${curInc.arch_tag || "INCUMBENT"} · ${curInc.name || ""}`;
+        silCtx.fillText(headTag.slice(0, 56), rx + 14, ry + 20);
+
+        silCtx.font = "400 10px 'JetBrains Mono', monospace";
+        silCtx.fillStyle = isLight ? "#475569" : "#94a3b8";
+        const subTag = paneId === 1
+          ? `${sil.target_die_subtitle || "Deterministic Mesh"} · -${f32[silMetricOff + 13].toFixed(1)}% sparse sync · ${Math.round(f32[silMetricOff + 14])}/12 tiles active`
+          : `Lockstep / Global Barrier · ${Math.round(f32[silMetricOff + 3])} W · ${f32[silMetricOff + 7].toFixed(1)} °C peak`;
+        silCtx.fillText(subTag, rx + 14, ry + 34);
+
+        // Wrap-around mesh guide lines on right die
+        if (paneId === 1) {
+          silCtx.save();
+          silCtx.strokeStyle = isLight ? "rgba(2, 132, 199, 0.18)" : "rgba(0, 229, 255, 0.16)";
+          silCtx.setLineDash([4, 4]);
+          silCtx.lineWidth = 1;
+          for (let r = 0; r < 3; r += 1) {
+            const ryArc = gy + (0.34 + r * 0.24) * gh;
+            silCtx.beginPath();
+            silCtx.moveTo(gx + 0.05 * gw, ryArc);
+            silCtx.lineTo(gx + 0.95 * gw, ryArc);
+            silCtx.stroke();
+          }
+          silCtx.restore();
+        }
+
+        // 1. Interconnect Links
+        const lCount = wasm.sil_links_len();
+        for (let i = 0; i < lCount; i += 1) {
+          const o = silLinkOff + i * 7;
+          if (Math.round(f32[o]) !== paneId) continue;
+          const x1 = gx + f32[o + 1] * gw;
+          const y1 = gy + f32[o + 2] * gh;
+          const x2 = gx + f32[o + 3] * gw;
+          const y2 = gy + f32[o + 4] * gh;
+          const kind = Math.round(f32[o + 5]);
+
+          silCtx.strokeStyle = kind === 1
+            ? (isLight ? "rgba(220, 38, 38, 0.26)" : "rgba(248, 113, 113, 0.25)")
+            : kind === 3
+              ? (isLight ? "rgba(5, 150, 105, 0.42)" : "rgba(52, 211, 153, 0.36)")
+              : (isLight ? "rgba(2, 132, 199, 0.30)" : "rgba(0, 229, 255, 0.28)");
+          silCtx.lineWidth = kind === 3 ? 1.5 : 1.25;
+          silCtx.beginPath();
+          silCtx.moveTo(x1, y1);
+          silCtx.lineTo(x2, y2);
+          silCtx.stroke();
+        }
+
+        // 2. Silicon Tiles (Cores / SMs / LUTs / Memory Walls / Fabric)
+        const tCount = wasm.sil_tiles_len();
+        for (let i = 0; i < tCount; i += 1) {
+          const o = silTileOff + i * 10;
+          if (Math.round(f32[o]) !== paneId) continue;
+          const cx = gx + f32[o + 1] * gw;
+          const cy = gy + f32[o + 2] * gh;
+          const tw = Math.max(38, f32[o + 3] * gw);
+          const th = Math.max(24, f32[o + 4] * gh);
+          const kind = Math.round(f32[o + 5]);
+          const state = Math.round(f32[o + 6]);
+          const heat = f32[o + 7];
+          const act = f32[o + 8];
+          const lid = Math.round(f32[o + 9]);
+
+          const x0 = cx - tw * 0.5;
+          const y0 = cy - th * 0.5;
+
+          // Fill reflects real-time thermal heat / gated cool idle
+          let fill;
+          let stroke;
+          if (paneId === 1) {
+            if (kind === 7) {
+              fill = isLight ? "rgba(209, 250, 229, 0.9)" : "rgba(6, 78, 59, 0.65)";
+              stroke = isLight ? "#059669" : "#34d399";
+            } else if (act > 0.25) {
+              fill = isLight ? "rgba(224, 242, 254, 0.95)" : "rgba(8, 47, 73, 0.88)";
+              stroke = state === 4 ? (isLight ? "#059669" : "#34d399") : (isLight ? "#0284c7" : "#00e5ff");
+            } else {
+              // Cool gated idle tile!
+              fill = isLight ? "rgba(241, 245, 249, 0.85)" : "rgba(15, 23, 42, 0.72)";
+              stroke = isLight ? "rgba(100, 116, 139, 0.45)" : "rgba(100, 116, 139, 0.4)";
+            }
+          } else {
+            // Incumbent die: warm/hot lockstep or memory-wall bottleneck
+            const hot = Math.min(1, heat);
+            if (kind === 2) {
+              fill = isLight ? `rgba(254, 202, 202, ${(0.55 + hot * 0.4).toFixed(2)})` : `rgba(127, 29, 29, ${(0.48 + hot * 0.42).toFixed(2)})`;
+              stroke = "#ef4444";
+            } else if (kind === 3) {
+              fill = isLight ? "rgba(254, 243, 199, 0.9)" : "rgba(120, 53, 15, 0.58)";
+              stroke = "#f59e0b";
+            } else {
+              fill = isLight ? `rgba(254, 226, 226, ${(0.45 + hot * 0.4).toFixed(2)})` : `rgba(95, 24, 24, ${(0.36 + hot * 0.45).toFixed(2)})`;
+              stroke = act > 0.4 ? "#f97316" : (isLight ? "#dc2626" : "#f87171");
+            }
+          }
+
+          silCtx.fillStyle = fill;
+          silCtx.strokeStyle = stroke;
+          silCtx.lineWidth = act > 0.3 ? 1.8 : 1.15;
+          silCtx.fillRect(x0, y0, tw, th);
+          silCtx.strokeRect(x0, y0, tw, th);
+
+          // Inside each Target Tile: draw dual sub-blocks + shared local memory bar (decrypted labels)
+          if (paneId === 1 && kind === 0 && tw > 48 && th > 28) {
+            const subLabels = sil.tile_sub_labels || ["CTRL", "MAT", "LOCAL", "IDLE"];
+            const subW = (tw - 9) * 0.5;
+            const subH = th * 0.44;
+            silCtx.fillStyle = act > 0.25
+              ? (isLight ? "rgba(2, 132, 199, 0.16)" : "rgba(0, 229, 255, 0.18)")
+              : (isLight ? "rgba(148, 163, 184, 0.14)" : "rgba(148, 163, 184, 0.10)");
+            silCtx.fillRect(x0 + 3, y0 + 3, subW, subH);
+            silCtx.fillRect(x0 + 6 + subW, y0 + 3, subW, subH);
+
+            // Shared local memory strip at bottom of tile
+            silCtx.fillStyle = act > 0.25
+              ? (isLight ? "rgba(5, 150, 105, 0.25)" : "rgba(52, 211, 153, 0.24)")
+              : (isLight ? "rgba(148, 163, 184, 0.12)" : "rgba(148, 163, 184, 0.08)");
+            silCtx.fillRect(x0 + 3, y0 + subH + 6, tw - 6, Math.max(7, th - subH - 9));
+
+            silCtx.font = "600 8.5px 'JetBrains Mono', monospace";
+            silCtx.textAlign = "center";
+            silCtx.fillStyle = act > 0.25 ? (isLight ? "#0369a1" : "#e0f9ff") : (isLight ? "#64748b" : "#94a3b8");
+            silCtx.fillText(subLabels[0] || "CTRL", x0 + 3 + subW * 0.5, y0 + 3 + subH * 0.65);
+            silCtx.fillText(subLabels[1] || "MAT", x0 + 6 + subW * 1.5, y0 + 3 + subH * 0.65);
+            silCtx.fillText(act > 0.25 ? (subLabels[2] || "MEM") : (subLabels[3] || "IDLE"), cx, y0 + th - 4);
+            silCtx.textAlign = "left";
+          } else {
+            const rawLbl = labels[lid] || "";
+            silCtx.font = "600 9.5px 'JetBrains Mono', monospace";
+            silCtx.textAlign = "center";
+            silCtx.fillStyle = isLight ? "#0f172a" : "#f1f5f9";
+            let txt = rawLbl;
+            while (txt.length > 8 && silCtx.measureText(txt).width > tw - 8) {
+              txt = `${txt.slice(0, -3)}..`;
+            }
+            silCtx.fillText(txt, cx, cy + 3);
+            silCtx.textAlign = "left";
+          }
+        }
+
+        // 3. Hardware Execution Pulses
+        const pCount = wasm.sil_pulses_len();
+        for (let i = 0; i < pCount; i += 1) {
+          const o = silPulseOff + i * 8;
+          if (Math.round(f32[o]) !== paneId) continue;
+          const x1 = gx + f32[o + 1] * gw;
+          const y1 = gy + f32[o + 2] * gh;
+          const x2 = gx + f32[o + 3] * gw;
+          const y2 = gy + f32[o + 4] * gh;
+          const t = f32[o + 5];
+          const kind = Math.round(f32[o + 6]);
+          const size = f32[o + 7];
+
+          const tail = Math.max(0, t - 0.18);
+          const tx = x1 + (x2 - x1) * tail;
+          const ty = y1 + (y2 - y1) * tail;
+          const hx = x1 + (x2 - x1) * t;
+          const hy = y1 + (y2 - y1) * t;
+
+          let color = isLight ? "#0284c7" : "#00e5ff";
+          if (kind === 2) color = "#f59e0b";
+          else if (kind === 3) color = "#ef4444";
+          else if (kind === 4) color = isLight ? "#059669" : "#34d399";
+
+          silCtx.strokeStyle = color;
+          silCtx.lineWidth = 2.1 * size;
+          silCtx.lineCap = "round";
+          silCtx.beginPath();
+          silCtx.moveTo(tx, ty);
+          silCtx.lineTo(hx, hy);
+          silCtx.stroke();
+
+          silCtx.fillStyle = color;
+          silCtx.beginPath();
+          silCtx.arc(hx, hy, 2.5 * size, 0, Math.PI * 2);
+          silCtx.fill();
+        }
+
+        silCtx.restore();
+      };
+
+      if (stacked) {
+        const hh = Math.floor(dieH * 0.5);
+        drawDiePane(0, 0, 0, scw, hh);
+        drawDiePane(1, 0, hh, scw, dieH - hh);
+      } else {
+        const hw = Math.floor(scw * 0.5);
+        drawDiePane(0, 0, 0, hw, dieH);
+        drawDiePane(1, hw, 0, scw - hw, dieH);
+      }
+
+      // Bottom Rust-Computed Hardware Comparison Bar Gauges
+      silCtx.save();
+      silCtx.fillStyle = isLight ? "rgba(241, 245, 249, 0.96)" : "rgba(5, 9, 18, 0.95)";
+      silCtx.fillRect(0, dieH, scw, gaugeH);
+      silCtx.strokeStyle = isLight ? "rgba(15, 23, 42, 0.12)" : "rgba(148, 163, 184, 0.16)";
+      silCtx.beginPath();
+      silCtx.moveTo(0, dieH);
+      silCtx.lineTo(scw, dieH);
+      silCtx.stroke();
+
+      const incW = f32[silMetricOff + 3];
+      const ttW = f32[silMetricOff + 4];
+      const incBtu = f32[silMetricOff + 5];
+      const ttBtu = f32[silMetricOff + 6];
+      const incTj = f32[silMetricOff + 7];
+      const ttTj = f32[silMetricOff + 8];
+      const incLat = f32[silMetricOff + 9];
+      const ttLat = f32[silMetricOff + 10];
+      const pwrCut = f32[silMetricOff + 11];
+      const latX = f32[silMetricOff + 12];
+
+      const bars = [
+        { title: `FACILITY POWER (-${Math.round(pwrCut)}%)`, incV: incW, ttV: ttW, incS: `${Math.round(incW)}W`, ttS: `${Math.round(ttW)}W` },
+        { title: "HEAT REJECTION (BTU/HR)", incV: incBtu, ttV: ttBtu, incS: `${Math.round(incBtu).toLocaleString("en-US")}`, ttS: `${Math.round(ttBtu).toLocaleString("en-US")}` },
+        { title: "PEAK JUNCTION TEMP", incV: incTj, ttV: ttTj, incS: `${incTj.toFixed(1)}°C`, ttS: `${ttTj.toFixed(1)}°C` },
+        { title: `CONTROL LATENCY (${latX.toFixed(1)}× FASTER)`, incV: incLat, ttV: ttLat, incS: `${Math.round(incLat)}µs`, ttS: `${ttLat.toFixed(1)}µs` }
+      ];
+
+      const cols = scw < 680 ? 2 : 4;
+      const cellW = Math.floor((scw - 28) / cols);
+      const rowH = cols === 2 ? 42 : gaugeH - 12;
+      bars.forEach((b, idx) => {
+        const col = idx % cols;
+        const row = Math.floor(idx / cols);
+        const bx = 14 + col * cellW;
+        const by = dieH + 8 + row * rowH;
+        const bw = cellW - 16;
+        const maxV = Math.max(1, b.incV, b.ttV);
+
+        silCtx.font = "600 9.5px 'JetBrains Mono', monospace";
+        silCtx.fillStyle = isLight ? "#334155" : "#cbd5e1";
+        silCtx.fillText(b.title, bx, by + 10);
+
+        const trackY1 = by + 17;
+        const trackH = cols === 2 ? 7 : 10;
+        silCtx.fillStyle = isLight ? "rgba(15, 23, 42, 0.08)" : "rgba(148, 163, 184, 0.14)";
+        silCtx.fillRect(bx, trackY1, bw, trackH);
+        silCtx.fillStyle = isLight ? "#dc2626" : "#f87171";
+        silCtx.fillRect(bx, trackY1, Math.max(4, bw * (b.incV / maxV)), trackH);
+
+        const trackY2 = trackY1 + trackH + 5;
+        silCtx.fillStyle = isLight ? "rgba(15, 23, 42, 0.08)" : "rgba(148, 163, 184, 0.14)";
+        silCtx.fillRect(bx, trackY2, bw, trackH);
+        silCtx.fillStyle = isLight ? "#0284c7" : "#00e5ff";
+        silCtx.fillRect(bx, trackY2, Math.max(4, bw * (b.ttV / maxV)), trackH);
+
+        if (cols === 4) {
+          silCtx.font = "500 9.5px 'JetBrains Mono', monospace";
+          silCtx.fillStyle = isLight ? "#0284c7" : "#00e5ff";
+          silCtx.fillText(`Target: ${b.ttS}`, bx, trackY2 + trackH + 14);
+          silCtx.fillStyle = isLight ? "#dc2626" : "#f87171";
+          silCtx.textAlign = "right";
+          silCtx.fillText(`Vendor: ${b.incS}`, bx + bw, trackY2 + trackH + 14);
+          silCtx.textAlign = "left";
+        }
+      });
+
+      if (meta && meta.watermark) {
+        silCtx.font = "600 9.5px 'JetBrains Mono', monospace";
+        silCtx.fillStyle = isLight ? "rgba(15, 23, 42, 0.24)" : "rgba(148, 163, 184, 0.24)";
+        silCtx.textAlign = "right";
+        silCtx.fillText(meta.watermark, scw - 12, dieH - 6);
+        silCtx.textAlign = "left";
+      }
+      silCtx.restore();
+    };
+
     const updateDomTelemetry = (f32) => {
       const legDef = Math.round(f32[tOff + 2]);
       const asDef = Math.round(f32[tOff + 3]);
@@ -992,6 +1466,7 @@
       }
 
       updateDomTelemetry(f32);
+      paintSilicon(f32, isLight);
     };
 
     repaintSimOnce = paintAll;
