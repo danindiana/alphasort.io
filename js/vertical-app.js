@@ -215,11 +215,16 @@
   let activeMeta = null;
   let simPaused = false;
   let viewMode = "split"; // "split" | "alphasort" | "legacy"
+  let activeResizeHandler = null;
 
   const stopSimulation = () => {
     if (simRafId) {
       window.cancelAnimationFrame(simRafId);
       simRafId = 0;
+    }
+    if (activeResizeHandler) {
+      window.removeEventListener("resize", activeResizeHandler);
+      activeResizeHandler = null;
     }
     activeWasm = null;
     activeBriefing = null;
@@ -582,10 +587,6 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     fitCanvas();
-    window.addEventListener("resize", () => {
-      fitCanvas();
-      if (repaintSimOnce) repaintSimOnce();
-    }, { passive: true });
 
     const mem = wasm.memory;
     const nOff = wasm.nodes_ptr() >>> 2;
@@ -625,10 +626,6 @@
 
     if (hasSilWasm) {
       fitSilCanvas();
-      window.addEventListener("resize", () => {
-        fitSilCanvas();
-        if (repaintSimOnce) repaintSimOnce();
-      }, { passive: true });
 
       const hl = document.getElementById("silHeadline");
       const sm = document.getElementById("silSummary");
@@ -1070,6 +1067,403 @@
       silCtx.restore();
     };
 
+    // Information / Packet Throughput Comparator (WASM Flow & Scaling Visualizer) Setup
+    const tp = briefing.throughput || null;
+    const tpCanvas = document.getElementById("tpCanvas");
+    const tpCtx = tpCanvas ? tpCanvas.getContext("2d") : null;
+    const hasTpWasm = Boolean(
+      tp &&
+      tpCtx &&
+      typeof wasm.tp_packets_ptr === "function" &&
+      typeof wasm.tp_curve_ptr === "function" &&
+      typeof wasm.tp_metrics_ptr === "function"
+    );
+
+    let tcw = 960;
+    let tch = 440;
+    const fitTpCanvas = () => {
+      if (!tpCanvas || !tpCtx) return;
+      const rect = tpCanvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      tcw = Math.max(320, Math.floor(rect.width || 960));
+      tch = Math.max(360, Math.floor(rect.height || 440));
+      tpCanvas.width = Math.floor(tcw * dpr);
+      tpCanvas.height = Math.floor(tch * dpr);
+      tpCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    let activeTpMode = 0;
+
+    if (hasTpWasm) {
+      fitTpCanvas();
+
+      const tpHl = document.getElementById("tpHeadline");
+      const tpSm = document.getElementById("tpSummary");
+      if (tpHl) tpHl.textContent = tp.headline || "";
+      if (tpSm) tpSm.textContent = tp.summary || "";
+
+      const tpModeBox = document.getElementById("tpModeBtns");
+      if (tpModeBox) {
+        clearChildren(tpModeBox);
+        (tp.mode_labels || []).forEach((label, idx) => {
+          const b = el("button", idx === 0 ? "ctrl-btn is-active" : "ctrl-btn", label);
+          b.type = "button";
+          b.onclick = () => {
+            activeTpMode = idx;
+            wasm.tp_set_mode(activeTpMode);
+            tpModeBox.querySelectorAll("button").forEach((o) => o.classList.remove("is-active"));
+            b.classList.add("is-active");
+            if (repaintSimOnce) repaintSimOnce();
+          };
+          tpModeBox.appendChild(b);
+        });
+      }
+
+      const tpLoadSlider = document.getElementById("tpLoadSlider");
+      const tpLoadVal = document.getElementById("tpLoadVal");
+      if (tpLoadSlider) {
+        tpLoadSlider.value = "72";
+        if (tpLoadVal) tpLoadVal.textContent = "72%";
+        tpLoadSlider.oninput = () => {
+          const pct = Number(tpLoadSlider.value);
+          if (tpLoadVal) tpLoadVal.textContent = `${pct}%`;
+          wasm.tp_set_load(pct / 100);
+          if (repaintSimOnce) repaintSimOnce();
+        };
+      }
+
+      const tpSurgeBtn = document.getElementById("tpSurgeBtn");
+      if (tpSurgeBtn) {
+        tpSurgeBtn.onclick = () => {
+          wasm.tp_trigger_surge();
+          if (simPaused) {
+            wasm.step(0.016);
+            if (repaintSimOnce) repaintSimOnce();
+          }
+        };
+      }
+
+      const legBar = document.getElementById("tpLegendBar");
+      if (legBar) {
+        clearChildren(legBar);
+        const legLabels = tp.legend_labels || ["Useful Payload", "Protocol Overhead", "Contention Stall"];
+        const dotClasses = ["tp-dot tp-dot-useful", "tp-dot tp-dot-ovh", "tp-dot tp-dot-stall"];
+        legLabels.forEach((txt, i) => {
+          const item = el("span", "tp-leg-item");
+          item.appendChild(el("span", dotClasses[i] || "tp-dot tp-dot-useful"));
+          item.appendChild(document.createTextNode(txt));
+          legBar.appendChild(item);
+        });
+      }
+
+      const tpAnchor = document.getElementById("tpKpiAnchor");
+      if (tpAnchor) tpAnchor.textContent = tp.measured_anchor || "--";
+
+      const tpProv = document.getElementById("tpProvBox");
+      if (tpProv) {
+        clearChildren(tpProv);
+        tpProv.appendChild(el("strong", "", "Measurement & Provenance: "));
+        tpProv.appendChild(document.createTextNode(tp.provenance_note || ""));
+      }
+    }
+
+    const tpPktOff = hasTpWasm ? (wasm.tp_packets_ptr() >>> 2) : 0;
+    const tpCurveOff = hasTpWasm ? (wasm.tp_curve_ptr() >>> 2) : 0;
+    const tpCurveLen = hasTpWasm ? wasm.tp_curve_len() : 0;
+    const tpMetricOff = hasTpWasm ? (wasm.tp_metrics_ptr() >>> 2) : 0;
+
+    const paintThroughput = (f32, isLight) => {
+      if (!hasTpWasm || !tpCtx) return;
+      tpCtx.clearRect(0, 0, tcw, tch);
+
+      const flowH = Math.floor(tch * 0.50);
+      const chartY = flowH;
+      const chartH = tch - flowH;
+
+      // Background
+      tpCtx.fillStyle = isLight ? "rgba(248, 250, 252, 0.96)" : "rgba(6, 11, 21, 0.96)";
+      tpCtx.fillRect(0, 0, tcw, tch);
+
+      const laneLabels = tp.lane_labels || ["Target Platform", "Incumbent A", "Incumbent B"];
+      const unit = tp.metric_unit || "";
+      const effUnit = tp.eff_unit || "";
+      const laneGps = [f32[tpMetricOff + 3], f32[tpMetricOff + 4], f32[tpMetricOff + 5]];
+      const laneEffs = [f32[tpMetricOff + 6], f32[tpMetricOff + 7], f32[tpMetricOff + 8]];
+      const laneOvhs = [f32[tpMetricOff + 9], f32[tpMetricOff + 10], f32[tpMetricOff + 11]];
+      const loadVal = f32[tpMetricOff + 1];
+      const surgeVal = f32[tpMetricOff + 2];
+
+      const padX = 16;
+      const pipeW = tcw - padX * 2;
+      const laneH = Math.floor((flowH - 22) / 3);
+      const maxGp = Math.max(1, laneGps[0], laneGps[1], laneGps[2]);
+
+      // 1. Draw 3 Horizontal Information / Packet Flow Lanes
+      for (let lane = 0; lane < 3; lane += 1) {
+        const ly = 12 + lane * laneH;
+        const pipeTop = ly + 17;
+        const pipeH = Math.max(22, laneH - 25);
+
+        // Lane Header & Live Metric
+        tpCtx.font = "600 10.5px 'JetBrains Mono', monospace";
+        tpCtx.fillStyle = lane === 0
+          ? (isLight ? "#0284c7" : "#00e5ff")
+          : lane === 1
+            ? (isLight ? "#d97706" : "#fbbf24")
+            : (isLight ? "#dc2626" : "#f87171");
+        tpCtx.fillText(laneLabels[lane] || `Lane ${lane}`, padX, ly + 11);
+
+        const metricStr = activeTpMode === 1
+          ? `${laneEffs[lane].toFixed(1)} ${effUnit}  ·  ${laneOvhs[lane].toFixed(0)}% overhead`
+          : `${laneGps[lane].toFixed(1)} ${unit}  ·  ${laneOvhs[lane].toFixed(0)}% overhead`;
+        tpCtx.textAlign = "right";
+        tpCtx.fillStyle = isLight ? "#334155" : "#cbd5e1";
+        tpCtx.fillText(metricStr, tcw - padX, ly + 11);
+        tpCtx.textAlign = "left";
+
+        // Pipe Track
+        tpCtx.fillStyle = isLight ? "rgba(15, 23, 42, 0.06)" : "rgba(148, 163, 184, 0.09)";
+        tpCtx.fillRect(padX, pipeTop, pipeW, pipeH);
+
+        // Live Goodput Fill Bar inside Track
+        const frac = Math.min(1, Math.max(0.05, laneGps[lane] / maxGp));
+        tpCtx.fillStyle = lane === 0
+          ? (isLight ? "rgba(2, 132, 199, 0.14)" : "rgba(0, 229, 255, 0.12)")
+          : lane === 1
+            ? (isLight ? "rgba(217, 119, 6, 0.12)" : "rgba(245, 158, 11, 0.10)")
+            : (isLight ? "rgba(220, 38, 38, 0.12)" : "rgba(239, 68, 68, 0.10)");
+        tpCtx.fillRect(padX, pipeTop, pipeW * frac, pipeH);
+
+        // Pipe Border
+        tpCtx.strokeStyle = lane === 0
+          ? (isLight ? "rgba(2, 132, 199, 0.35)" : "rgba(0, 229, 255, 0.35)")
+          : (surgeVal > 0.1 ? "rgba(239, 68, 68, 0.55)" : (isLight ? "rgba(15, 23, 42, 0.14)" : "rgba(148, 163, 184, 0.16)"));
+        tpCtx.lineWidth = 1;
+        tpCtx.strokeRect(padX, pipeTop, pipeW, pipeH);
+      }
+
+      // 2. Render Streaming WASM Packets Inside Each Lane
+      const pCount = wasm.tp_packets_len();
+      for (let i = 0; i < pCount; i += 1) {
+        const o = tpPktOff + i * 7;
+        const lane = Math.round(f32[o]);
+        if (lane < 0 || lane > 2) continue;
+        const pxNorm = f32[o + 1];
+        const yOff = f32[o + 2];
+        const kind = Math.round(f32[o + 4]);
+        const size = f32[o + 5];
+        const alpha = f32[o + 6];
+
+        const ly = 12 + lane * laneH;
+        const pipeTop = ly + 17;
+        const pipeH = Math.max(22, laneH - 25);
+        const cx = padX + pxNorm * pipeW;
+        const cy = pipeTop + pipeH * 0.5 + yOff * (pipeH * 0.28);
+
+        tpCtx.save();
+        tpCtx.globalAlpha = Math.max(0.05, Math.min(1, alpha));
+        if (kind === 0) {
+          // Useful payload capsule
+          const pw = (lane === 0 ? 14 : 10) * size;
+          const ph = 4.2 * size;
+          tpCtx.fillStyle = lane === 0
+            ? (isLight ? "#0284c7" : "#00e5ff")
+            : (isLight ? "#059669" : "#34d399");
+          tpCtx.fillRect(cx - pw * 0.5, cy - ph * 0.5, pw, ph);
+        } else if (kind === 1) {
+          // Protocol / sync / padding overhead dash
+          tpCtx.fillStyle = "#f59e0b";
+          tpCtx.fillRect(cx - 4, cy - 1.8, 8, 3.6);
+        } else {
+          // Contention stall / drop alert X
+          tpCtx.strokeStyle = "#ef4444";
+          tpCtx.lineWidth = 2;
+          tpCtx.beginPath();
+          tpCtx.moveTo(cx - 4.5, cy - 4.5);
+          tpCtx.lineTo(cx + 4.5, cy + 4.5);
+          tpCtx.moveTo(cx + 4.5, cy - 4.5);
+          tpCtx.lineTo(cx - 4.5, cy + 4.5);
+          tpCtx.stroke();
+        }
+        tpCtx.restore();
+      }
+
+      // 3. Bottom Rust-Computed Scaling / Efficiency Chart
+      tpCtx.save();
+      tpCtx.fillStyle = isLight ? "rgba(241, 245, 249, 0.96)" : "rgba(4, 8, 16, 0.96)";
+      tpCtx.fillRect(0, chartY, tcw, chartH);
+      tpCtx.strokeStyle = isLight ? "rgba(15, 23, 42, 0.14)" : "rgba(148, 163, 184, 0.16)";
+      tpCtx.beginPath();
+      tpCtx.moveTo(0, chartY);
+      tpCtx.lineTo(tcw, chartY);
+      tpCtx.stroke();
+
+      const cTitles = tp.curve_titles || ["GOODPUT", "EFFICIENCY", "MULTI-CORE SCALING"];
+      tpCtx.font = "600 10px 'JetBrains Mono', monospace";
+      tpCtx.fillStyle = isLight ? "#334155" : "#cbd5e1";
+      tpCtx.fillText(cTitles[activeTpMode] || cTitles[0], padX, chartY + 18);
+
+      const gx = padX + 42;
+      const gy = chartY + 38;
+      const gw = Math.max(120, tcw - gx - padX - 14);
+      const gh = Math.max(66, chartH - 62);
+
+      // Horizontal grid lines
+      tpCtx.strokeStyle = isLight ? "rgba(15, 23, 42, 0.08)" : "rgba(148, 163, 184, 0.1)";
+      tpCtx.lineWidth = 1;
+      for (let g = 0; g <= 3; g += 1) {
+        const yLine = gy + (gh * g) / 3;
+        tpCtx.beginPath();
+        tpCtx.moveTo(gx, yLine);
+        tpCtx.lineTo(gx + gw, yLine);
+        tpCtx.stroke();
+      }
+
+      if (activeTpMode === 2 && tpCurveLen > 0) {
+        // Multi-core scaling bars + throughput overlay (labels decrypted from vault)
+        let maxJ = 2100;
+        let maxDecS = 135;
+        for (let i = 0; i < tpCurveLen; i += 1) {
+          const o = tpCurveOff + i * 4;
+          if (f32[o + 1] > maxJ) maxJ = f32[o + 1] * 1.1;
+          if (f32[o + 3] > maxDecS) maxDecS = f32[o + 3] * 1.12;
+        }
+        const slotW = gw / tpCurveLen;
+        for (let i = 0; i < tpCurveLen; i += 1) {
+          const o = tpCurveOff + i * 4;
+          const cores = Math.round(f32[o]);
+          const optJ = f32[o + 1];
+          const denseJ = f32[o + 2];
+          const cx = gx + i * slotW + slotW * 0.5;
+          const bw = Math.max(10, Math.min(26, slotW * 0.28));
+
+          const hOpt = (optJ / maxJ) * gh;
+          const hDen = (denseJ / maxJ) * gh;
+
+          tpCtx.fillStyle = isLight ? "#0284c7" : "#00e5ff";
+          tpCtx.fillRect(cx - bw - 1, gy + gh - hOpt, bw, hOpt);
+
+          tpCtx.fillStyle = isLight ? "rgba(217, 119, 6, 0.65)" : "rgba(245, 158, 11, 0.65)";
+          tpCtx.fillRect(cx + 1, gy + gh - hDen, bw, hDen);
+
+          tpCtx.font = "500 9.5px 'JetBrains Mono', monospace";
+          tpCtx.textAlign = "center";
+          tpCtx.fillStyle = isLight ? "#475569" : "#94a3b8";
+          tpCtx.fillText(`${cores}c`, cx, gy + gh + 14);
+          if (i === 5 || i === 6) {
+            tpCtx.fillStyle = isLight ? "#0284c7" : "#00e5ff";
+            tpCtx.fillText(`${Math.round(optJ)}`, cx - bw * 0.5, gy + gh - hOpt - 4);
+          }
+          tpCtx.textAlign = "left";
+        }
+
+        // Overlay throughput curve (emerald)
+        tpCtx.strokeStyle = isLight ? "#059669" : "#34d399";
+        tpCtx.lineWidth = 2.2;
+        tpCtx.beginPath();
+        for (let i = 0; i < tpCurveLen; i += 1) {
+          const o = tpCurveOff + i * 4;
+          const cx = gx + i * slotW + slotW * 0.5;
+          const cy = gy + gh - (f32[o + 3] / maxDecS) * gh;
+          if (i === 0) tpCtx.moveTo(cx, cy);
+          else tpCtx.lineTo(cx, cy);
+        }
+        tpCtx.stroke();
+
+        // Draw decrypted scaling legend cleanly above plot area (clipped safely on mobile)
+        let sLeg = tp.scaling_legend || "";
+        tpCtx.font = "500 9px 'JetBrains Mono', monospace";
+        tpCtx.fillStyle = isLight ? "#059669" : "#34d399";
+        while (sLeg.length > 14 && tpCtx.measureText(sLeg).width > gw) {
+          sLeg = `${sLeg.slice(0, -4)}...`;
+        }
+        tpCtx.fillText(sLeg, gx, gy - 7);
+      } else if (tpCurveLen > 0) {
+        // Load-Sweep Curves: Target vs Incumbent A vs Incumbent B
+        const denomSteps = Math.max(1, tpCurveLen - 1);
+        let maxY = 1;
+        for (let i = 0; i < tpCurveLen; i += 1) {
+          const o = tpCurveOff + i * 4;
+          maxY = Math.max(maxY, f32[o + 1], f32[o + 2], f32[o + 3]);
+        }
+        maxY *= 1.15;
+
+        // Y-axis ticks
+        tpCtx.font = "500 9px 'JetBrains Mono', monospace";
+        tpCtx.fillStyle = isLight ? "#64748b" : "#94a3b8";
+        tpCtx.textAlign = "right";
+        tpCtx.fillText(maxY.toFixed(0), gx - 6, gy + 6);
+        tpCtx.fillText((maxY * 0.5).toFixed(0), gx - 6, gy + gh * 0.5 + 3);
+        tpCtx.fillText("0", gx - 6, gy + gh + 3);
+        tpCtx.textAlign = "left";
+
+        const drawCurve = (sIdx, color, width) => {
+          tpCtx.strokeStyle = color;
+          tpCtx.lineWidth = width;
+          tpCtx.beginPath();
+          for (let i = 0; i < tpCurveLen; i += 1) {
+            const o = tpCurveOff + i * 4;
+            const cx = gx + (i / denomSteps) * gw;
+            const cy = gy + gh - (f32[o + sIdx] / maxY) * gh;
+            if (i === 0) tpCtx.moveTo(cx, cy);
+            else tpCtx.lineTo(cx, cy);
+          }
+          tpCtx.stroke();
+        };
+        drawCurve(3, isLight ? "#dc2626" : "#f87171", 1.8);
+        drawCurve(2, isLight ? "#d97706" : "#fbbf24", 1.8);
+        drawCurve(1, isLight ? "#0284c7" : "#00e5ff", 2.5);
+
+        // Current Load Marker Line
+        const curX = gx + ((Math.max(0.15, Math.min(1, loadVal)) - 0.15) / 0.85) * gw;
+        tpCtx.save();
+        tpCtx.strokeStyle = isLight ? "rgba(15, 23, 42, 0.35)" : "rgba(226, 232, 240, 0.35)";
+        tpCtx.setLineDash([3, 3]);
+        tpCtx.beginPath();
+        tpCtx.moveTo(curX, gy);
+        tpCtx.lineTo(curX, gy + gh);
+        tpCtx.stroke();
+        tpCtx.restore();
+
+        // X-axis load labels
+        for (let i = 0; i < tpCurveLen; i += 1) {
+          const o = tpCurveOff + i * 4;
+          const cx = gx + (i / denomSteps) * gw;
+          tpCtx.textAlign = "center";
+          tpCtx.fillStyle = isLight ? "#64748b" : "#94a3b8";
+          tpCtx.fillText(`${Math.round(f32[o])}%`, cx, gy + gh + 14);
+        }
+        tpCtx.textAlign = "left";
+      }
+
+      if (meta && meta.watermark) {
+        tpCtx.font = "600 9.5px 'JetBrains Mono', monospace";
+        tpCtx.fillStyle = isLight ? "rgba(15, 23, 42, 0.24)" : "rgba(148, 163, 184, 0.24)";
+        tpCtx.textAlign = "right";
+        tpCtx.fillText(meta.watermark, tcw - 12, chartY - 6);
+        tpCtx.textAlign = "left";
+      }
+      tpCtx.restore();
+
+      // Update live throughput KPI tiles (sorted min..max efficiency range)
+      const setTp = (id, txt) => {
+        const node = document.getElementById(id);
+        if (node) node.textContent = txt;
+      };
+      const multA = f32[tpMetricOff + 12];
+      const multB = f32[tpMetricOff + 13];
+      const effLo = Math.min(f32[tpMetricOff + 14], f32[tpMetricOff + 15]);
+      const effHi = Math.max(f32[tpMetricOff + 14], f32[tpMetricOff + 15]);
+      const dropped = Math.round(f32[tpMetricOff + 19]);
+
+      setTp("tpKpiGoodput", `${laneGps[0].toFixed(1)} ${unit}`);
+      setTp("tpKpiGoodputSub", `${multA.toFixed(1)}× vs Incumbent A · ${multB.toFixed(1)}× vs Incumbent B`);
+      setTp("tpKpiEff", Math.abs(effHi - effLo) < 0.15 ? `${effHi.toFixed(1)}×` : `${effLo.toFixed(1)}× – ${effHi.toFixed(1)}×`);
+      setTp("tpKpiEffSub", `${laneEffs[0].toFixed(1)} ${effUnit} (host + PUE included)`);
+      setTp("tpKpiOvh", `${laneOvhs[0].toFixed(0)}% vs ${laneOvhs[1].toFixed(0)}%`);
+      setTp("tpKpiOvhSub", `0 drops on target · ${dropped} legacy contention stalls`);
+    };
+
     const updateDomTelemetry = (f32) => {
       const legDef = Math.round(f32[tOff + 2]);
       const asDef = Math.round(f32[tOff + 3]);
@@ -1467,9 +1861,19 @@
 
       updateDomTelemetry(f32);
       paintSilicon(f32, isLight);
+      paintThroughput(f32, isLight);
     };
 
     repaintSimOnce = paintAll;
+
+    // Single unified resize handler cleaned up automatically in stopSimulation()
+    activeResizeHandler = () => {
+      fitCanvas();
+      if (hasSilWasm) fitSilCanvas();
+      if (hasTpWasm) fitTpCanvas();
+      if (repaintSimOnce) repaintSimOnce();
+    };
+    window.addEventListener("resize", activeResizeHandler, { passive: true });
 
     let lastTs = performance.now();
     const tick = (ts) => {

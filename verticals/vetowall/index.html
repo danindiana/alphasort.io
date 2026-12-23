@@ -10,9 +10,9 @@
   <meta name="theme-color" content="#05070b" />
   <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
-  <link rel="stylesheet" href="../../css/fonts.css?v=2.6.0" />
-  <link rel="stylesheet" href="../../css/styles.css?v=2.6.0" />
-  <link rel="stylesheet" href="../../css/vertical.css?v=2.6.0" />
+  <link rel="stylesheet" href="../../css/fonts.css?v=2.7.0" />
+  <link rel="stylesheet" href="../../css/styles.css?v=2.7.0" />
+  <link rel="stylesheet" href="../../css/vertical.css?v=2.7.0" />
 </head>
 <body id="top" data-vertical="vetowall" data-vertical-idx="02">
   <canvas class="bg-canvas" id="bgCanvas" aria-hidden="true"></canvas>
@@ -301,6 +301,67 @@
           </div>
         </section>
 
+        <section class="tp-shell" aria-labelledby="tpHeading">
+          <div class="sim-topbar">
+            <div class="sim-title-group">
+              <span class="sim-title" id="tpHeading">Information &amp; Packet Throughput Comparator · Live Rust WebAssembly</span>
+            </div>
+            <div class="ctrl-btn-row">
+              <button class="ctrl-btn ctrl-btn-inject" id="tpSurgeBtn" type="button">⚡ Inject Contention Surge</button>
+            </div>
+          </div>
+
+          <div class="sil-headline-bar">
+            <h2 class="sil-headline" id="tpHeadline">Throughput &amp; Goodput Comparison</h2>
+            <p class="sil-summary" id="tpSummary">Decrypting throughput telemetry profile...</p>
+          </div>
+
+          <div class="tp-controls">
+            <div class="ctrl-group">
+              <div class="ctrl-heading">Throughput Visualization Mode</div>
+              <div class="ctrl-btn-row" id="tpModeBtns"></div>
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-heading">Offered Load &amp; Concurrency</div>
+              <div class="ctrl-slider-row">
+                <div class="ctrl-slider-head">
+                  <label for="tpLoadSlider">Offered Load</label>
+                  <span class="ctrl-slider-val" id="tpLoadVal">72%</span>
+                </div>
+                <input id="tpLoadSlider" type="range" min="10" max="100" step="1" value="72" />
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-canvas-wrap">
+            <canvas class="tp-canvas" id="tpCanvas" aria-label="Interactive Rust WebAssembly throughput and packet goodput visualizer comparing target architecture against incumbent baselines"></canvas>
+          </div>
+
+          <div class="tp-legend-bar" id="tpLegendBar"></div>
+
+          <div class="sil-details">
+            <div class="econ-summary-grid" aria-label="Live throughput KPIs">
+              <div class="econ-tile">
+                <div class="econ-tile-val" id="tpKpiGoodput">--</div>
+                <div class="econ-tile-lbl" id="tpKpiGoodputSub">Domain Goodput vs. Incumbents</div>
+              </div>
+              <div class="econ-tile">
+                <div class="econ-tile-val" id="tpKpiEff">--</div>
+                <div class="econ-tile-lbl" id="tpKpiEffSub">Efficiency Advantage (Per kW)</div>
+              </div>
+              <div class="econ-tile">
+                <div class="econ-tile-val" id="tpKpiOvh">--</div>
+                <div class="econ-tile-lbl" id="tpKpiOvhSub">Protocol Overhead &amp; Stalls</div>
+              </div>
+              <div class="econ-tile">
+                <div class="econ-tile-val" id="tpKpiAnchor">--</div>
+                <div class="econ-tile-lbl">Verified Silicon Scaling Anchor</div>
+              </div>
+            </div>
+            <div class="boundary-box" id="tpProvBox"></div>
+          </div>
+        </section>
+
         <section class="brief-tabs" aria-label="Proprietary vertical briefing documentation">
           <div class="brief-tablist" role="tablist" aria-label="Briefing sections">
             <button class="brief-tab-btn is-active" id="tabHow" type="button" role="tab" aria-selected="true" aria-controls="panelHow" data-brief-tab="how">01 · How Our Solution Works</button>
@@ -338,8 +399,8 @@
     </div>
   </footer>
 
-  <script src="../../js/config.js?v=2.6.0" defer></script>
-  <script src="../../js/nda-vault.js?v=2.6.0" defer></script>
-  <script src="../../js/vertical-app.js?v=2.6.0" defer></script>
+  <script src="../../js/config.js?v=2.7.0" defer></script>
+  <script src="../../js/nda-vault.js?v=2.7.0" defer></script>
+  <script src="../../js/vertical-app.js?v=2.7.0" defer></script>
 </body>
 </html>

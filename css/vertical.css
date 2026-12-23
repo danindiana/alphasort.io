@@ -712,6 +712,69 @@ html[data-theme="light"] .tel-leg {
   font-weight: 500;
 }
 
+/* Throughput & Information/Packet Flow Comparator (WASM) */
+.tp-shell {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  overflow: hidden;
+  margin-bottom: 32px;
+}
+
+.tp-controls {
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  gap: 18px;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--border-hairline);
+  background: var(--bg-card-soft);
+  align-items: end;
+}
+
+.tp-canvas {
+  display: block;
+  width: 100%;
+  height: 440px;
+}
+
+.tp-legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 22px;
+  border-bottom: 1px solid var(--border-hairline);
+  background: var(--bg-card-soft);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+.tp-leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tp-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.tp-dot-useful {
+  background: var(--accent-cyan);
+}
+
+.tp-dot-ovh {
+  background: #f59e0b;
+}
+
+.tp-dot-stall {
+  background: #ef4444;
+}
+
 /* Deep-Dive Briefing Tabs */
 .brief-tabs {
   border-radius: var(--radius-lg);
@@ -965,6 +1028,7 @@ html[data-theme="light"] .status-badge {
   .nda-gate-grid,
   .sim-controls,
   .sil-controls,
+  .tp-controls,
   .sil-compare-strip,
   .sil-pillars-grid,
   .telemetry-grid,
@@ -980,6 +1044,9 @@ html[data-theme="light"] .status-badge {
   }
   .sil-canvas {
     height: 600px;
+  }
+  .tp-canvas {
+    height: 500px;
   }
 }
 
