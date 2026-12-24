@@ -138,6 +138,15 @@ def run_e2e() -> int:
                 errors.append("portfolio: workbench became visible on bogus token!")
             assert_clean("portfolio-locked")
 
+            # 2b. Dedicated Protocol & Agentic Harness NDA Vault locked gate + invalid token rejection
+            page.goto(f"{base}/protocol/", wait_until="networkidle")
+            page.fill("#ndaTokenInput", "AS-NDA-0000-0000-0000-0000-0000-0000")
+            page.click("#ndaUnlockBtn")
+            page.wait_for_selector("#ndaGateStatus.is-error", timeout=8000)
+            if not page.locator("#ndaWorkbench").is_hidden():
+                errors.append("protocol: workbench became visible on bogus token!")
+            assert_clean("protocol-locked")
+
             # 3. Representative NDA vertical pages locked gate + invalid token rejection
             for slug in ("zeroghost", "vetowall", "neuropulse", "slicecancel", "causalfabric", "agentguard", "tensorlink", "quantumwire"):
                 page.goto(f"{base}/verticals/{slug}/", wait_until="networkidle")
@@ -173,6 +182,21 @@ def run_e2e() -> int:
                         errors.append(f"zeroghost-unlocked: canvas {cid} rendered blank")
                 page.click("#lockSessionBtn")
                 assert_clean("zeroghost-unlocked")
+
+                page.goto(f"{base}/protocol/", wait_until="networkidle")
+                page.fill("#ndaTokenInput", test_token)
+                page.click("#ndaUnlockBtn")
+                page.wait_for_selector("#ndaWorkbench:not([hidden])", timeout=15000)
+                page.wait_for_timeout(450)
+                if not canvas_has_pixels(page, "#protoCanvas"):
+                    errors.append("protocol-unlocked: #protoCanvas rendered blank")
+                page.click("#hRunAllBtn")
+                page.click("#hTamperBtn")
+                page.click("#hVerifyChainBtn")
+                page.click("#lockSessionBtn")
+                if not page.locator("#ndaWorkbench").is_hidden():
+                    errors.append("protocol-unlocked: lock button did not hide workbench")
+                assert_clean("protocol-unlocked")
 
             browser.close()
     finally:

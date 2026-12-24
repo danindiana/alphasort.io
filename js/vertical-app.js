@@ -195,8 +195,11 @@
       clearChildren(gateScopeLinks);
       if (Array.isArray(authorizedScopes) && authorizedScopes.length) {
         authorizedScopes.forEach((s) => {
-          const a = el("a", "v-switch-pill", `Open ${VERTICAL_NAMES[s] || s} →`);
-          a.href = `../${s}/`;
+          const isPort = s === "portfolio";
+          const isProto = s === "protocol";
+          const label = isPort ? "Open Data Room →" : isProto ? "Open Protocol Showcase →" : `Open ${VERTICAL_NAMES[s] || s} →`;
+          const a = el("a", "v-switch-pill", label);
+          a.href = isPort ? "../" : isProto ? "../../protocol/" : `../${s}/`;
           gateScopeLinks.appendChild(a);
         });
       }
@@ -442,6 +445,18 @@
       clearChildren(switcherEl);
       switcherEl.appendChild(el("span", "v-switch-label", "Authorized Verticals:"));
       (meta.scopes || []).forEach((s) => {
+        if (s === "portfolio") {
+          const a = el("a", "v-switch-pill", "Data Room");
+          a.href = "../";
+          switcherEl.appendChild(a);
+          return;
+        }
+        if (s === "protocol") {
+          const a = el("a", "v-switch-pill", "Protocol Showcase");
+          a.href = "../../protocol/";
+          switcherEl.appendChild(a);
+          return;
+        }
         const a = el("a", s === slug ? "v-switch-pill is-current" : "v-switch-pill", VERTICAL_NAMES[s] || s);
         a.href = `../${s}/`;
         if (s === slug) a.setAttribute("aria-current", "page");

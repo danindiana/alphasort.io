@@ -70,8 +70,8 @@
       clear(gateScopeLinks);
       if (Array.isArray(scopes) && scopes.length) {
         scopes.filter((s) => s !== "portfolio").forEach((s) => {
-          const a = el("a", "v-switch-pill", `Open ${s} →`);
-          a.href = `${s}/`;
+          const a = el("a", "v-switch-pill", s === "protocol" ? "Open Protocol Vault →" : `Open ${s} →`);
+          a.href = s === "protocol" ? "../protocol/" : `${s}/`;
           gateScopeLinks.appendChild(a);
         });
       }
@@ -404,7 +404,7 @@
           `- **Y3 Net ARR:** $${f32[sOff + 2].toFixed(2)}M | **36m Recognized Revenue:** $${f32[sOff + 3].toFixed(2)}M`,
           `- **Ending Cash:** $${f32[sOff + 5].toFixed(2)}M | **Min Cash:** $${f32[sOff + 4].toFixed(2)}M | **Runway:** ${f32[sOff + 6].toFixed(1)} mo`,
           "",
-          "## Ten-Vertical Portfolio Matrix",
+          "## Fourteen-Vertical Portfolio Matrix",
           ...(briefing.vertical_cards || []).map((c) => `- **${c.name} (${c.sku}, ${c.wave}):** ${c.lat_p50_us} µs, -${c.power_cut_pct}% power, ${c.tco_ratio.toFixed(2)}x TCO, ${c.payback_mo.toFixed(1)}m payback, ${c.ltv_cac.toFixed(2)}x LTV:CAC`),
           ""
         ];
