@@ -9,7 +9,7 @@
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#05070b" />
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <link rel="stylesheet" href="../css/fonts.css?v=2.9.0" />
   <link rel="stylesheet" href="../css/styles.css?v=2.9.0" />
   <link rel="stylesheet" href="../css/vertical.css?v=2.9.0" />
@@ -364,13 +364,24 @@
             <button class="brief-tab-btn" id="tabMcp" type="button" role="tab" aria-selected="false" aria-controls="panelMcp" data-proto-tab="mcp">02 · Agentic Runtime &amp; Gateway</button>
             <button class="brief-tab-btn" id="tabSilicon" type="button" role="tab" aria-selected="false" aria-controls="panelSilicon" data-proto-tab="silicon">03 · Hardware Proofs &amp; Audits</button>
             <button class="brief-tab-btn" id="tabMarket" type="button" role="tab" aria-selected="false" aria-controls="panelMarket" data-proto-tab="market">04 · Market, TCO &amp; IP Portfolio</button>
+            <button class="brief-tab-btn" id="tabVisuals" type="button" role="tab" aria-selected="false" aria-controls="panelVisuals" data-proto-tab="visuals">05 · Diagrams &amp; Hardware Charts</button>
           </div>
 
           <div class="brief-panel" id="panelStack" role="tabpanel" aria-labelledby="tabStack" data-proto-panel="stack"></div>
           <div class="brief-panel" id="panelMcp" role="tabpanel" aria-labelledby="tabMcp" data-proto-panel="mcp" hidden></div>
           <div class="brief-panel" id="panelSilicon" role="tabpanel" aria-labelledby="tabSilicon" data-proto-panel="silicon" hidden></div>
           <div class="brief-panel" id="panelMarket" role="tabpanel" aria-labelledby="tabMarket" data-proto-panel="market" hidden></div>
+          <div class="brief-panel" id="panelVisuals" role="tabpanel" aria-labelledby="tabVisuals" data-proto-panel="visuals" hidden></div>
         </section>
+
+        <dialog class="visual-lightbox" id="visualLightbox" aria-labelledby="lightboxTitle">
+          <div class="visual-lightbox-head">
+            <strong id="lightboxTitle">Visual Preview</strong>
+            <button class="ctrl-btn" id="lightboxCloseBtn" type="button">Close ×</button>
+          </div>
+          <div class="visual-lightbox-body" id="lightboxBody"></div>
+          <p class="tel-sub visual-lightbox-cap" id="lightboxCap"></p>
+        </dialog>
 
         <div class="boundary-box" id="protoLegalNote"></div>
       </section>

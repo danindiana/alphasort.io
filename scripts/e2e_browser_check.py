@@ -166,6 +166,7 @@ def run_e2e() -> int:
                 page.wait_for_timeout(350)
                 if not canvas_has_pixels(page, "#portCanvas"):
                     errors.append("portfolio-unlocked: #portCanvas rendered blank")
+                page.click("#portUpsideBtn")
                 page.click("#portSeriesABtn")
                 page.click("#lockSessionBtn")
                 if not page.locator("#ndaWorkbench").is_hidden():
@@ -193,6 +194,7 @@ def run_e2e() -> int:
                 page.click("#hRunAllBtn")
                 page.click("#hTamperBtn")
                 page.click("#hVerifyChainBtn")
+                page.click("#tabVisuals")
                 page.click("#lockSessionBtn")
                 if not page.locator("#ndaWorkbench").is_hidden():
                     errors.append("protocol-unlocked: lock button did not hide workbench")

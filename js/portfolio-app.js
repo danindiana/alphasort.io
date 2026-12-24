@@ -119,7 +119,7 @@
         ["NDA:", meta.nda_id],
         ["Licensee:", `${meta.licensee} (${meta.role || "NDA"})`],
         ["Expires:", String(meta.expires_at || "").slice(0, 10)],
-        ["Authorized:", `${(meta.scopes || []).filter((s) => s !== "portfolio").length}/14 verticals`]
+        ["Authorized:", `${(meta.scopes || []).filter((s) => s !== "portfolio" && s !== "protocol").length}/14 verticals`]
       ].forEach(([k, v]) => {
         const sp = el("span");
         sp.appendChild(document.createTextNode(`${k} `));
@@ -162,6 +162,7 @@
 
     let activeSc = 0;
     let seriesAOn = true;
+    let upsideOn = false;
     let seedM = 3.5;
 
     const paint = () => {
@@ -316,6 +317,20 @@
       };
     }
 
+    const upBtn = document.getElementById("portUpsideBtn");
+    const upLabel = briefing.upside_label || "14-Vertical Upside";
+    if (upBtn) {
+      upBtn.textContent = `${upLabel}: OFF`;
+      upBtn.classList.remove("is-active");
+      upBtn.onclick = () => {
+        upsideOn = !upsideOn;
+        if (typeof wasm.set_upside === "function") wasm.set_upside(upsideOn ? 1 : 0);
+        upBtn.textContent = `${upLabel}: ${upsideOn ? "ON" : "OFF"}`;
+        upBtn.classList.toggle("is-active", upsideOn);
+        paint();
+      };
+    }
+
     const seedSlider = document.getElementById("portSeedSlider");
     const seedVal = document.getElementById("portSeedVal");
     if (seedSlider) {
@@ -400,7 +415,7 @@
           "",
           "## Selected 36-Month Stress Scenario",
           `- **Scenario:** ${(briefing.scenarios[activeSc] || {}).name || activeSc}`,
-          `- **Seed:** $${seedM.toFixed(1)}M | **Series A ($14M @ M15):** ${seriesAOn && activeSc !== 3 ? "Included" : "Excluded"}`,
+          `- **Seed:** $${seedM.toFixed(1)}M | **Series A ($14M @ M15):** ${seriesAOn && activeSc !== 3 ? "Included" : "Excluded"} | **${upLabel}:** ${upsideOn && activeSc !== 3 ? "ON (14-Vertical)" : "OFF (10-Vertical Base)"}`,
           `- **Y3 Net ARR:** $${f32[sOff + 2].toFixed(2)}M | **36m Recognized Revenue:** $${f32[sOff + 3].toFixed(2)}M`,
           `- **Ending Cash:** $${f32[sOff + 5].toFixed(2)}M | **Min Cash:** $${f32[sOff + 4].toFixed(2)}M | **Runway:** ${f32[sOff + 6].toFixed(1)} mo`,
           "",

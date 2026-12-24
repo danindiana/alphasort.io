@@ -112,6 +112,7 @@
 
   let rafId = 0;
   let activeResize = null;
+  let activeBlobUrls = [];
   const cleanup = () => {
     if (rafId) {
       window.cancelAnimationFrame(rafId);
@@ -121,7 +122,20 @@
       window.removeEventListener("resize", activeResize);
       activeResize = null;
     }
+    activeBlobUrls.forEach((u) => {
+      try { URL.revokeObjectURL(u); } catch (_e) { /* ignore */ }
+    });
+    activeBlobUrls = [];
     repaintCanvas = null;
+  };
+
+  const b64ToBlobUrl = (b64, mime) => {
+    const bin = window.atob(b64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) arr[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([arr], { type: mime }));
+    activeBlobUrls.push(url);
+    return url;
   };
 
   const lockBtn = document.getElementById("lockSessionBtn");
@@ -839,6 +853,74 @@
         vGrid.appendChild(card);
       });
       pMkt.appendChild(vGrid);
+    }
+
+    // Tab 05: Encrypted Architecture Diagrams (SVGs) & Empirical Hardware Charts (PNGs)
+    const pVis = document.getElementById("panelVisuals");
+    const lightbox = document.getElementById("visualLightbox");
+    const lbTitle = document.getElementById("lightboxTitle");
+    const lbBody = document.getElementById("lightboxBody");
+    const lbCap = document.getElementById("lightboxCap");
+    const lbClose = document.getElementById("lightboxCloseBtn");
+    if (lbClose && lightbox) {
+      lbClose.onclick = () => lightbox.close();
+    }
+    if (lightbox) {
+      lightbox.onclick = (e) => {
+        if (e.target === lightbox) lightbox.close();
+      };
+    }
+
+    const openLightbox = (title, caption, url) => {
+      if (!lightbox || !lbBody) return;
+      if (lbTitle) lbTitle.textContent = title;
+      if (lbCap) lbCap.textContent = caption;
+      clear(lbBody);
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = title;
+      img.className = "visual-lightbox-img";
+      lbBody.appendChild(img);
+      if (typeof lightbox.showModal === "function") lightbox.showModal();
+    };
+
+    const renderVisualGroup = (container, heading, items) => {
+      if (!items || !items.length) return;
+      container.appendChild(el("h3", "proto-subhead", heading));
+      const grid = el("div", "visual-gallery-grid");
+      items.forEach((item) => {
+        const url = b64ToBlobUrl(item.b64, item.mime);
+        const card = el("figure", "visual-card");
+        const btn = el("button", "visual-img-btn");
+        btn.type = "button";
+        btn.setAttribute("aria-label", `Expand ${item.title}`);
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = item.title;
+        img.loading = "lazy";
+        btn.appendChild(img);
+        btn.onclick = () => openLightbox(item.title, item.caption, url);
+        card.appendChild(btn);
+        const cap = el("figcaption", "visual-card-cap");
+        cap.appendChild(el("strong", "", item.title));
+        cap.appendChild(el("p", "", item.caption));
+        card.appendChild(cap);
+        grid.appendChild(card);
+      });
+      container.appendChild(grid);
+    };
+
+    if (pVis && briefing.visuals) {
+      clear(pVis);
+      const dCount = (briefing.visuals.diagrams || []).length;
+      const cCount = (briefing.visuals.charts || []).length;
+      pVis.appendChild(el(
+        "p",
+        "brief-lead",
+        `All ${dCount} vector architecture diagrams and ${cCount} empirical hardware benchmark charts below were decrypted strictly in browser RAM from the AES-256-GCM vault (zero public image files on disk or wire). Click any figure to expand.`
+      ));
+      renderVisualGroup(pVis, `Vector Architecture Diagrams (${dCount})`, briefing.visuals.diagrams || []);
+      renderVisualGroup(pVis, `Empirical Hardware & Simulation Benchmark Charts (${cCount})`, briefing.visuals.charts || []);
     }
 
     // Tab switching
