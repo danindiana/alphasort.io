@@ -15,7 +15,11 @@
     kineticveto: "07 · KineticVeto",
     flowdeconflict: "08 · FlowDeconflict",
     gridguard: "09 · GridGuard",
-    slicecancel: "10 · SliceCancel"
+    slicecancel: "10 · SliceCancel",
+    causalfabric: "11 · CausalFabric",
+    agentguard: "12 · AgentGuard",
+    tensorlink: "13 · TensorLink",
+    quantumwire: "14 · QuantumWire"
   });
 
   const slug = document.body.getAttribute("data-vertical") || "";

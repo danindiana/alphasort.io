@@ -116,7 +116,7 @@ def run_e2e() -> int:
 
             page.click('button[data-filter="finance"]')
             cnt_txt = page.locator("#verticalCount").inner_text()
-            if "2 of 10" not in cnt_txt:
+            if "2 of 14" not in cnt_txt:
                 errors.append(f"landing: unexpected finance filter count: {cnt_txt!r}")
             page.click('button[data-filter="all"]')
             assert_clean("landing")
@@ -139,7 +139,7 @@ def run_e2e() -> int:
             assert_clean("portfolio-locked")
 
             # 3. Representative NDA vertical pages locked gate + invalid token rejection
-            for slug in ("zeroghost", "vetowall", "neuropulse", "slicecancel"):
+            for slug in ("zeroghost", "vetowall", "neuropulse", "slicecancel", "causalfabric", "agentguard", "tensorlink", "quantumwire"):
                 page.goto(f"{base}/verticals/{slug}/", wait_until="networkidle")
                 page.fill("#ndaTokenInput", "AS-NDA-0000-0000-0000-0000-0000-0000")
                 page.click("#ndaUnlockBtn")

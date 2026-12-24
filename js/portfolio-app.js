@@ -119,7 +119,7 @@
         ["NDA:", meta.nda_id],
         ["Licensee:", `${meta.licensee} (${meta.role || "NDA"})`],
         ["Expires:", String(meta.expires_at || "").slice(0, 10)],
-        ["Authorized:", `${(meta.scopes || []).filter((s) => s !== "portfolio").length}/10 verticals`]
+        ["Authorized:", `${(meta.scopes || []).filter((s) => s !== "portfolio").length}/14 verticals`]
       ].forEach(([k, v]) => {
         const sp = el("span");
         sp.appendChild(document.createTextNode(`${k} `));

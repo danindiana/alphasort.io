@@ -36,16 +36,22 @@ BLOCKED_TOKEN_HASHES = {
     "e399b161766378f6", "e767e712e17b0af0", "e7edd6da7bc67389", "e868c4707417d048",
     "eab352bcf88cdac9", "f56c7682ecec27e2", "f63d3c5f9000fd96", "f9ccd92bb6af4cb4",
     "ffd152f7fc92e0b2",
+    # ACIP v1.2 strict disclosure-boundary hashes (protocol/hardware/crypto internals)
+    "e2e0772eb86537a7", "4db04a37511f992b", "9540dda0b3a79170", "6d21a56c7e6078bd",
+    "688c97867b816f28", "d9db3558fa99d3be", "325656f42902c2f8", "235e285376cb0d3b",
+    "1b1fa0a5b7bf3356", "b248eae4f038c52f",
 }
 
 EXPECTED_VERTICALS = [
     "ZeroGhost", "VetoWall", "ClearCausal", "VoltMesh", "NeuroPulse",
     "SparseFlux", "KineticVeto", "FlowDeconflict", "GridGuard", "SliceCancel",
+    "CausalFabric", "AgentGuard", "TensorLink", "QuantumWire",
 ]
 
 VERTICAL_SLUGS = [
     "zeroghost", "vetowall", "clearcausal", "voltmesh", "neuropulse",
     "sparseflux", "kineticveto", "flowdeconflict", "gridguard", "slicecancel",
+    "causalfabric", "agentguard", "tensorlink", "quantumwire",
 ]
 
 ALL_VAULT_SLUGS = VERTICAL_SLUGS + ["portfolio"]
@@ -418,7 +424,7 @@ def main() -> int:
         for p in ("index.html", "css/fonts.css", "css/styles.css", "js/config.js", "js/app.js", "assets/img/logo-mark.svg", "assets/wasm/field.wasm")
     ) / 1024.0
     print(
-        f"alphasort stealth site verification OK: 13 HTML pages (10/10 NDA vertical vaults + Executive Data Room vault, "
+        f"alphasort stealth site verification OK: {len(VERTICAL_SLUGS) + 3} HTML pages ({len(VERTICAL_SLUGS)}/{len(VERTICAL_SLUGS)} NDA vertical vaults + Executive Data Room vault, "
         f"ASV1 AES-256-GCM entropy > 7.85), WASM field engine OK, {core_kb:.1f} KB landing core payload, "
         f"CSP/ARIA/OPSEC clean"
     )
