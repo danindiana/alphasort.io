@@ -196,10 +196,10 @@
       if (Array.isArray(authorizedScopes) && authorizedScopes.length) {
         authorizedScopes.forEach((s) => {
           const isPort = s === "portfolio";
-          const isProto = s === "protocol";
-          const label = isPort ? "Open Data Room →" : isProto ? "Open Protocol Showcase →" : `Open ${VERTICAL_NAMES[s] || s} →`;
+          const isSc = s === "protocol" || s === "gateway" || s === "harness";
+          const label = isPort ? "Open Data Room →" : isSc ? `Open ${s} →` : `Open ${VERTICAL_NAMES[s] || s} →`;
           const a = el("a", "v-switch-pill", label);
-          a.href = isPort ? "../" : isProto ? "../../protocol/" : `../${s}/`;
+          a.href = isPort ? "../" : isSc ? `../../${s}/` : `../${s}/`;
           gateScopeLinks.appendChild(a);
         });
       }
@@ -443,17 +443,18 @@
     const switcherEl = document.getElementById("vSwitcher");
     if (switcherEl) {
       clearChildren(switcherEl);
-      switcherEl.appendChild(el("span", "v-switch-label", "Authorized Verticals:"));
+      const navLabels = briefing.nav_labels || {};
+      switcherEl.appendChild(el("span", "v-switch-label", "Authorized NDA Vaults:"));
       (meta.scopes || []).forEach((s) => {
         if (s === "portfolio") {
-          const a = el("a", "v-switch-pill", "Data Room");
+          const a = el("a", "v-switch-pill", navLabels.portfolio || "Data Room");
           a.href = "../";
           switcherEl.appendChild(a);
           return;
         }
-        if (s === "protocol") {
-          const a = el("a", "v-switch-pill", "Protocol Showcase");
-          a.href = "../../protocol/";
+        if (s === "protocol" || s === "gateway" || s === "harness") {
+          const a = el("a", "v-switch-pill", navLabels[s] || s);
+          a.href = `../../${s}/`;
           switcherEl.appendChild(a);
           return;
         }

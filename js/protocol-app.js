@@ -7,6 +7,7 @@
 
   const cfg = window.ALPHASORT_CONFIG || {};
   const vault = window.ALPHASORT_VAULT;
+  const pageSlug = (document.body && document.body.getAttribute("data-vertical")) || "protocol";
   const STORAGE_KEY = "alphasort_field_prefs_v1";
 
   let prefs = { theme: "dark" };
@@ -101,9 +102,11 @@
     if (gateScopeLinks) {
       clear(gateScopeLinks);
       if (Array.isArray(scopes) && scopes.length) {
-        scopes.filter((s) => s !== "protocol").forEach((s) => {
-          const a = el("a", "v-switch-pill", s === "portfolio" ? "Open Data Room →" : `Open ${s} →`);
-          a.href = s === "portfolio" ? "../verticals/" : `../verticals/${s}/`;
+        scopes.filter((s) => s !== pageSlug).forEach((s) => {
+          const isPort = s === "portfolio";
+          const isSc = s === "protocol" || s === "gateway" || s === "harness";
+          const a = el("a", "v-switch-pill", isPort ? "Open Data Room →" : `Open ${s} →`);
+          a.href = isPort ? "../verticals/" : isSc ? `../${s}/` : `../verticals/${s}/`;
           gateScopeLinks.appendChild(a);
         });
       }
@@ -182,6 +185,61 @@
         span.appendChild(el("strong", "", v));
         sessMeta.appendChild(span);
       });
+    }
+
+    // Behind-the-NDA Cross-Showcase Navigation Strip (decrypted labels, scoped to meta.scopes)
+    const navStrip = document.getElementById("ndaNavStrip");
+    if (navStrip) {
+      clear(navStrip);
+      const navLabels = briefing.nav_labels || {};
+      const scopes = Array.isArray(meta.scopes) ? meta.scopes : [];
+      navStrip.appendChild(el("span", "v-switch-label", "NDA Architecture Showcases:"));
+      [
+        ["protocol", "../protocol/"],
+        ["gateway", "../gateway/"],
+        ["harness", "../harness/"],
+        ["portfolio", "../verticals/"],
+      ].forEach(([sc, href]) => {
+        if (!scopes.includes(sc)) return;
+        const a = el("a", sc === pageSlug ? "v-switch-pill is-current" : "v-switch-pill", navLabels[sc] || sc);
+        a.href = href;
+        if (sc === pageSlug) a.setAttribute("aria-current", "page");
+        navStrip.appendChild(a);
+      });
+    }
+
+    // Dedicated Plug-and-Play Client Configs (on /gateway/)
+    const gwCfgBody = document.getElementById("gatewayConfigsBody");
+    if (gwCfgBody && briefing.configs) {
+      clear(gwCfgBody);
+      gwCfgBody.appendChild(el("p", "brief-lead", briefing.configs.lead || ""));
+      const cfgGrid = el("div", "harness-grid");
+      [
+        ["Client Config A (Desktop Stdio)", briefing.configs.claude_desktop],
+        ["Client Config B (IDE Stdio)", briefing.configs.cursor_mcp],
+      ].forEach(([title, code]) => {
+        if (!code) return;
+        const panel = el("div", "harness-panel");
+        panel.appendChild(el("div", "ctrl-heading", title));
+        panel.appendChild(el("pre", "rpc-pre", code));
+        cfgGrid.appendChild(panel);
+      });
+      gwCfgBody.appendChild(cfgGrid);
+      if (briefing.configs.tools_headers && briefing.configs.tools_rows) {
+        const tblW = el("div", "data-table-wrap");
+        tblW.appendChild(buildTable(briefing.configs.tools_headers, briefing.configs.tools_rows));
+        gwCfgBody.appendChild(tblW);
+      }
+    }
+
+    // Dedicated Audited Red-Team Defense Matrix (on /harness/)
+    const rtBody = document.getElementById("redteamBody");
+    if (rtBody && briefing.redteam_matrix) {
+      clear(rtBody);
+      rtBody.appendChild(el("p", "brief-lead", briefing.redteam_matrix.lead || ""));
+      const tblW = el("div", "data-table-wrap");
+      tblW.appendChild(buildTable(briefing.redteam_matrix.headers || [], briefing.redteam_matrix.rows || []));
+      rtBody.appendChild(tblW);
     }
 
     // Highlight KPI tiles
@@ -755,10 +813,12 @@
       };
     }
 
-    // Seed initial preset view on mount
-    if (presets[1]) {
-      loadPresetIntoForm(presets[1]);
-      runDispatch(presets[1]);
+    // Seed initial preset view on mount (gateway leads with 256KB KV handoff; harness/protocol with prompt injection)
+    const initPresetIdx = pageSlug === "gateway" ? 2 : 1;
+    if (presets[initPresetIdx]) {
+      loadPresetIntoForm(presets[initPresetIdx]);
+      runDispatch(presets[initPresetIdx]);
+      if (pageSlug === "gateway") wasm.set_scenario(1);
     } else {
       refreshHarnessUI();
     }
@@ -969,7 +1029,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `alphasort-protocol-showcase-${meta.nda_id}.md`;
+        a.download = `alphasort-${pageSlug}-showcase-${meta.nda_id}.md`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -987,7 +1047,7 @@
     try {
       const res = await vault.unlockVertical({
         token: rawToken,
-        slug: "protocol",
+        slug: pageSlug,
         basePath: "../",
         authEndpoint: cfg.ndaAuthEndpoint || "",
         onProgress: (m) => setGateStatus(m, false),

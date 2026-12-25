@@ -2,6 +2,8 @@ User-agent: *
 Allow: /
 Disallow: /verticals/
 Disallow: /protocol/
+Disallow: /gateway/
+Disallow: /harness/
 Disallow: /assets/vault/
 
 Sitemap: https://www.alphasort.com/sitemap.xml

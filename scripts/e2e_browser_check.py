@@ -138,14 +138,15 @@ def run_e2e() -> int:
                 errors.append("portfolio: workbench became visible on bogus token!")
             assert_clean("portfolio-locked")
 
-            # 2b. Dedicated Protocol & Agentic Harness NDA Vault locked gate + invalid token rejection
-            page.goto(f"{base}/protocol/", wait_until="networkidle")
-            page.fill("#ndaTokenInput", "AS-NDA-0000-0000-0000-0000-0000-0000")
-            page.click("#ndaUnlockBtn")
-            page.wait_for_selector("#ndaGateStatus.is-error", timeout=8000)
-            if not page.locator("#ndaWorkbench").is_hidden():
-                errors.append("protocol: workbench became visible on bogus token!")
-            assert_clean("protocol-locked")
+            # 2b. Dedicated NDA Showcase Vaults (/protocol/, /gateway/, /harness/) locked gate + invalid token rejection
+            for sc_slug in ("protocol", "gateway", "harness"):
+                page.goto(f"{base}/{sc_slug}/", wait_until="networkidle")
+                page.fill("#ndaTokenInput", "AS-NDA-0000-0000-0000-0000-0000-0000")
+                page.click("#ndaUnlockBtn")
+                page.wait_for_selector("#ndaGateStatus.is-error", timeout=8000)
+                if not page.locator("#ndaWorkbench").is_hidden():
+                    errors.append(f"{sc_slug}: workbench became visible on bogus token!")
+                assert_clean(f"{sc_slug}-locked")
 
             # 3. Representative NDA vertical pages locked gate + invalid token rejection
             for slug in ("zeroghost", "vetowall", "neuropulse", "slicecancel", "causalfabric", "agentguard", "tensorlink", "quantumwire"):

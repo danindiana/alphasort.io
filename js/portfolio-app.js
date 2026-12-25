@@ -70,8 +70,9 @@
       clear(gateScopeLinks);
       if (Array.isArray(scopes) && scopes.length) {
         scopes.filter((s) => s !== "portfolio").forEach((s) => {
-          const a = el("a", "v-switch-pill", s === "protocol" ? "Open Protocol Vault →" : `Open ${s} →`);
-          a.href = s === "protocol" ? "../protocol/" : `${s}/`;
+          const isSc = s === "protocol" || s === "gateway" || s === "harness";
+          const a = el("a", "v-switch-pill", `Open ${s} →`);
+          a.href = isSc ? `../${s}/` : `${s}/`;
           gateScopeLinks.appendChild(a);
         });
       }
@@ -119,13 +120,33 @@
         ["NDA:", meta.nda_id],
         ["Licensee:", `${meta.licensee} (${meta.role || "NDA"})`],
         ["Expires:", String(meta.expires_at || "").slice(0, 10)],
-        ["Authorized:", `${(meta.scopes || []).filter((s) => s !== "portfolio" && s !== "protocol").length}/14 verticals`]
+        ["Authorized:", `${(meta.scopes || []).filter((s) => s !== "portfolio" && s !== "protocol" && s !== "gateway" && s !== "harness").length}/14 verticals`]
       ].forEach(([k, v]) => {
         const sp = el("span");
         sp.appendChild(document.createTextNode(`${k} `));
         sp.appendChild(el("strong", "", v));
         sessMeta.appendChild(sp);
       });
+    }
+
+    const navStrip = document.getElementById("ndaNavStrip");
+    if (navStrip) {
+      clear(navStrip);
+      const navLabels = briefing.nav_labels || {};
+      const scopes = Array.isArray(meta.scopes) ? meta.scopes : [];
+      const scLinks = [
+        ["protocol", "../protocol/"],
+        ["gateway", "../gateway/"],
+        ["harness", "../harness/"],
+      ].filter(([sc]) => scopes.includes(sc));
+      if (scLinks.length) {
+        navStrip.appendChild(el("span", "v-switch-label", "Dedicated NDA Architecture Showcases:"));
+        scLinks.forEach(([sc, href]) => {
+          const a = el("a", "v-switch-pill", `${navLabels[sc] || sc} →`);
+          a.href = href;
+          navStrip.appendChild(a);
+        });
+      }
     }
 
     const hlBox = document.getElementById("portHighlights");

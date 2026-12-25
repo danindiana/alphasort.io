@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agentic Runtime Harness Vault — alphasort NDA</title>
+  <meta name="description" content="NDA-authorized interactive WebAssembly multi-agent safety guardrail, capability-bitmask delegation, and tamper-evident audit harness for alphasort." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#05070b" />
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <link rel="stylesheet" href="../css/fonts.css?v=3.1.0" />
+  <link rel="stylesheet" href="../css/styles.css?v=3.1.0" />
+  <link rel="stylesheet" href="../css/vertical.css?v=3.1.0" />
+</head>
+<body id="top" data-vertical="harness">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="alphasort home">
+        <img class="brand-mark" src="../assets/img/logo-mark.svg" alt="alphasort electric neuromorphic mark" width="32" height="32" />
+        <span class="brand-name">alphasort</span>
+        <span class="brand-tag">NDA Vault</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="../index.html#thesis">Thesis</a>
+        <a href="../index.html#verticals">Fourteen Verticals</a>
+        <a href="../verticals/index.html">Data Room</a>
+        <a href="../index.html#briefing">Request NDA Token</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Toggle Dark / Light Mode">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <a class="btn btn-secondary btn-sm" href="../index.html">← Home</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="v-portal-main" id="main">
+    <div class="container">
+      <nav class="v-breadcrumb" aria-label="Breadcrumb">
+        <a href="../index.html">alphasort</a>
+        <span aria-hidden="true">/</span>
+        <span class="v-crumb-cur">Agentic Runtime Harness Vault</span>
+      </nav>
+
+      <section class="v-hero" aria-labelledby="protoTitle">
+        <div class="v-hero-copy">
+          <div class="v-hero-badges">
+            <span class="v-pill v-pill-accent" id="protoPrimaryBadge">Multi-Agent Runtime Security · Guardrail Harness Showcase</span>
+            <span class="v-pill v-pill-lock" id="ndaStatusPill">NDA Token Required</span>
+          </div>
+          <h1 id="protoTitle">Agentic Runtime Harness Vault</h1>
+          <p class="v-hero-sub" id="protoSubtitle">
+            The live multi-agent capability-bitmask guardrail engine, confused-deputy attenuation verifier, red-team attack suite, and tamper-evident cryptographic audit ledger are sealed behind a zero-knowledge mutual NDA firewall.
+          </p>
+        </div>
+      </section>
+
+      <section class="nda-gate-section" id="ndaGateSection" aria-labelledby="nda-gate-heading">
+        <div class="nda-gate-grid">
+          <div class="nda-gate-card">
+            <p class="section-kicker">Confidential Runtime Security Access</p>
+            <h2 id="nda-gate-heading">Authenticate with Your Mutual NDA Token</h2>
+            <p class="nda-gate-lead">
+              The compiled Rust WebAssembly agentic safety harness, adversarial red-team test suite, cryptographic audit chain verifier, and security audit matrix are sealed with AES-256-GCM.
+            </p>
+            <form id="ndaTokenForm" novalidate>
+              <div class="field">
+                <label for="ndaTokenInput">NDA Authorized Token</label>
+                <div class="token-input-wrap">
+                  <input class="token-input" id="ndaTokenInput" name="token" type="password" autocomplete="off" spellcheck="false" required placeholder="AS-NDA-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" />
+                  <button class="token-vis-btn" id="tokenVisBtn" type="button" aria-pressed="false">Show</button>
+                </div>
+                <p class="token-hint">Verified locally in browser memory via Web Crypto PBKDF2-SHA256 (310,000 rounds).</p>
+              </div>
+              <div class="nda-gate-actions">
+                <button class="btn btn-primary" id="ndaUnlockBtn" type="submit">Decrypt Agentic Harness Showcase</button>
+                <a class="btn btn-secondary" href="../index.html#briefing">Request NDA Access</a>
+              </div>
+              <div class="nda-status" id="ndaGateStatus" role="status" aria-live="polite" hidden></div>
+              <div class="nda-scope-links" id="ndaScopeLinks"></div>
+            </form>
+          </div>
+
+          <aside class="nda-info-card" aria-labelledby="nda-sec-heading">
+            <p class="section-kicker">Zero-Plaintext Protection</p>
+            <h2 id="nda-sec-heading">Isolated Cryptographic Vault</h2>
+            <ul class="nda-crypto-list">
+              <li>
+                <strong>Independent 256-Bit Vault Key</strong>
+                Encrypted with AES-256-GCM AAD binding so unauthorized or out-of-scope tokens cannot decrypt harness defenses or audit data.
+              </li>
+              <li>
+                <strong>Live Red-Team Execution in Browser RAM</strong>
+                Test prompt injections, delegation spoofing, spend-cap races, and bit-flip audit tampering in memory; scrubbed on session lock.
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+
+      <section class="nda-workbench" id="ndaWorkbench" aria-label="Unlocked Agentic Runtime Harness Showcase" hidden>
+        <div class="nda-session-bar">
+          <div class="nda-session-meta" id="ndaSessionMeta"></div>
+          <div class="nda-session-actions">
+            <a class="btn btn-secondary btn-sm" href="../verticals/index.html">Portfolio Data Room</a>
+            <button class="btn btn-secondary btn-sm" id="protoExportBtn" type="button">Export Summary (.md)</button>
+            <button class="btn btn-secondary btn-sm" id="protoPrintBtn" type="button">Print / PDF</button>
+            <button class="btn btn-secondary btn-sm" id="lockSessionBtn" type="button">Lock &amp; Purge Session</button>
+          </div>
+        </div>
+
+        <nav class="v-switcher" id="ndaNavStrip" aria-label="Authorized NDA architecture showcases"></nav>
+
+        <div class="econ-summary-grid proto-highlights" id="protoHighlights"></div>
+
+        <!-- Dedicated Harness Lead: Interactive Red-Team Policy, Delegation & Audit Ledger -->
+        <section class="sim-shell harness-shell" aria-labelledby="harnessHeading">
+          <div class="sim-topbar">
+            <div class="sim-title-group">
+              <span class="sim-title" id="harnessHeading">Interactive Multi-Agent Security Harness · Live Rust WASM</span>
+            </div>
+            <div class="ctrl-btn-row">
+              <span class="status-badge" id="auditChainBadge">AUDIT CHAIN VALID</span>
+              <button class="ctrl-btn" id="harnessResetBtn" type="button">Reset Harness</button>
+            </div>
+          </div>
+
+          <div class="sil-headline-bar">
+            <h2 class="sil-headline" id="harnessTitle">Live Multi-Agent Red-Team Guardrail &amp; Audit Chain Verifier</h2>
+            <p class="sil-summary" id="harnessSub">Decrypting runtime policy model...</p>
+          </div>
+
+          <div class="harness-body">
+            <div class="harness-presets-block">
+              <div class="ctrl-heading">1 · One-Click Red-Team Attack &amp; Policy Presets</div>
+              <div class="ctrl-btn-row" id="harnessPresets"></div>
+            </div>
+
+            <div class="harness-grid">
+              <div class="harness-panel">
+                <div class="ctrl-heading">2 · Live 64-Bit Capability Bitmask &amp; Policy Controls</div>
+                <div class="cap-pills" id="capPills"></div>
+
+                <div class="harness-toggles">
+                  <label class="toggle-check">
+                    <input type="checkbox" id="polRequireMac" checked />
+                    <span>Enforce Cryptographic Delegation Attenuation MAC</span>
+                  </label>
+                  <label class="toggle-check">
+                    <input type="checkbox" id="polVetoOn" checked />
+                    <span>Enable Equal-Timestamp Safety Critic Preemption</span>
+                  </label>
+                </div>
+
+                <div class="ctrl-heading">3 · Dispatch Adversarial or Authorized Agent Call</div>
+                <div class="harness-form-grid">
+                  <div class="h-field">
+                    <label for="hAgentId">Agent ID</label>
+                    <input id="hAgentId" type="number" min="1" max="7" value="2" />
+                  </div>
+                  <div class="h-field">
+                    <label for="hToolSelect">Tool Method</label>
+                    <select id="hToolSelect"></select>
+                  </div>
+                  <div class="h-field">
+                    <label for="hAmountUsd">Spend Amount ($)</label>
+                    <input id="hAmountUsd" type="number" min="0" max="500000" step="100" value="15000" />
+                  </div>
+                  <div class="h-field">
+                    <label for="hNonce">Idempotency Nonce</label>
+                    <input id="hNonce" type="number" min="1" max="999999" value="2001" />
+                  </div>
+                  <div class="h-field">
+                    <label for="hKvKb">KV Tensor Handoff (KB)</label>
+                    <input id="hKvKb" type="number" min="0" max="4096" step="64" value="0" />
+                  </div>
+                  <div class="h-field h-field-checks">
+                    <label class="toggle-check">
+                      <input type="checkbox" id="hPromptInject" checked />
+                      <span>Inject Prompt Hijack</span>
+                    </label>
+                    <label class="toggle-check">
+                      <input type="checkbox" id="hForgedMac" />
+                      <span>Forge Delegation MAC</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="harness-dispatch-row">
+                  <button class="btn btn-primary" id="hDispatchBtn" type="button">Execute Guardrail Check</button>
+                  <button class="btn btn-secondary btn-sm" id="hRunAllBtn" type="button">Run Full 8-Attack Red-Team Suite</button>
+                </div>
+                <p class="tel-sub" id="hPresetNote"></p>
+              </div>
+
+              <div class="harness-panel">
+                <div class="ctrl-heading">4 · Legacy Unordered HTTP vs Guardrail Harness Output</div>
+                <div class="rpc-compare-grid">
+                  <div class="rpc-box rpc-box-leg">
+                    <div class="rpc-box-head">
+                      <span>Legacy Streamable HTTP</span>
+                      <span class="rpc-badge rpc-badge-warn" id="rpcLegBadge">IDLE</span>
+                    </div>
+                    <pre class="rpc-pre" id="rpcLegOut">// Dispatch an attack preset to compare</pre>
+                  </div>
+                  <div class="rpc-box rpc-box-as">
+                    <div class="rpc-box-head">
+                      <span>Guardrail Harness (WASM)</span>
+                      <span class="rpc-badge rpc-badge-ok" id="rpcAsBadge">IDLE</span>
+                    </div>
+                    <pre class="rpc-pre" id="rpcAsOut">// Dispatch an attack preset to inspect verdict</pre>
+                  </div>
+                </div>
+                <div class="harness-counters" id="harnessCounters"></div>
+              </div>
+            </div>
+
+            <div class="wire-inspect-grid">
+              <div class="harness-panel">
+                <div class="ctrl-heading">5 · Live 64-Byte Authenticated Wire Header</div>
+                <pre class="hex-pre" id="hexHeader64">--</pre>
+                <div class="data-table-wrap" id="header64Table"></div>
+              </div>
+              <div class="harness-panel">
+                <div class="ctrl-heading">6 · Rollover-Anchored Cryptographic Audit Chain</div>
+                <div class="audit-bar">
+                  <div class="ctrl-heading">Interactive Tamper &amp; Chain Verification</div>
+                  <div class="ctrl-btn-row">
+                    <button class="ctrl-btn ctrl-btn-inject" id="hTamperBtn" type="button">⚡ Inject Bit-Flip Tamper</button>
+                    <button class="ctrl-btn" id="hVerifyChainBtn" type="button">Verify Hash Chain</button>
+                  </div>
+                </div>
+                <div class="data-table-wrap" id="auditLedgerWrap"></div>
+                <pre class="hex-pre" id="hexTensor40">--</pre>
+                <div class="data-table-wrap" id="tensor40Table"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dedicated Audited Red-Team Defense Matrix -->
+        <section class="sim-shell" id="redteamSection" aria-labelledby="rtHeading">
+          <div class="sim-topbar">
+            <div class="sim-title-group">
+              <span class="sim-title" id="rtHeading">Audited Multi-Agent Red-Team Defense Matrix (51/51 Findings Resolved)</span>
+            </div>
+          </div>
+          <div class="harness-body" id="redteamBody"></div>
+        </section>
+
+        <!-- Live Equal-Timestamp Safety Critic Race Visualizer -->
+        <section class="sim-shell" aria-labelledby="protoSimHeading">
+          <div class="sim-topbar">
+            <div class="sim-title-group">
+              <span class="sim-title" id="protoSimHeading">Live Equal-Timestamp Critic Veto Race · Rust WASM</span>
+            </div>
+            <div class="ctrl-btn-row">
+              <button class="ctrl-btn" id="simPauseBtn" type="button">Pause</button>
+              <button class="ctrl-btn" id="simStepBtn" type="button">Step +1</button>
+              <button class="ctrl-btn" id="simResetBtn" type="button">Reset</button>
+            </div>
+          </div>
+          <div class="sim-canvas-wrap">
+            <canvas class="sim-canvas" id="protoCanvas" aria-label="Live Rust WebAssembly critic veto race comparison"></canvas>
+          </div>
+          <div class="sim-alert-bar" role="status" aria-live="polite">
+            <span class="sim-alert-tag">Scenario</span>
+            <span id="protoScDesc">Initializing decrypted WebAssembly engine...</span>
+          </div>
+          <div class="sim-controls">
+            <div class="ctrl-group">
+              <div class="ctrl-heading">1 · Scenario</div>
+              <div class="ctrl-btn-row" id="protoScenarios"></div>
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-heading">2 · Inject Adversarial Events</div>
+              <div class="ctrl-btn-row" id="protoTriggers"></div>
+            </div>
+            <div class="ctrl-group">
+              <div class="ctrl-heading">3 · Live Stress Parameters</div>
+              <div id="protoSliders"></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="telemetry-grid" aria-label="Live guardrail telemetry">
+          <article class="tel-card"><div class="tel-label" id="tlRogue">Rogue Commits</div><div class="tel-compare"><span class="tel-as tel-as-safe" id="tvRogueNew">0</span><span class="tel-leg" id="tvRogueLeg">Legacy: 0</span></div><div class="tel-sub">Pre-commit guard</div></article>
+          <article class="tel-card"><div class="tel-label" id="tlP99">p99 Latency</div><div class="tel-compare"><span class="tel-as" id="tvP99New">--</span><span class="tel-leg" id="tvP99Leg">Legacy: --</span></div><div class="tel-sub">Empirical envelope</div></article>
+          <article class="tel-card"><div class="tel-label" id="tlWire">Wire Volume</div><div class="tel-compare"><span class="tel-as" id="tvWireNew">--</span><span class="tel-leg" id="tvWireLeg">Legacy: --</span></div><div class="tel-sub">Authenticated frames</div></article>
+          <article class="tel-card"><div class="tel-label" id="tlQueue">Switch Queue</div><div class="tel-compare"><span class="tel-as tel-as-safe" id="tvQueueNew">--</span><span class="tel-leg" id="tvQueueLeg">Legacy: --</span></div><div class="tel-sub">Credit-bounded</div></article>
+          <article class="tel-card"><div class="tel-label" id="tlFec">0-RTT Recoveries</div><div class="tel-compare"><span class="tel-as" id="tvFec">--</span><span class="tel-leg" id="tvRot">Keys: 1</span></div><div class="tel-sub">Zero-stall recovery</div></article>
+          <article class="tel-card"><div class="tel-label" id="tlHorizon">Causal Horizon</div><div class="tel-compare"><span class="tel-as" id="tvHorizon">--</span><span class="tel-leg" id="tvAuditCnt">Audit: 0</span></div><div class="tel-sub">Authenticated window</div></article>
+        </div>
+
+        <section class="brief-tabs" aria-label="Harness security documentation">
+          <div class="brief-tablist" role="tablist" aria-label="Harness sections">
+            <button class="brief-tab-btn is-active" id="tabMcp" type="button" role="tab" aria-selected="true" aria-controls="panelMcp" data-proto-tab="mcp">01 · Runtime Defenses &amp; FFI</button>
+            <button class="brief-tab-btn" id="tabSilicon" type="button" role="tab" aria-selected="false" aria-controls="panelSilicon" data-proto-tab="silicon">02 · Live Hardware Proofs &amp; Audits</button>
+            <button class="brief-tab-btn" id="tabStack" type="button" role="tab" aria-selected="false" aria-controls="panelStack" data-proto-tab="stack">03 · Causal State Machine</button>
+            <button class="brief-tab-btn" id="tabMarket" type="button" role="tab" aria-selected="false" aria-controls="panelMarket" data-proto-tab="market">04 · TCO &amp; IP Portfolio</button>
+            <button class="brief-tab-btn" id="tabVisuals" type="button" role="tab" aria-selected="false" aria-controls="panelVisuals" data-proto-tab="visuals">05 · Diagrams &amp; Charts</button>
+          </div>
+          <div class="brief-panel" id="panelMcp" role="tabpanel" aria-labelledby="tabMcp" data-proto-panel="mcp"></div>
+          <div class="brief-panel" id="panelSilicon" role="tabpanel" aria-labelledby="tabSilicon" data-proto-panel="silicon" hidden></div>
+          <div class="brief-panel" id="panelStack" role="tabpanel" aria-labelledby="tabStack" data-proto-panel="stack" hidden></div>
+          <div class="brief-panel" id="panelMarket" role="tabpanel" aria-labelledby="tabMarket" data-proto-panel="market" hidden></div>
+          <div class="brief-panel" id="panelVisuals" role="tabpanel" aria-labelledby="tabVisuals" data-proto-panel="visuals" hidden></div>
+        </section>
+
+        <dialog class="visual-lightbox" id="visualLightbox" aria-labelledby="lightboxTitle">
+          <div class="visual-lightbox-head">
+            <strong id="lightboxTitle">Visual Preview</strong>
+            <button class="ctrl-btn" id="lightboxCloseBtn" type="button">Close ×</button>
+          </div>
+          <div class="visual-lightbox-body" id="lightboxBody"></div>
+          <p class="tel-sub visual-lightbox-cap" id="lightboxCap"></p>
+        </dialog>
+
+        <div class="boundary-box" id="protoLegalNote"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="brand" href="../index.html" aria-label="alphasort home">
+          <img class="brand-mark" src="../assets/img/logo-mark.svg" alt="alphasort electric neuromorphic mark" width="28" height="28" />
+          <span class="brand-name">alphasort</span>
+        </a>
+        <div class="footer-links">
+          <a href="../index.html#verticals">Fourteen Verticals</a>
+          <a href="../verticals/index.html">Executive Data Room</a>
+          <a href="mailto:founders@alphasort.com">founders@alphasort.com</a>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <span>© 2026 alphasort. Confidential — Authorized Mutual NDA Access Only.</span>
+        <span>AES-256-GCM Harness Vault · In-Browser Rust WebAssembly · Zero Third-Party Scripts</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/config.js?v=3.1.0" defer></script>
+  <script src="../js/nda-vault.js?v=3.1.0" defer></script>
+  <script src="../js/protocol-app.js?v=3.1.0" defer></script>
+</body>
+</html>
