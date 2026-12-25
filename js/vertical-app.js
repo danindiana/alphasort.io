@@ -196,7 +196,7 @@
       if (Array.isArray(authorizedScopes) && authorizedScopes.length) {
         authorizedScopes.forEach((s) => {
           const isPort = s === "portfolio";
-          const isSc = s === "protocol" || s === "gateway" || s === "harness";
+          const isSc = s === "protocol" || s === "gateway" || s === "harness" || s === "mcp-docs";
           const label = isPort ? "Open Data Room →" : isSc ? `Open ${s} →` : `Open ${VERTICAL_NAMES[s] || s} →`;
           const a = el("a", "v-switch-pill", label);
           a.href = isPort ? "../" : isSc ? `../../${s}/` : `../${s}/`;
@@ -452,7 +452,7 @@
           switcherEl.appendChild(a);
           return;
         }
-        if (s === "protocol" || s === "gateway" || s === "harness") {
+        if (s === "protocol" || s === "gateway" || s === "harness" || s === "mcp-docs") {
           const a = el("a", "v-switch-pill", navLabels[s] || s);
           a.href = `../../${s}/`;
           switcherEl.appendChild(a);

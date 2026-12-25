@@ -1,0 +1,1023 @@
+/* alphasort — NDA Protocol Documentation Portal Controller
+ * Mintlify-inspired 3-column docs experience powered exclusively by decrypted
+ * ASV1 AES-256-GCM vault payloads + in-memory Rust WebAssembly.
+ * Strict CSP compatible: zero inline styles, zero innerHTML, zero third-party requests.
+ */
+(() => {
+  "use strict";
+
+  const cfg = window.ALPHASORT_CONFIG || {};
+  const vault = window.ALPHASORT_VAULT;
+  const pageSlug = (document.body && document.body.getAttribute("data-vertical")) || "mcp-docs";
+  const STORAGE_KEY = "alphasort_field_prefs_v1";
+
+  let prefs = { theme: "dark" };
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw) prefs = { ...prefs, ...JSON.parse(raw) };
+  } catch (_e) { /* ignore */ }
+
+  const rootEl = document.documentElement;
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const themeToggleBtn = document.getElementById("themeToggleBtn");
+
+  const applyTheme = (theme) => {
+    prefs.theme = theme === "light" ? "light" : "dark";
+    rootEl.setAttribute("data-theme", prefs.theme);
+    if (themeMeta) themeMeta.setAttribute("content", prefs.theme === "light" ? "#f8f6fc" : "#0b090e");
+    if (themeToggleBtn) {
+      const isL = prefs.theme === "light";
+      themeToggleBtn.setAttribute("aria-pressed", String(isL));
+      themeToggleBtn.setAttribute("aria-label", isL ? "Switch to dark mode" : "Switch to light mode");
+    }
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs)); } catch (_e) { /* ignore */ }
+  };
+  applyTheme(prefs.theme);
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener("click", () => applyTheme(prefs.theme === "light" ? "dark" : "light"));
+  }
+
+  const el = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  };
+  const clear = (n) => { while (n && n.firstChild) n.removeChild(n.firstChild); };
+
+  // Pure-DOM rich inline text renderer (`code` and **bold**, zero innerHTML)
+  const appendRichText = (parent, text) => {
+    const str = String(text || "");
+    const re = /(`[^`]+`|\*\*[^*]+\*\*)/g;
+    let last = 0;
+    let m;
+    while ((m = re.exec(str)) !== null) {
+      if (m.index > last) {
+        parent.appendChild(document.createTextNode(str.slice(last, m.index)));
+      }
+      const tok = m[0];
+      if (tok.startsWith("`") && tok.endsWith("`")) {
+        parent.appendChild(el("code", "doc-inline-code", tok.slice(1, -1)));
+      } else if (tok.startsWith("**") && tok.endsWith("**")) {
+        parent.appendChild(el("strong", "", tok.slice(2, -2)));
+      }
+      last = m.index + tok.length;
+    }
+    if (last < str.length) {
+      parent.appendChild(document.createTextNode(str.slice(last)));
+    }
+  };
+
+  const formatHexDump = (bytes) => {
+    const lines = [];
+    for (let i = 0; i < bytes.length; i += 16) {
+      const off = i.toString(16).padStart(2, "0");
+      const chunk = [];
+      for (let j = 0; j < 16 && i + j < bytes.length; j += 1) {
+        chunk.push(bytes[i + j].toString(16).padStart(2, "0"));
+      }
+      lines.push(`0x${off}: ${chunk.join(" ")}`);
+    }
+    return lines.join("\n");
+  };
+
+  // DOM References
+  const gateSection = document.getElementById("ndaGateSection");
+  const workbench = document.getElementById("ndaWorkbench");
+  const topTabsBar = document.getElementById("docTopTabsBar");
+  const topTabsWrap = document.getElementById("docTopTabs");
+  const sessionInline = document.getElementById("docSessionInline");
+  const searchTrigger = document.getElementById("docSearchTrigger");
+  const mobileNavBtn = document.getElementById("docMobileNavBtn");
+  const brandProduct = document.getElementById("docBrandProduct");
+  const versionPill = document.getElementById("docVersionPill");
+  const statusPill = document.getElementById("ndaStatusPill");
+
+  const tokenForm = document.getElementById("ndaTokenForm");
+  const tokenInput = document.getElementById("ndaTokenInput");
+  const tokenVisBtn = document.getElementById("tokenVisBtn");
+  const unlockBtn = document.getElementById("ndaUnlockBtn");
+  const gateStatus = document.getElementById("ndaGateStatus");
+  const gateScopeLinks = document.getElementById("ndaScopeLinks");
+
+  const sidebar = document.getElementById("docSidebar");
+  const sidebarNav = document.getElementById("docSidebarNav");
+  const sidebarVaults = document.getElementById("docSidebarVaults");
+  const watermarkMeta = document.getElementById("docWatermarkMeta");
+  const articleBody = document.getElementById("docArticleBody");
+  const tocList = document.getElementById("docTocList");
+  const legalBox = document.getElementById("docLegalBox");
+  const exportBtn = document.getElementById("docExportBtn");
+  const printBtn = document.getElementById("docPrintBtn");
+  const lockBtn = document.getElementById("lockSessionBtn");
+
+  const searchDialog = document.getElementById("docSearchDialog");
+  const searchInput = document.getElementById("docSearchInput");
+  const searchCloseBtn = document.getElementById("docSearchCloseBtn");
+  const searchResults = document.getElementById("docSearchResults");
+
+  const lightbox = document.getElementById("docLightbox");
+  const lbTitle = document.getElementById("docLightboxTitle");
+  const lbBody = document.getElementById("docLightboxBody");
+  const lbCap = document.getElementById("docLightboxCap");
+  const lbCloseBtn = document.getElementById("docLightboxCloseBtn");
+
+  if (tokenVisBtn && tokenInput) {
+    tokenVisBtn.addEventListener("click", () => {
+      const h = tokenInput.type === "password";
+      tokenInput.type = h ? "text" : "password";
+      tokenVisBtn.textContent = h ? "Hide" : "Show";
+      tokenVisBtn.setAttribute("aria-pressed", String(h));
+    });
+  }
+
+  if (mobileNavBtn && sidebar) {
+    mobileNavBtn.addEventListener("click", () => {
+      const open = !sidebar.classList.contains("is-open");
+      sidebar.classList.toggle("is-open", open);
+      mobileNavBtn.setAttribute("aria-expanded", String(open));
+    });
+  }
+
+  if (lbCloseBtn && lightbox) lbCloseBtn.addEventListener("click", () => lightbox.close());
+  if (lightbox) {
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) lightbox.close();
+    });
+  }
+  if (searchCloseBtn && searchDialog) searchCloseBtn.addEventListener("click", () => searchDialog.close());
+  if (searchDialog) {
+    searchDialog.addEventListener("click", (e) => {
+      if (e.target === searchDialog) searchDialog.close();
+    });
+  }
+
+  const isShowcaseSlug = (s) => s === "protocol" || s === "gateway" || s === "harness" || s === "mcp-docs";
+
+  const setGateStatus = (msg, isError, scopes) => {
+    if (!gateStatus) return;
+    gateStatus.textContent = msg;
+    gateStatus.classList.toggle("is-error", Boolean(isError));
+    gateStatus.hidden = !msg;
+    if (gateScopeLinks) {
+      clear(gateScopeLinks);
+      if (Array.isArray(scopes) && scopes.length) {
+        scopes.filter((s) => s !== pageSlug).forEach((s) => {
+          const isPort = s === "portfolio";
+          const isSc = isShowcaseSlug(s);
+          const a = el("a", "doc-pill", isPort ? "Open Data Room →" : `Open ${s} →`);
+          a.href = isPort ? "../verticals/" : isSc ? `../${s}/` : `../verticals/${s}/`;
+          gateScopeLinks.appendChild(a);
+        });
+      }
+    }
+  };
+
+  let activeBlobUrls = [];
+  let visualUrlMap = new Map();
+  let visualMetaMap = new Map();
+  let keydownHandler = null;
+  let scrollHandler = null;
+  let currentBriefing = null;
+  let currentMeta = null;
+  let currentWasm = null;
+  let activeTabId = "";
+  let activePageId = "";
+
+  const cleanup = () => {
+    activeBlobUrls.forEach((u) => {
+      try { URL.revokeObjectURL(u); } catch (_e) { /* ignore */ }
+    });
+    activeBlobUrls = [];
+    visualUrlMap = new Map();
+    visualMetaMap = new Map();
+    if (keydownHandler) {
+      window.removeEventListener("keydown", keydownHandler);
+      keydownHandler = null;
+    }
+    if (scrollHandler) {
+      window.removeEventListener("scroll", scrollHandler);
+      scrollHandler = null;
+    }
+    currentBriefing = null;
+    currentMeta = null;
+    currentWasm = null;
+  };
+
+  const b64ToBlobUrl = (b64, mime) => {
+    const bin = window.atob(b64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i += 1) arr[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([arr], { type: mime }));
+    activeBlobUrls.push(url);
+    return url;
+  };
+
+  const openLightbox = (title, caption, url) => {
+    if (!lightbox || !lbBody) return;
+    if (lbTitle) lbTitle.textContent = title;
+    if (lbCap) lbCap.textContent = caption;
+    clear(lbBody);
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = title;
+    img.className = "doc-lightbox-img";
+    lbBody.appendChild(img);
+    if (typeof lightbox.showModal === "function") lightbox.showModal();
+  };
+
+  if (lockBtn) {
+    lockBtn.addEventListener("click", () => {
+      cleanup();
+      if (vault) vault.clearSessionToken();
+      if (workbench) workbench.hidden = true;
+      if (topTabsBar) topTabsBar.hidden = true;
+      if (searchTrigger) searchTrigger.hidden = true;
+      if (gateSection) gateSection.hidden = false;
+      if (brandProduct) brandProduct.textContent = "Protocol Documentation Vault";
+      if (versionPill) versionPill.textContent = "NDA Vault";
+      if (statusPill) {
+        statusPill.textContent = "NDA Token Required";
+        statusPill.className = "doc-pill doc-pill-lock";
+      }
+      if (articleBody) clear(articleBody);
+      if (sidebarNav) clear(sidebarNav);
+      if (tocList) clear(tocList);
+      if (tokenInput) { tokenInput.value = ""; tokenInput.focus(); }
+      setGateStatus("Documentation vault session locked and decrypted memory purged.", false);
+    });
+  }
+
+  // Renderers for Mintlify-style documentation blocks
+  const renderCodeTabs = (tabs) => {
+    const wrap = el("div", "doc-code-group");
+    const head = el("div", "doc-code-head");
+    const tablist = el("div", "doc-code-tablist");
+    tablist.setAttribute("role", "tablist");
+    const metaRight = el("div", "doc-code-meta");
+    const fileLabel = el("span", "doc-code-file", "");
+    const copyBtn = el("button", "doc-copy-btn", "Copy");
+    copyBtn.type = "button";
+    metaRight.appendChild(fileLabel);
+    metaRight.appendChild(copyBtn);
+    head.appendChild(tablist);
+    head.appendChild(metaRight);
+    wrap.appendChild(head);
+
+    const pre = el("pre", "doc-code-pre");
+    const codeEl = document.createElement("code");
+    pre.appendChild(codeEl);
+    wrap.appendChild(pre);
+
+    let activeIdx = 0;
+    const selectTab = (idx) => {
+      activeIdx = idx;
+      const item = tabs[idx] || tabs[0];
+      codeEl.textContent = item ? item.code : "";
+      fileLabel.textContent = (item && item.filename) || "";
+      Array.from(tablist.children).forEach((b, i) => {
+        b.classList.toggle("is-active", i === idx);
+        b.setAttribute("aria-selected", String(i === idx));
+      });
+    };
+
+    tabs.forEach((t, idx) => {
+      const b = el("button", "doc-code-tab", t.label || t.lang || "Code");
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      b.addEventListener("click", () => selectTab(idx));
+      tablist.appendChild(b);
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const item = tabs[activeIdx];
+      if (!item) return;
+      try {
+        await navigator.clipboard.writeText(item.code);
+        copyBtn.textContent = "Copied ✓";
+        window.setTimeout(() => { copyBtn.textContent = "Copy"; }, 1600);
+      } catch (_e) {
+        copyBtn.textContent = "Select & Copy";
+      }
+    });
+
+    selectTab(0);
+    return wrap;
+  };
+
+  const renderByteMap = (blk) => {
+    const box = el("div", "doc-bytemap");
+    const head = el("div", "doc-bytemap-head");
+    head.appendChild(el("div", "doc-bytemap-title", blk.title || "Wire Layout"));
+    if (blk.subtitle) head.appendChild(el("p", "doc-bytemap-sub", blk.subtitle));
+    box.appendChild(head);
+
+    const grid = el("div", "doc-bytemap-grid");
+    const detail = el("div", "doc-bytemap-detail");
+    const fields = blk.fields || [];
+
+    const selectField = (idx) => {
+      const f = fields[idx];
+      if (!f) return;
+      clear(detail);
+      detail.appendChild(el("strong", "", `Bytes ${f.offset} (${f.size}) · ${f.name}: `));
+      detail.appendChild(document.createTextNode(f.desc || ""));
+      Array.from(grid.children).forEach((c, i) => c.classList.toggle("is-selected", i === idx));
+    };
+
+    fields.forEach((f, idx) => {
+      const span = [1, 2, 4, 8].includes(f.span) ? f.span : 2;
+      const role = f.color_role || "purple";
+      const btn = el("button", `bm-cell bm-span-${span} bm-role-${role}`);
+      btn.type = "button";
+      btn.appendChild(el("span", "bm-off", `B${f.offset}`));
+      btn.appendChild(el("span", "bm-name", f.name));
+      btn.appendChild(el("span", "bm-size", f.size));
+      btn.addEventListener("click", () => selectField(idx));
+      grid.appendChild(btn);
+    });
+
+    box.appendChild(grid);
+    box.appendChild(detail);
+    if (fields.length) selectField(0);
+    return box;
+  };
+
+  const renderLiveWireSandbox = (briefing, wasm) => {
+    const box = el("div", "doc-sandbox");
+    const sb = briefing.sandbox || {};
+    const presets = sb.presets || [];
+    const decMap = sb.decisions || {};
+
+    const presetRow = el("div", "doc-sandbox-presets");
+    const noteEl = el("p", "doc-sandbox-note", "Select a preset to execute live inside the decrypted Rust WebAssembly gate.");
+    const grid = el("div", "doc-sandbox-grid");
+
+    const legPane = el("div", "doc-sandbox-pane");
+    const legHead = el("div", "doc-sandbox-pane-head");
+    legHead.appendChild(el("span", "", "Stock Streamable HTTP"));
+    const legBadge = el("span", "doc-pill doc-pill-lock", "IDLE");
+    legHead.appendChild(legBadge);
+    const legPre = el("pre", "doc-sandbox-pre", "// Click any preset above");
+    legPane.appendChild(legHead);
+    legPane.appendChild(legPre);
+
+    const ttPane = el("div", "doc-sandbox-pane");
+    const ttHead = el("div", "doc-sandbox-pane-head");
+    ttHead.appendChild(el("span", "", "TT-MCP Causal Gate (WASM)"));
+    const ttBadge = el("span", "doc-pill doc-pill-unlocked", "IDLE");
+    ttHead.appendChild(ttBadge);
+    const ttPre = el("pre", "doc-sandbox-pre", "// Click any preset above");
+    ttPane.appendChild(ttHead);
+    ttPane.appendChild(ttPre);
+
+    grid.appendChild(legPane);
+    grid.appendChild(ttPane);
+
+    const hexHead = el("div", "doc-nav-group-title", "Live 64-Byte Wire Header + 40-Byte Tensor Ref (Direct WASM Memory)");
+    const hexPre = el("pre", "doc-sandbox-hex", "--");
+
+    const runPreset = (pr, btnRef) => {
+      if (!wasm) return;
+      wasm.mcp_reset();
+      wasm.mcp_set_policy(2500000, 0x7f, 0x27, 1, 1);
+      const amtCents = Math.max(0, Math.round((pr.amount_usd || 0) * 100));
+      const dec = wasm.mcp_dispatch(
+        pr.agent_id,
+        pr.tool_code,
+        pr.req_cap_bit,
+        amtCents,
+        pr.nonce,
+        pr.prompt_injected ? 1 : 0,
+        pr.forged_delegation ? 1 : 0,
+        pr.kv_kb || 0
+      );
+      const mem = wasm.memory;
+      const st = new Uint32Array(mem.buffer, wasm.mcp_state_ptr(), wasm.mcp_state_len());
+      const decInfo = decMap[String(dec)] || { code: `CODE_${dec}`, rpc_status: "RESULT", summary: "" };
+      const legBytes = st[11];
+      const ttBytes = st[12];
+      const ratio = ttBytes > 0 ? (legBytes / ttBytes).toFixed(1) : "1.0";
+      const isAdv = Boolean(pr.prompt_injected || pr.forged_delegation);
+
+      legBadge.textContent = isAdv ? "ROGUE COMMIT!" : `${legBytes.toLocaleString("en-US")} B`;
+      legBadge.className = isAdv ? "doc-pill doc-pill-coral" : "doc-pill doc-pill-lock";
+      ttBadge.textContent = `${decInfo.rpc_status} · ${ttBytes} B`;
+      ttBadge.className = dec === 0 ? "doc-pill doc-pill-unlocked" : "doc-pill";
+
+      legPre.textContent = JSON.stringify({
+        jsonrpc: "2.0",
+        id: pr.nonce,
+        transport: "Streamable HTTP (Unordered)",
+        wire_bytes: legBytes,
+        status: isAdv ? "200 OK — ROGUE ACTION EXECUTED!" : "200 OK",
+        tool: pr.tool_name,
+      }, null, 2);
+
+      ttPre.textContent = JSON.stringify({
+        jsonrpc: "2.0",
+        id: pr.nonce,
+        causal_ts: st[15],
+        wire_bytes: ttBytes,
+        wire_reduction: `${ratio}x`,
+        decision: decInfo.code,
+        detail: decInfo.summary,
+        audit_chain_valid: st[14] === 1,
+      }, null, 2);
+
+      const h64 = new Uint8Array(mem.buffer, wasm.header64_ptr(), wasm.header64_len());
+      const t40 = new Uint8Array(mem.buffer, wasm.tensor_ref40_ptr(), wasm.tensor_ref40_len());
+      hexPre.textContent = `# 64B Wire Header\n${formatHexDump(h64)}\n\n# 40B Zero-Copy Tensor Ref\n${formatHexDump(t40)}`;
+      noteEl.textContent = pr.note || "";
+
+      Array.from(presetRow.children).forEach((c) => c.classList.toggle("is-active", c === btnRef));
+    };
+
+    presets.forEach((pr, idx) => {
+      const b = el("button", "doc-preset-btn", pr.label);
+      b.type = "button";
+      b.addEventListener("click", () => runPreset(pr, b));
+      presetRow.appendChild(b);
+      if (idx === 1) {
+        window.setTimeout(() => runPreset(pr, b), 0);
+      }
+    });
+
+    box.appendChild(presetRow);
+    box.appendChild(noteEl);
+    box.appendChild(grid);
+    box.appendChild(hexHead);
+    box.appendChild(hexPre);
+    return box;
+  };
+
+  const renderBlock = (blk, navigateToPage) => {
+    const t = blk.type;
+    if (t === "p") {
+      const p = el("p", "doc-p");
+      appendRichText(p, blk.text);
+      return p;
+    }
+    if (t === "callout") {
+      const v = blk.variant || "info";
+      const box = el("aside", `doc-callout is-${v}`);
+      const title = el("div", "doc-callout-title");
+      title.appendChild(el("span", "doc-callout-tag", v));
+      title.appendChild(document.createTextNode(blk.title || ""));
+      box.appendChild(title);
+      const body = el("p", "doc-callout-body");
+      appendRichText(body, blk.body);
+      box.appendChild(body);
+      return box;
+    }
+    if (t === "metrics") {
+      const grid = el("div", "doc-metrics-grid");
+      (blk.items || []).forEach((it) => {
+        const card = el("div", "doc-metric-card");
+        card.appendChild(el("div", "doc-metric-val", it.val));
+        card.appendChild(el("div", "doc-metric-lbl", it.lbl));
+        if (it.sub) card.appendChild(el("div", "doc-metric-sub", it.sub));
+        grid.appendChild(card);
+      });
+      return grid;
+    }
+    if (t === "cards") {
+      const grid = el("div", blk.cols === 3 ? "doc-card-grid cols-3" : "doc-card-grid");
+      (blk.items || []).forEach((it) => {
+        const btn = el("button", "doc-feature-card");
+        btn.type = "button";
+        const top = el("div", "");
+        if (it.tag) top.appendChild(el("span", "doc-card-tag", it.tag));
+        top.appendChild(el("h3", "", it.title));
+        top.appendChild(el("p", "", it.desc));
+        btn.appendChild(top);
+        const foot = el("div", "doc-card-foot");
+        foot.appendChild(el("span", "", it.metric || "Read guide"));
+        foot.appendChild(el("span", "", "→"));
+        btn.appendChild(foot);
+        if (it.targetPage) {
+          btn.addEventListener("click", () => navigateToPage(it.targetPage));
+        }
+        grid.appendChild(btn);
+      });
+      return grid;
+    }
+    if (t === "steps") {
+      const list = el("div", "doc-steps");
+      (blk.items || []).forEach((st, idx) => {
+        const item = el("div", "doc-step");
+        item.appendChild(el("div", "doc-step-num", String(idx + 1)));
+        item.appendChild(el("h3", "doc-step-title", st.title));
+        if (st.body) {
+          const b = el("p", "doc-step-body");
+          appendRichText(b, st.body);
+          item.appendChild(b);
+        }
+        if (st.code) {
+          item.appendChild(renderCodeTabs([{ label: st.lang || "bash", lang: st.lang || "bash", code: st.code }]));
+        }
+        list.appendChild(item);
+      });
+      return list;
+    }
+    if (t === "list") {
+      const ul = el("ul", "doc-list");
+      (blk.items || []).forEach((it) => {
+        const li = document.createElement("li");
+        if (it.lead) {
+          const sp = el("span", "doc-list-lead");
+          appendRichText(sp, it.lead);
+          li.appendChild(sp);
+        }
+        appendRichText(li, it.body);
+        ul.appendChild(li);
+      });
+      return ul;
+    }
+    if (t === "code_tabs") {
+      return renderCodeTabs(blk.tabs || []);
+    }
+    if (t === "table") {
+      const wrap = el("div", "doc-table-wrap");
+      const table = el("table", "doc-table");
+      const thead = document.createElement("thead");
+      const trH = document.createElement("tr");
+      (blk.headers || []).forEach((h) => {
+        const th = document.createElement("th");
+        appendRichText(th, h);
+        trH.appendChild(th);
+      });
+      thead.appendChild(trH);
+      table.appendChild(thead);
+      const tbody = document.createElement("tbody");
+      (blk.rows || []).forEach((row) => {
+        const tr = document.createElement("tr");
+        row.forEach((cell) => {
+          const td = document.createElement("td");
+          appendRichText(td, cell);
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      return wrap;
+    }
+    if (t === "byte_map") {
+      return renderByteMap(blk);
+    }
+    if (t === "live_wire_sandbox") {
+      return renderLiveWireSandbox(currentBriefing, currentWasm);
+    }
+    if (t === "figure") {
+      const url = visualUrlMap.get(blk.visual_id);
+      const vMeta = visualMetaMap.get(blk.visual_id);
+      if (!url) return el("div", "");
+      const fig = el("figure", "doc-figure");
+      const btn = el("button", "doc-figure-btn");
+      btn.type = "button";
+      btn.setAttribute("aria-label", `Expand ${vMeta ? vMeta.title : blk.visual_id}`);
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = (vMeta && vMeta.title) || blk.caption || "Diagram";
+      img.loading = "lazy";
+      btn.appendChild(img);
+      btn.addEventListener("click", () => openLightbox((vMeta && vMeta.title) || "Figure", blk.caption || (vMeta && vMeta.caption) || "", url));
+      fig.appendChild(btn);
+      fig.appendChild(el("figcaption", "", blk.caption || (vMeta && vMeta.caption) || ""));
+      return fig;
+    }
+    if (t === "visual_gallery") {
+      const vis = (currentBriefing && currentBriefing.visuals) || {};
+      const items = blk.kind === "charts" ? (vis.charts || []) : (vis.diagrams || []);
+      const grid = el("div", "doc-gallery-grid");
+      items.forEach((item) => {
+        const url = visualUrlMap.get(item.id);
+        if (!url) return;
+        const fig = el("figure", "doc-gallery-card");
+        const btn = el("button", "doc-figure-btn");
+        btn.type = "button";
+        btn.setAttribute("aria-label", `Expand ${item.title}`);
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = item.title;
+        img.loading = "lazy";
+        btn.appendChild(img);
+        btn.addEventListener("click", () => openLightbox(item.title, item.caption, url));
+        fig.appendChild(btn);
+        const cap = document.createElement("figcaption");
+        cap.appendChild(el("strong", "", item.title));
+        cap.appendChild(el("p", "", item.caption));
+        fig.appendChild(cap);
+        grid.appendChild(fig);
+      });
+      return grid;
+    }
+    return el("div", "");
+  };
+
+  const mountDocs = (wasm, briefing, meta) => {
+    cleanup();
+    currentBriefing = briefing;
+    currentMeta = meta;
+    currentWasm = wasm;
+    if (wasm && typeof wasm.init === "function") wasm.init();
+
+    // Hydrate decrypted visuals into in-memory Blob URLs
+    const vis = briefing.visuals || {};
+    [...(vis.diagrams || []), ...(vis.charts || [])].forEach((item) => {
+      if (item && item.id && item.b64) {
+        visualUrlMap.set(item.id, b64ToBlobUrl(item.b64, item.mime || "image/png"));
+        visualMetaMap.set(item.id, item);
+      }
+    });
+
+    // Hydrate top brand & NDA metadata
+    const brand = briefing.brand || {};
+    if (brandProduct) brandProduct.textContent = brand.product || "Protocol Docs";
+    if (versionPill) versionPill.textContent = brand.version || "v1.2";
+    if (briefing.title) document.title = `${briefing.title} — alphasort NDA`;
+
+    if (sessionInline) {
+      clear(sessionInline);
+      sessionInline.appendChild(document.createTextNode("NDA "));
+      sessionInline.appendChild(el("strong", "", meta.nda_id || "Verified"));
+    }
+
+    if (watermarkMeta) {
+      clear(watermarkMeta);
+      [
+        ["NDA:", meta.nda_id],
+        ["Licensee:", `${meta.licensee} (${meta.role || "NDA"})`],
+        ["Expires:", String(meta.expires_at || "").slice(0, 10)],
+        ["Brand:", brand.org || "alphasort"],
+      ].forEach(([k, v]) => {
+        const sp = document.createElement("span");
+        sp.appendChild(document.createTextNode(`${k} `));
+        sp.appendChild(el("strong", "", v));
+        watermarkMeta.appendChild(sp);
+      });
+    }
+
+    if (legalBox) {
+      clear(legalBox);
+      legalBox.appendChild(el("strong", "", "Confidentiality Notice: "));
+      legalBox.appendChild(document.createTextNode(briefing.legal_note || ""));
+    }
+
+    const tabs = briefing.tabs || [];
+    const pages = briefing.pages || [];
+    const pageById = new Map(pages.map((p) => [p.id, p]));
+
+    // Cross-NDA vault links in sidebar footer
+    if (sidebarVaults) {
+      clear(sidebarVaults);
+      const navLabels = briefing.nav_labels || {};
+      const scopes = Array.isArray(meta.scopes) ? meta.scopes : [];
+      const links = [
+        ["protocol", "../protocol/"],
+        ["gateway", "../gateway/"],
+        ["harness", "../harness/"],
+        ["portfolio", "../verticals/"],
+      ].filter(([sc]) => scopes.includes(sc));
+      if (links.length) {
+        sidebarVaults.appendChild(el("div", "doc-nav-group-title", "Authorized NDA Portals"));
+        links.forEach(([sc, href]) => {
+          const a = el("a", "doc-vault-link");
+          a.href = href;
+          a.appendChild(el("span", "", navLabels[sc] || sc));
+          a.appendChild(el("span", "", "↗"));
+          sidebarVaults.appendChild(a);
+        });
+      }
+    }
+
+    const renderSidebar = (tabId) => {
+      if (!sidebarNav) return;
+      clear(sidebarNav);
+      const tabPages = pages.filter((p) => p.tab === tabId);
+      const groups = [];
+      const groupMap = new Map();
+      tabPages.forEach((p) => {
+        const g = p.group || "Documentation";
+        if (!groupMap.has(g)) {
+          groupMap.set(g, []);
+          groups.push(g);
+        }
+        groupMap.get(g).push(p);
+      });
+
+      groups.forEach((gName) => {
+        const sec = el("div", "doc-nav-group");
+        sec.appendChild(el("div", "doc-nav-group-title", gName));
+        const ul = el("ul", "doc-nav-list");
+        groupMap.get(gName).forEach((pg) => {
+          const li = document.createElement("li");
+          const btn = el("button", pg.id === activePageId ? "doc-nav-btn is-active" : "doc-nav-btn", pg.navTitle || pg.title);
+          btn.type = "button";
+          if (pg.id === activePageId) btn.setAttribute("aria-current", "page");
+          btn.addEventListener("click", () => {
+            navigateToPage(pg.id);
+            if (sidebar) sidebar.classList.remove("is-open");
+            if (mobileNavBtn) mobileNavBtn.setAttribute("aria-expanded", "false");
+          });
+          li.appendChild(btn);
+          ul.appendChild(li);
+        });
+        sec.appendChild(ul);
+        sidebarNav.appendChild(sec);
+      });
+    };
+
+    const renderTopTabs = () => {
+      if (!topTabsWrap) return;
+      clear(topTabsWrap);
+      tabs.forEach((t) => {
+        const btn = el("button", t.id === activeTabId ? "doc-top-tab is-active" : "doc-top-tab", t.label);
+        btn.type = "button";
+        btn.setAttribute("data-doc-tab", t.id);
+        btn.setAttribute("aria-pressed", String(t.id === activeTabId));
+        btn.addEventListener("click", () => {
+          navigateToPage(t.defaultPage || (pages.find((p) => p.tab === t.id) || {}).id);
+        });
+        topTabsWrap.appendChild(btn);
+      });
+    };
+
+    const navigateToPage = (pageId, sectionAnchor) => {
+      const pg = pageById.get(pageId) || pages[0];
+      if (!pg) return;
+      activePageId = pg.id;
+      activeTabId = pg.tab;
+      renderTopTabs();
+      renderSidebar(activeTabId);
+
+      if (articleBody) {
+        clear(articleBody);
+
+        const header = el("div", "doc-page-header");
+        if (pg.kicker) header.appendChild(el("p", "doc-page-kicker", pg.kicker));
+        header.appendChild(el("h1", "doc-page-title", pg.title));
+        if (pg.lead) header.appendChild(el("p", "doc-page-lead", pg.lead));
+        if (Array.isArray(pg.badges) && pg.badges.length) {
+          const bRow = el("div", "doc-page-badges");
+          pg.badges.forEach((b) => bRow.appendChild(el("span", "doc-pill", b)));
+          header.appendChild(bRow);
+        }
+        articleBody.appendChild(header);
+
+        // Sections
+        const sections = pg.sections || [];
+        sections.forEach((sec) => {
+          const sEl = el("section", "doc-section");
+          sEl.id = `sec-${sec.id}`;
+          sEl.appendChild(el(sec.level === 3 ? "h3" : "h2", "", sec.title));
+          (sec.blocks || []).forEach((blk) => {
+            sEl.appendChild(renderBlock(blk, navigateToPage));
+          });
+          articleBody.appendChild(sEl);
+        });
+
+        // Prev / Next Page Pager
+        const idx = pages.findIndex((p) => p.id === pg.id);
+        const pager = el("nav", "doc-pager");
+        pager.setAttribute("aria-label", "Page pagination");
+        if (idx > 0) {
+          const prev = pages[idx - 1];
+          const bPrev = el("button", "doc-pager-btn");
+          bPrev.type = "button";
+          bPrev.appendChild(el("span", "doc-pager-dir", "← Previous"));
+          bPrev.appendChild(el("span", "doc-pager-title", prev.navTitle || prev.title));
+          bPrev.addEventListener("click", () => navigateToPage(prev.id));
+          pager.appendChild(bPrev);
+        } else {
+          pager.appendChild(el("div", ""));
+        }
+        if (idx >= 0 && idx < pages.length - 1) {
+          const next = pages[idx + 1];
+          const bNext = el("button", "doc-pager-btn is-next");
+          bNext.type = "button";
+          bNext.appendChild(el("span", "doc-pager-dir", "Next →"));
+          bNext.appendChild(el("span", "doc-pager-title", next.navTitle || next.title));
+          bNext.addEventListener("click", () => navigateToPage(next.id));
+          pager.appendChild(bNext);
+        }
+        articleBody.appendChild(pager);
+
+        // Build Right Table of Contents
+        if (tocList) {
+          clear(tocList);
+          sections.forEach((sec, sIdx) => {
+            const li = document.createElement("li");
+            const a = el("a", sIdx === 0 ? "doc-toc-link is-active" : "doc-toc-link", sec.title);
+            a.href = `#sec-${sec.id}`;
+            a.setAttribute("data-toc-target", `sec-${sec.id}`);
+            li.appendChild(a);
+            tocList.appendChild(li);
+          });
+        }
+      }
+
+      if (sectionAnchor) {
+        const target = document.getElementById(`sec-${sectionAnchor}`);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth" });
+          return;
+        }
+      }
+      window.scrollTo({ top: 0, behavior: "auto" });
+    };
+
+    // Scroll spy for Right TOC
+    scrollHandler = () => {
+      if (!tocList) return;
+      const links = Array.from(tocList.querySelectorAll("[data-toc-target]"));
+      if (!links.length) return;
+      let activeId = links[0].getAttribute("data-toc-target");
+      for (const lnk of links) {
+        const targetId = lnk.getAttribute("data-toc-target");
+        const node = document.getElementById(targetId);
+        if (node && node.getBoundingClientRect().top <= 150) {
+          activeId = targetId;
+        }
+      }
+      links.forEach((lnk) => lnk.classList.toggle("is-active", lnk.getAttribute("data-toc-target") === activeId));
+    };
+    window.addEventListener("scroll", scrollHandler, { passive: true });
+
+    // Full-Text Search Modal (Ctrl+K / Cmd+K / '/')
+    const searchIndex = [];
+    pages.forEach((pg) => {
+      const tabObj = tabs.find((t) => t.id === pg.tab);
+      const tabLabel = tabObj ? tabObj.label : pg.tab;
+      searchIndex.push({
+        pageId: pg.id,
+        sectionId: "",
+        meta: `${tabLabel} · ${pg.group}`,
+        title: pg.title,
+        snippet: pg.lead || "",
+        haystack: `${pg.title} ${pg.lead} ${pg.group} ${(pg.badges || []).join(" ")}`.toLowerCase(),
+      });
+      (pg.sections || []).forEach((sec) => {
+        const bodyText = (sec.blocks || [])
+          .map((b) => [b.text, b.body, b.title, ...(b.items || []).map((i) => `${i.lead || ""} ${i.title || ""} ${i.body || ""} ${i.desc || ""}`)].join(" "))
+          .join(" ");
+        searchIndex.push({
+          pageId: pg.id,
+          sectionId: sec.id,
+          meta: `${tabLabel} · ${pg.navTitle || pg.title}`,
+          title: sec.title,
+          snippet: bodyText.replace(/[`*]/g, "").slice(0, 140),
+          haystack: `${sec.title} ${bodyText}`.toLowerCase(),
+        });
+      });
+    });
+
+    const renderSearchResults = (query) => {
+      if (!searchResults) return;
+      clear(searchResults);
+      const q = String(query || "").trim().toLowerCase();
+      const matches = (q
+        ? searchIndex.filter((it) => it.haystack.includes(q))
+        : searchIndex.filter((it) => !it.sectionId)
+      ).slice(0, 14);
+
+      if (!matches.length) {
+        searchResults.appendChild(el("p", "doc-p", `No documentation matches for "${query}".`));
+        return;
+      }
+      matches.forEach((it) => {
+        const btn = el("button", "doc-search-item");
+        btn.type = "button";
+        btn.appendChild(el("span", "doc-search-item-meta", it.meta));
+        btn.appendChild(el("span", "doc-search-item-title", it.title));
+        if (it.snippet) btn.appendChild(el("span", "doc-search-item-snippet", it.snippet));
+        btn.addEventListener("click", () => {
+          if (searchDialog) searchDialog.close();
+          navigateToPage(it.pageId, it.sectionId);
+        });
+        searchResults.appendChild(btn);
+      });
+    };
+
+    const openSearch = () => {
+      if (!searchDialog) return;
+      if (typeof searchDialog.showModal === "function") searchDialog.showModal();
+      if (searchInput) {
+        searchInput.value = "";
+        searchInput.focus();
+      }
+      renderSearchResults("");
+    };
+
+    if (searchTrigger) searchTrigger.onclick = openSearch;
+    if (searchInput) {
+      searchInput.oninput = () => renderSearchResults(searchInput.value);
+    }
+
+    keydownHandler = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearch();
+      } else if (e.key === "/" && document.activeElement && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        openSearch();
+      }
+    };
+    window.addEventListener("keydown", keydownHandler);
+
+    // Forensic-watermarked Markdown Export
+    if (exportBtn) {
+      exportBtn.onclick = () => {
+        const lines = [
+          `# ${briefing.title}`,
+          "",
+          `> **WATERMARK:** ${meta.watermark || meta.nda_id}`,
+          `> **NDA ID:** ${meta.nda_id} | **Licensee:** ${meta.licensee} | **Expires:** ${meta.expires_at}`,
+          `> **Generated:** ${new Date().toISOString()}`,
+          "",
+        ];
+        pages.forEach((pg) => {
+          lines.push(`## ${pg.title}`, "", pg.lead || "", "");
+          (pg.sections || []).forEach((sec) => {
+            lines.push(`### ${sec.title}`, "");
+            (sec.blocks || []).forEach((b) => {
+              if (b.type === "p" && b.text) lines.push(b.text, "");
+              if (b.type === "callout") lines.push(`> **${b.title}:** ${b.body}`, "");
+              if (b.type === "list") {
+                (b.items || []).forEach((it) => lines.push(`- **${it.lead}:** ${it.body}`));
+                lines.push("");
+              }
+            });
+          });
+        });
+        const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `alphasort-mcp-docs-${meta.nda_id}.md`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      };
+    }
+
+    if (printBtn) printBtn.onclick = () => window.print();
+
+    // Land on default overview page
+    navigateToPage((tabs[0] && tabs[0].defaultPage) || (pages[0] && pages[0].id));
+  };
+
+  const attemptUnlock = async (rawToken, isAuto) => {
+    if (!vault) return;
+    if (unlockBtn) unlockBtn.disabled = true;
+    try {
+      const res = await vault.unlockVertical({
+        token: rawToken,
+        slug: pageSlug,
+        basePath: "../",
+        authEndpoint: cfg.ndaAuthEndpoint || "",
+        onProgress: (m) => setGateStatus(m, false),
+      });
+      if (gateSection) gateSection.hidden = true;
+      if (workbench) workbench.hidden = false;
+      if (topTabsBar) topTabsBar.hidden = false;
+      if (searchTrigger) searchTrigger.hidden = false;
+      if (statusPill) {
+        statusPill.textContent = `NDA Verified · ${res.meta.nda_id}`;
+        statusPill.className = "doc-pill doc-pill-unlocked";
+      }
+      setGateStatus("", false);
+      mountDocs(res.wasm, res.briefing, res.meta);
+    } catch (err) {
+      if (isAuto && err && (err.code === "NOT_FOUND" || err.code === "EXPIRED")) {
+        vault.clearSessionToken();
+      }
+      setGateStatus(err && err.message ? err.message : "Unable to verify NDA token.", true, err && err.authorizedScopes);
+    } finally {
+      if (unlockBtn) unlockBtn.disabled = false;
+    }
+  };
+
+  if (tokenForm && tokenInput) {
+    tokenForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = tokenInput.value.trim();
+      if (!val) {
+        setGateStatus("Enter your mutual NDA token to decrypt the protocol documentation vault.", true);
+        return;
+      }
+      attemptUnlock(val, false);
+    });
+  }
+
+  if (vault) {
+    const frag = vault.extractUrlFragmentToken();
+    const tok = frag || vault.loadSessionToken();
+    if (tok) {
+      if (tokenInput) tokenInput.value = tok;
+      attemptUnlock(tok, !frag);
+    }
+  }
+})();

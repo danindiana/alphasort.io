@@ -104,7 +104,7 @@
       if (Array.isArray(scopes) && scopes.length) {
         scopes.filter((s) => s !== pageSlug).forEach((s) => {
           const isPort = s === "portfolio";
-          const isSc = s === "protocol" || s === "gateway" || s === "harness";
+          const isSc = s === "protocol" || s === "gateway" || s === "harness" || s === "mcp-docs";
           const a = el("a", "v-switch-pill", isPort ? "Open Data Room →" : `Open ${s} →`);
           a.href = isPort ? "../verticals/" : isSc ? `../${s}/` : `../verticals/${s}/`;
           gateScopeLinks.appendChild(a);
@@ -198,6 +198,7 @@
         ["protocol", "../protocol/"],
         ["gateway", "../gateway/"],
         ["harness", "../harness/"],
+        ["mcp-docs", "../mcp-docs/"],
         ["portfolio", "../verticals/"],
       ].forEach(([sc, href]) => {
         if (!scopes.includes(sc)) return;

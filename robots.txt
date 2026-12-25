@@ -4,6 +4,7 @@ Disallow: /verticals/
 Disallow: /protocol/
 Disallow: /gateway/
 Disallow: /harness/
+Disallow: /mcp-docs/
 Disallow: /assets/vault/
 
 Sitemap: https://www.alphasort.com/sitemap.xml

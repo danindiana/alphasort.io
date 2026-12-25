@@ -11,7 +11,7 @@ Institutional, privacy-first deep-technology evaluation platform for **alphasort
 | `/data/catalog.json` | Machine-readable single source of truth for all 4 product families, 14 verticals, maturity classifications, safety interlocks, evaluation tracks, and linked claim IDs | Public JSON |
 | `/data/verification-registry.json` | Machine-readable claim-provenance registry (`CLM-001`..`CLM-014`) with explicit pre-commercial disclosure | Public JSON |
 | `/verticals/<slug>/` (14 portals) | Non-confidential Pre-NDA Technical Overview (Problem, Solution, Integration, Safety Interlock, Evaluation, Claim IDs) followed by client-side AES-256-GCM encrypted Rust WASM vertical walkthrough | `noindex, nofollow` (Vault NDA-gated) |
-| `/verticals/`, `/protocol/`, `/gateway/`, `/harness/` | Executive Portfolio Data Room & dedicated architecture showcases sealed in isolated AES-256-GCM vaults | `noindex, nofollow` (Vault NDA-gated) |
+| `/verticals/`, `/protocol/`, `/gateway/`, `/harness/`, `/mcp-docs/` | Executive Portfolio Data Room, architecture showcases & protocol documentation portal sealed in isolated AES-256-GCM vaults | `noindex, nofollow` (Vault NDA-gated) |
 
 ## Performance, Privacy & Security Architecture
 
@@ -20,9 +20,9 @@ Institutional, privacy-first deep-technology evaluation platform for **alphasort
   * `assets/wasm/sandbox.wasm` (`4.1 KB` raw) — non-proprietary synthetic workload sandbox comparing arrival-order async queues against bounded-window event-driven coordination.
 * **Landing Core Payload:** `106.5 KB` raw (`28.5 KB` gzipped), strictly under the `<= 110 KB` CI fast-load gate (`0` third-party network requests across all routes).
 * **Zero-Plaintext Client-Side AES-256-GCM NDA Vaults (`js/nda-vault.js`):**
-  * All 18 proprietary vaults (`assets/vault/*.vault`) use per-vault 256-bit AES-256-GCM ciphertext with AAD binding and `PBKDF2-SHA256` (310,000 rounds) key wrapping.
+  * All 19 proprietary vaults (`assets/vault/*.vault`) use per-vault 256-bit AES-256-GCM ciphertext with AAD binding and `PBKDF2-SHA256` (310,000 rounds) key wrapping.
   * Explicit threat-model boundaries (static-mode client-clock expiry, slot removal + key rotation for revocation, browser GC limits on memory scrubbing, optional HTTPS broker for server-enforced expiry) are disclosed transparently in `/verification/` and [`docs/refactor/03_SECURITY_REVIEW_AND_THREAT_MODEL.md`](docs/refactor/03_SECURITY_REVIEW_AND_THREAT_MODEL.md).
-* **Strict CSP & OPSEC CI Guard:** `default-src 'self'`, `script-src 'self' 'wasm-unsafe-eval'`, zero inline styles/scripts/handlers, `robots.txt` disallowing `/verticals/`, `/protocol/`, `/gateway/`, `/harness/`, and `/assets/vault/`.
+* **Strict CSP & OPSEC CI Guard:** `default-src 'self'`, `script-src 'self' 'wasm-unsafe-eval'`, zero inline styles/scripts/handlers, `robots.txt` disallowing `/verticals/`, `/protocol/`, `/gateway/`, `/harness/`, `/mcp-docs/`, and `/assets/vault/`.
 
 ## Rebuilding Public WebAssembly Engines
 

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP &amp; Agent Protocol Documentation — alphasort NDA Vault</title>
+  <meta name="description" content="NDA-authorized developer documentation, binary wire specification, multi-agent protocol reference, and empirical verification ledger for alphasort." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#0b090e" />
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <link rel="stylesheet" href="../css/fonts.css?v=3.5.0" />
+  <link rel="stylesheet" href="../css/mcp-docs.css?v=3.5.0" />
+</head>
+<body class="doc-portal-body" id="top" data-vertical="mcp-docs">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="doc-header">
+    <div class="doc-header-inner">
+      <div class="doc-brand-group">
+        <button class="doc-icon-btn doc-mobile-nav-btn" id="docMobileNavBtn" type="button" aria-label="Toggle documentation navigation" aria-expanded="false" aria-controls="docSidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <a class="doc-brand" href="../index.html" aria-label="alphasort home">
+          <img class="doc-brand-mark" src="../assets/img/logo-mark.svg" alt="alphasort mark" width="30" height="30" />
+          <span class="doc-brand-name">alphasort</span>
+        </a>
+        <span class="doc-brand-divider" aria-hidden="true"></span>
+        <span class="doc-brand-product" id="docBrandProduct">Protocol Documentation Vault</span>
+        <span class="doc-version-pill" id="docVersionPill">NDA Vault</span>
+      </div>
+
+      <div class="doc-header-center">
+        <button class="doc-search-trigger" id="docSearchTrigger" type="button" hidden>
+          <span class="doc-search-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M20 20l-3.5-3.5" stroke-linecap="round"/>
+            </svg>
+            <span>Search protocol docs...</span>
+          </span>
+          <span class="doc-kbd">⌘K</span>
+        </button>
+      </div>
+
+      <div class="doc-header-actions">
+        <span class="doc-pill doc-pill-lock" id="ndaStatusPill">NDA Token Required</span>
+        <button class="doc-icon-btn" id="themeToggleBtn" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Toggle Dark / Light Mode">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <a class="doc-btn doc-btn-secondary doc-btn-sm" href="../index.html">← Home</a>
+      </div>
+    </div>
+
+    <div class="doc-top-tabs-bar" id="docTopTabsBar" hidden>
+      <div class="doc-top-tabs-inner">
+        <nav class="doc-top-tabs" id="docTopTabs" aria-label="Documentation sections"></nav>
+        <div class="doc-session-inline" id="docSessionInline"></div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Locked NDA Gate (Zero Plaintext Proprietary Content Before Decryption) -->
+    <section class="doc-gate-main" id="ndaGateSection" aria-labelledby="docGateHeading">
+      <nav class="doc-gate-breadcrumb" aria-label="Breadcrumb">
+        <a href="../index.html">alphasort</a>
+        <span aria-hidden="true">/</span>
+        <span>MCP &amp; Agent Protocol Docs Vault</span>
+      </nav>
+
+      <div class="doc-gate-hero">
+        <div class="doc-gate-badges">
+          <span class="doc-pill">Protocol Documentation · Wire Spec · SDK Reference</span>
+          <span class="doc-pill doc-pill-coral">Mutual NDA Required</span>
+        </div>
+        <h1 id="docGateHeading">MCP &amp; Agent Protocol Documentation Vault</h1>
+        <p class="doc-gate-sub">
+          The complete developer documentation portal, binary wire specification, multi-agent runtime protocol,
+          SDK reference, interactive WebAssembly wire verifier, and empirical benchmark gallery are sealed inside
+          a client-side AES-256-GCM mutual-NDA vault.
+        </p>
+      </div>
+
+      <div class="doc-gate-grid">
+        <div class="doc-gate-card">
+          <p class="doc-kicker">Confidential Developer Portal</p>
+          <h2>Authenticate with Your Mutual NDA Token</h2>
+          <p class="doc-gate-lead">
+            Enter your authorized NDA token to decrypt the documentation bundle and compiled Rust WebAssembly
+            wire verification module strictly in browser RAM.
+          </p>
+          <form id="ndaTokenForm" novalidate>
+            <div class="doc-field">
+              <label for="ndaTokenInput">NDA Authorized Token</label>
+              <div class="doc-token-wrap">
+                <input class="doc-token-input" id="ndaTokenInput" name="token" type="password" autocomplete="off" spellcheck="false" required placeholder="AS-NDA-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" />
+                <button class="doc-btn doc-btn-secondary doc-btn-sm" id="tokenVisBtn" type="button" aria-pressed="false">Show</button>
+              </div>
+              <p class="doc-token-hint">Tokens are verified locally in your browser via Web Crypto and never transmitted in static vault mode.</p>
+            </div>
+            <div class="doc-gate-actions">
+              <button class="doc-btn doc-btn-primary" id="ndaUnlockBtn" type="submit">Decrypt Protocol Documentation</button>
+              <a class="doc-btn doc-btn-secondary" href="../index.html#briefing">Request NDA Access</a>
+            </div>
+            <div class="doc-gate-status" id="ndaGateStatus" role="status" aria-live="polite" hidden></div>
+            <div class="doc-scope-links" id="ndaScopeLinks"></div>
+          </form>
+        </div>
+
+        <aside class="doc-gate-card" aria-labelledby="docSecHeading">
+          <p class="doc-kicker">Zero-Plaintext Protection</p>
+          <h2 id="docSecHeading">Client-Side AES-256-GCM Vault</h2>
+          <ul class="doc-crypto-list">
+            <li>
+              <strong>Isolated 256-Bit Vault Key</strong>
+              Every documentation page, code sample, wire header layout, SVG architecture diagram, and PNG chart is encrypted with an independent AES-256-GCM key bound via AAD.
+            </li>
+            <li>
+              <strong>PBKDF2-SHA256 Key Wrapping (310,000 Rounds)</strong>
+              Unauthorized or out-of-scope tokens cannot derive the key. In static mode, expiry checks the client clock and revocation requires slot removal plus key rotation.
+            </li>
+            <li>
+              <strong>In-Memory Hydration &amp; Purge on Lock</strong>
+              Decrypted content and Blob URLs live strictly in browser RAM and are purged when you lock the session. See the <a href="../verification/">Verification Center</a> for full threat-model boundaries.
+            </li>
+          </ul>
+          <p class="doc-note-box">
+            Need NDA documentation access? Contact
+            <a href="mailto:founders@alphasort.com?subject=%5Balphasort%20NDA%20Protocol%20Docs%5D">founders@alphasort.com</a>
+            to execute a mutual NDA.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Unlocked Mintlify 3-Column Documentation Workbench -->
+    <div class="doc-workbench" id="ndaWorkbench" hidden>
+      <div class="doc-layout">
+        <aside class="doc-sidebar" id="docSidebar" aria-label="Documentation navigation">
+          <nav id="docSidebarNav"></nav>
+          <div class="doc-sidebar-vaults" id="docSidebarVaults"></div>
+        </aside>
+
+        <div class="doc-article-col">
+          <div class="doc-watermark-bar">
+            <div class="doc-watermark-meta" id="docWatermarkMeta"></div>
+            <div class="doc-watermark-actions">
+              <button class="doc-btn doc-btn-secondary doc-btn-sm" id="docExportBtn" type="button">Export (.md)</button>
+              <button class="doc-btn doc-btn-secondary doc-btn-sm" id="docPrintBtn" type="button">Print / PDF</button>
+              <button class="doc-btn doc-btn-coral doc-btn-sm" id="lockSessionBtn" type="button">Lock &amp; Purge</button>
+            </div>
+          </div>
+
+          <article id="docArticleBody"></article>
+
+          <div class="doc-legal-box" id="docLegalBox"></div>
+        </div>
+
+        <aside class="doc-toc" aria-label="On this page">
+          <div class="doc-toc-title">On this page</div>
+          <ul class="doc-toc-list" id="docTocList"></ul>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <dialog class="doc-dialog" id="docSearchDialog" aria-label="Search protocol documentation">
+    <div class="doc-dialog-head">
+      <input class="doc-search-input" id="docSearchInput" type="search" placeholder="Search guides, wire headers, error codes, C11 FFI..." autocomplete="off" />
+      <button class="doc-btn doc-btn-secondary doc-btn-sm" id="docSearchCloseBtn" type="button">Esc</button>
+    </div>
+    <div class="doc-search-results" id="docSearchResults"></div>
+  </dialog>
+
+  <dialog class="doc-dialog doc-lightbox" id="docLightbox" aria-labelledby="docLightboxTitle">
+    <div class="doc-dialog-head">
+      <strong id="docLightboxTitle">Diagram Preview</strong>
+      <button class="doc-btn doc-btn-secondary doc-btn-sm" id="docLightboxCloseBtn" type="button">Close ×</button>
+    </div>
+    <div class="doc-lightbox-body" id="docLightboxBody"></div>
+    <p class="doc-lightbox-cap" id="docLightboxCap"></p>
+  </dialog>
+
+  <footer class="doc-footer">
+    <div class="doc-footer-inner">
+      <span>© 2026 alphasort. Confidential — Authorized Mutual NDA Access Only.</span>
+      <div class="doc-footer-links">
+        <a href="../index.html">Home</a>
+        <a href="../verification/">Verification Center</a>
+        <a href="../verticals/index.html">Executive Data Room</a>
+        <a href="mailto:founders@alphasort.com">founders@alphasort.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/config.js?v=3.5.0" defer></script>
+  <script src="../js/nda-vault.js?v=3.5.0" defer></script>
+  <script src="../js/mcp-docs-app.js?v=3.5.0" defer></script>
+</body>
+</html>

@@ -70,7 +70,7 @@
       clear(gateScopeLinks);
       if (Array.isArray(scopes) && scopes.length) {
         scopes.filter((s) => s !== "portfolio").forEach((s) => {
-          const isSc = s === "protocol" || s === "gateway" || s === "harness";
+          const isSc = s === "protocol" || s === "gateway" || s === "harness" || s === "mcp-docs";
           const a = el("a", "v-switch-pill", `Open ${s} →`);
           a.href = isSc ? `../${s}/` : `${s}/`;
           gateScopeLinks.appendChild(a);
@@ -120,7 +120,7 @@
         ["NDA:", meta.nda_id],
         ["Licensee:", `${meta.licensee} (${meta.role || "NDA"})`],
         ["Expires:", String(meta.expires_at || "").slice(0, 10)],
-        ["Authorized:", `${(meta.scopes || []).filter((s) => s !== "portfolio" && s !== "protocol" && s !== "gateway" && s !== "harness").length}/14 verticals`]
+        ["Authorized:", `${(meta.scopes || []).filter((s) => s !== "portfolio" && s !== "protocol" && s !== "gateway" && s !== "harness" && s !== "mcp-docs").length}/14 verticals`]
       ].forEach(([k, v]) => {
         const sp = el("span");
         sp.appendChild(document.createTextNode(`${k} `));
@@ -138,6 +138,7 @@
         ["protocol", "../protocol/"],
         ["gateway", "../gateway/"],
         ["harness", "../harness/"],
+        ["mcp-docs", "../mcp-docs/"],
       ].filter(([sc]) => scopes.includes(sc));
       if (scLinks.length) {
         navStrip.appendChild(el("span", "v-switch-label", "Dedicated NDA Architecture Showcases:"));

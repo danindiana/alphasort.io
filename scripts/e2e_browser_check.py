@@ -199,8 +199,8 @@ def run_e2e() -> int:
                 errors.append("portfolio: workbench became visible on bogus token!")
             assert_clean("portfolio-locked")
 
-            # 2b. Dedicated NDA Showcase Vaults (/protocol/, /gateway/, /harness/) locked gate + invalid token rejection
-            for sc_slug in ("protocol", "gateway", "harness"):
+            # 2b. Dedicated NDA Showcase & Documentation Vaults (/protocol/, /gateway/, /harness/, /mcp-docs/) locked gate + invalid token rejection
+            for sc_slug in ("protocol", "gateway", "harness", "mcp-docs"):
                 page.goto(f"{base}/{sc_slug}/", wait_until="networkidle")
                 page.fill("#ndaTokenInput", "AS-NDA-0000-0000-0000-0000-0000-0000")
                 page.click("#ndaUnlockBtn")
@@ -263,6 +263,35 @@ def run_e2e() -> int:
                 if not page.locator("#ndaWorkbench").is_hidden():
                     errors.append("protocol-unlocked: lock button did not hide workbench")
                 assert_clean("protocol-unlocked")
+
+                page.goto(f"{base}/mcp-docs/", wait_until="networkidle")
+                page.fill("#ndaTokenInput", test_token)
+                page.click("#ndaUnlockBtn")
+                page.wait_for_selector("#ndaWorkbench:not([hidden])", timeout=15000)
+                page.wait_for_timeout(350)
+                if page.locator("#docTopTabs .doc-top-tab").count() != 5:
+                    errors.append("mcp-docs-unlocked: expected 5 top documentation tabs")
+                page.click('button[data-doc-tab="spec"]')
+                page.wait_for_selector(".bm-cell", timeout=4000)
+                page.locator(".bm-cell").nth(2).click()
+                page.click("#docSearchTrigger")
+                page.fill("#docSearchInput", "FIPS")
+                page.wait_for_selector(".doc-search-item", timeout=4000)
+                page.locator(".doc-search-item").first.click()
+                page.click('button[data-doc-tab="docs"]')
+                page.locator(".doc-nav-btn", has_text="Quickstart").click()
+                page.wait_for_selector(".doc-preset-btn", timeout=4000)
+                page.locator(".doc-preset-btn").nth(2).click()
+                page.set_viewport_size({"width": 390, "height": 844})
+                page.wait_for_timeout(150)
+                d_overflow = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+                if d_overflow > 4:
+                    errors.append(f"mcp-docs mobile (390px): horizontal overflow of {d_overflow}px")
+                page.set_viewport_size({"width": 1280, "height": 840})
+                page.click("#lockSessionBtn")
+                if not page.locator("#ndaWorkbench").is_hidden():
+                    errors.append("mcp-docs-unlocked: lock button did not hide workbench")
+                assert_clean("mcp-docs-unlocked")
 
             browser.close()
     finally:

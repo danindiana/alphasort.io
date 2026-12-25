@@ -54,7 +54,7 @@ VERTICAL_SLUGS = [
     "causalfabric", "agentguard", "tensorlink", "quantumwire",
 ]
 
-ALL_VAULT_SLUGS = VERTICAL_SLUGS + ["portfolio", "protocol", "gateway", "harness"]
+ALL_VAULT_SLUGS = VERTICAL_SLUGS + ["portfolio", "protocol", "gateway", "harness", "mcp-docs"]
 
 
 class PageAuditParser(HTMLParser):
@@ -401,9 +401,10 @@ def audit_stealth_and_budget(errors: list[str]) -> None:
         or "Disallow: /protocol/" not in robots_txt
         or "Disallow: /gateway/" not in robots_txt
         or "Disallow: /harness/" not in robots_txt
+        or "Disallow: /mcp-docs/" not in robots_txt
         or "Disallow: /assets/vault/" not in robots_txt
     ):
-        errors.append("robots.txt: must Disallow /verticals/, /protocol/, /gateway/, /harness/, and /assets/vault/")
+        errors.append("robots.txt: must Disallow /verticals/, /protocol/, /gateway/, /harness/, /mcp-docs/, and /assets/vault/")
 
     # Performance budget check: landing page core render payload <= 110 KB (~21 KB gzipped)
     core_files = [
@@ -428,9 +429,9 @@ def main() -> int:
         "verification/index.html", "data/catalog.json", "data/verification-registry.json",
         "assets/img/logo-mark.svg", "assets/img/favicon.svg", "assets/img/og-card.jpg",
         "assets/wasm/field.wasm", "wasm/field.rs", "assets/wasm/sandbox.wasm", "wasm/sandbox.rs",
-        "css/vertical.css", "js/ui-core.js", "js/sandbox-app.js", "js/verification-app.js",
-        "js/nda-vault.js", "js/vertical-app.js", "js/portfolio-app.js", "js/protocol-app.js",
-        "verticals/index.html", "protocol/index.html", "gateway/index.html", "harness/index.html", "assets/vault/keyring.json",
+        "css/vertical.css", "css/mcp-docs.css", "js/ui-core.js", "js/sandbox-app.js", "js/verification-app.js",
+        "js/nda-vault.js", "js/vertical-app.js", "js/portfolio-app.js", "js/protocol-app.js", "js/mcp-docs-app.js",
+        "verticals/index.html", "protocol/index.html", "gateway/index.html", "harness/index.html", "mcp-docs/index.html", "assets/vault/keyring.json",
     ] + [f"verticals/{s}/index.html" for s in VERTICAL_SLUGS] + [f"assets/vault/{s}.vault" for s in ALL_VAULT_SLUGS]
 
     for name in required:
@@ -449,7 +450,7 @@ def main() -> int:
     port_page = ROOT / "verticals" / "index.html"
     if port_page.exists():
         audit_html(port_page, errors, expected_vertical="portfolio")
-    for sc_slug in ("protocol", "gateway", "harness"):
+    for sc_slug in ("protocol", "gateway", "harness", "mcp-docs"):
         sc_page = ROOT / sc_slug / "index.html"
         if sc_page.exists():
             audit_html(sc_page, errors, expected_vertical=sc_slug)
@@ -474,7 +475,7 @@ def main() -> int:
         for p in ("index.html", "css/fonts.css", "css/styles.css", "js/config.js", "js/app.js", "assets/img/logo-mark.svg", "assets/wasm/field.wasm")
     ) / 1024.0
     print(
-        f"alphasort stealth site verification OK: {len(VERTICAL_SLUGS) + 7} HTML pages (Verification Center + {len(VERTICAL_SLUGS)}/{len(VERTICAL_SLUGS)} NDA vertical vaults + Executive Data Room + 3 Dedicated Showcases, "
+        f"alphasort stealth site verification OK: {len(VERTICAL_SLUGS) + 8} HTML pages (Verification Center + {len(VERTICAL_SLUGS)}/{len(VERTICAL_SLUGS)} NDA vertical vaults + Executive Data Room + 4 Dedicated Showcases/Docs, "
         f"ASV1 AES-256-GCM entropy > 7.85), WASM field+sandbox engines OK, {core_kb:.1f} KB landing core payload, "
         f"CSP/ARIA/OPSEC clean"
     )
