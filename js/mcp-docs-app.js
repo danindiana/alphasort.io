@@ -45,10 +45,23 @@
   };
   const clear = (n) => { while (n && n.firstChild) n.removeChild(n.firstChild); };
 
-  // Pure-DOM rich inline text renderer (`code` and **bold**, zero innerHTML)
+  // Pure-DOM rich inline text renderer (`code` and **bold** with nested `code`, zero innerHTML)
+  const appendInlineCode = (parent, text) => {
+    const str = String(text || "");
+    const re = /`([^`]+)`/g;
+    let last = 0;
+    let m;
+    while ((m = re.exec(str)) !== null) {
+      if (m.index > last) parent.appendChild(document.createTextNode(str.slice(last, m.index)));
+      parent.appendChild(el("code", "doc-inline-code", m[1]));
+      last = m.index + m[0].length;
+    }
+    if (last < str.length) parent.appendChild(document.createTextNode(str.slice(last)));
+  };
+
   const appendRichText = (parent, text) => {
     const str = String(text || "");
-    const re = /(`[^`]+`|\*\*[^*]+\*\*)/g;
+    const re = /(\*\*[^*]+\*\*|`[^`]+`)/g;
     let last = 0;
     let m;
     while ((m = re.exec(str)) !== null) {
@@ -59,7 +72,9 @@
       if (tok.startsWith("`") && tok.endsWith("`")) {
         parent.appendChild(el("code", "doc-inline-code", tok.slice(1, -1)));
       } else if (tok.startsWith("**") && tok.endsWith("**")) {
-        parent.appendChild(el("strong", "", tok.slice(2, -2)));
+        const strong = el("strong", "");
+        appendInlineCode(strong, tok.slice(2, -2));
+        parent.appendChild(strong);
       }
       last = m.index + tok.length;
     }
@@ -67,6 +82,8 @@
       parent.appendChild(document.createTextNode(str.slice(last)));
     }
   };
+
+  const stripRichMarkers = (text) => String(text || "").replace(/[`*]/g, "");
 
   const formatHexDump = (bytes) => {
     const lines = [];
@@ -521,8 +538,12 @@
         btn.type = "button";
         const top = el("div", "");
         if (it.tag) top.appendChild(el("span", "doc-card-tag", it.tag));
-        top.appendChild(el("h3", "", it.title));
-        top.appendChild(el("p", "", it.desc));
+        const h3 = el("h3", "");
+        appendRichText(h3, it.title);
+        top.appendChild(h3);
+        const dp = el("p", "");
+        appendRichText(dp, it.desc);
+        top.appendChild(dp);
         btn.appendChild(top);
         const foot = el("div", "doc-card-foot");
         foot.appendChild(el("span", "", it.metric || "Read guide"));
@@ -540,7 +561,9 @@
       (blk.items || []).forEach((st, idx) => {
         const item = el("div", "doc-step");
         item.appendChild(el("div", "doc-step-num", String(idx + 1)));
-        item.appendChild(el("h3", "doc-step-title", st.title));
+        const stH = el("h3", "doc-step-title");
+        appendRichText(stH, st.title);
+        item.appendChild(stH);
         if (st.body) {
           const b = el("p", "doc-step-body");
           appendRichText(b, st.body);
@@ -605,7 +628,9 @@
         const det = el("details", "doc-accordion");
         if (it.open || (blk.open_first && idx === 0)) det.open = true;
         const sum = el("summary", "doc-accordion-summary");
-        sum.appendChild(el("span", "", it.title || "Details"));
+        const sumTxt = el("span", "");
+        appendRichText(sumTxt, it.title || "Details");
+        sum.appendChild(sumTxt);
         if (it.tag) sum.appendChild(el("span", "doc-accordion-meta", it.tag));
         det.appendChild(sum);
         const body = el("div", "doc-accordion-body");
@@ -719,6 +744,85 @@
     if (t === "live_wire_sandbox") {
       return renderLiveWireSandbox(currentBriefing, currentWasm);
     }
+    if (t === "cap_calculator") {
+      const box = el("div", "doc-cap-calc");
+      const bits = blk.bits || [];
+      let mDelegator = Number(blk.init_delegator || 0x1A5);
+      let mDelegated = Number(blk.init_delegated || 0x0A1);
+      let mWorker = Number(blk.init_worker || 0x0A5);
+      let reqBit = Number(blk.init_req_bit || 0x20);
+
+      const fmtHex = (v) => `0x${(v >>> 0).toString(16).toUpperCase().padStart(4, "0")}`;
+      const rowsWrap = el("div", "doc-cap-grid");
+      const summary = el("div", "doc-cap-summary");
+
+      const makeRow = (label, getMask, setMask) => {
+        const row = el("div", "doc-cap-row");
+        const head = el("div", "doc-cap-row-head");
+        head.appendChild(el("span", "doc-cap-row-lbl", label));
+        const hexEl = el("code", "doc-inline-code", fmtHex(getMask()));
+        head.appendChild(hexEl);
+        row.appendChild(head);
+        const pills = el("div", "doc-cap-pills");
+        bits.forEach((b) => {
+          const bitVal = 1 << b.bit;
+          const btn = el("button", (getMask() & bitVal) ? "doc-preset-btn is-active" : "doc-preset-btn", b.name);
+          btn.type = "button";
+          btn.addEventListener("click", () => {
+            setMask(getMask() ^ bitVal);
+            btn.classList.toggle("is-active", Boolean(getMask() & bitVal));
+            hexEl.textContent = fmtHex(getMask());
+            syncVerdict();
+          });
+          pills.appendChild(btn);
+        });
+        row.appendChild(pills);
+        return row;
+      };
+
+      const reqRow = el("div", "doc-cap-row");
+      const reqHead = el("div", "doc-cap-row-head");
+      reqHead.appendChild(el("span", "doc-cap-row-lbl", "Requested Tool Capability"));
+      const reqHexEl = el("code", "doc-inline-code", fmtHex(reqBit));
+      reqHead.appendChild(reqHexEl);
+      reqRow.appendChild(reqHead);
+      const reqPills = el("div", "doc-cap-pills");
+      bits.forEach((b) => {
+        const bitVal = 1 << b.bit;
+        const btn = el("button", reqBit === bitVal ? "doc-preset-btn is-active" : "doc-preset-btn", b.name);
+        btn.type = "button";
+        btn.addEventListener("click", () => {
+          reqBit = bitVal;
+          reqHexEl.textContent = fmtHex(reqBit);
+          Array.from(reqPills.children).forEach((c) => c.classList.toggle("is-active", c === btn));
+          syncVerdict();
+        });
+        reqPills.appendChild(btn);
+      });
+      reqRow.appendChild(reqPills);
+
+      const syncVerdict = () => {
+        const eff = (mDelegator & mDelegated & mWorker) >>> 0;
+        const ok = Boolean(eff & reqBit);
+        const bitObj = bits.find((b) => (1 << b.bit) === reqBit);
+        const bName = bitObj ? bitObj.name : fmtHex(reqBit);
+        clear(summary);
+        const badge = el("span", ok ? "doc-pill doc-pill-unlocked" : "doc-pill doc-pill-coral", ok ? "ALLOW · ATTENUATED" : "DENIED · CONFUSED DEPUTY");
+        summary.appendChild(badge);
+        const detail = el("span", "doc-cap-formula", `effective = ${fmtHex(mDelegator)} & ${fmtHex(mDelegated)} & ${fmtHex(mWorker)} = ${fmtHex(eff)}  |  req ${bName} (${fmtHex(reqBit)}) ${ok ? "⊆" : "⊈"} effective`);
+        summary.appendChild(detail);
+      };
+
+      rowsWrap.appendChild(makeRow("Delegator Mask (Planner)", () => mDelegator, (v) => { mDelegator = v; }));
+      rowsWrap.appendChild(makeRow("Delegated Mask (Signed MAC)", () => mDelegated, (v) => { mDelegated = v; }));
+      rowsWrap.appendChild(makeRow("Worker Policy Mask (Leaf)", () => mWorker, (v) => { mWorker = v; }));
+      rowsWrap.appendChild(reqRow);
+
+      box.appendChild(rowsWrap);
+      box.appendChild(summary);
+      syncVerdict();
+      return box;
+    }
     if (t === "figure") {
       const url = visualUrlMap.get(blk.visual_id);
       const vMeta = visualMetaMap.get(blk.visual_id);
@@ -775,7 +879,12 @@
 
     // Hydrate decrypted visuals into in-memory Blob URLs
     const vis = briefing.visuals || {};
-    [...(vis.diagrams || []), ...(vis.tt_damned_diagrams || []), ...(vis.charts || [])].forEach((item) => {
+    [
+      ...(vis.diagrams || []),
+      ...(vis.tt_damned_diagrams || []),
+      ...(vis.corporate_diagrams || []),
+      ...(vis.charts || []),
+    ].forEach((item) => {
       if (item && item.id && item.b64) {
         visualUrlMap.set(item.id, b64ToBlobUrl(item.b64, item.mime || "image/png"));
         visualMetaMap.set(item.id, item);
@@ -907,8 +1016,14 @@
 
         const header = el("div", "doc-page-header");
         if (pg.kicker) header.appendChild(el("p", "doc-page-kicker", pg.kicker));
-        header.appendChild(el("h1", "doc-page-title", pg.title));
-        if (pg.lead) header.appendChild(el("p", "doc-page-lead", pg.lead));
+        const h1 = el("h1", "doc-page-title");
+        appendRichText(h1, pg.title);
+        header.appendChild(h1);
+        if (pg.lead) {
+          const leadEl = el("p", "doc-page-lead");
+          appendRichText(leadEl, pg.lead);
+          header.appendChild(leadEl);
+        }
         if (Array.isArray(pg.badges) && pg.badges.length) {
           const bRow = el("div", "doc-page-badges");
           pg.badges.forEach((b) => bRow.appendChild(el("span", "doc-pill", b)));
@@ -921,7 +1036,30 @@
         sections.forEach((sec) => {
           const sEl = el("section", "doc-section");
           sEl.id = `sec-${sec.id}`;
-          sEl.appendChild(el(sec.level === 3 ? "h3" : "h2", "", sec.title));
+          const hTag = sec.level === 3 ? "h3" : "h2";
+          const hEl = el(hTag, "doc-section-heading");
+          const hSpan = el("span", "");
+          appendRichText(hSpan, sec.title);
+          hEl.appendChild(hSpan);
+          if (hTag === "h2") {
+            const anchorBtn = el("button", "doc-heading-anchor", "#");
+            anchorBtn.type = "button";
+            anchorBtn.title = "Copy link to section";
+            anchorBtn.setAttribute("aria-label", `Copy link to ${stripRichMarkers(sec.title)}`);
+            anchorBtn.addEventListener("click", async () => {
+              const deepHash = `#page=${encodeURIComponent(pg.id)}&sec=${encodeURIComponent(sec.id)}`;
+              const deepUrl = `${window.location.origin}${window.location.pathname}${deepHash}`;
+              try {
+                await navigator.clipboard.writeText(deepUrl);
+                anchorBtn.textContent = "✓";
+                window.setTimeout(() => { anchorBtn.textContent = "#"; }, 1400);
+              } catch (_e) {
+                try { window.history.replaceState(null, "", deepHash); } catch (_e2) { /* ignore */ }
+              }
+            });
+            hEl.appendChild(anchorBtn);
+          }
+          sEl.appendChild(hEl);
           (sec.blocks || []).forEach((blk) => {
             sEl.appendChild(renderBlock(blk, navigateToPage));
           });
@@ -959,7 +1097,7 @@
           clear(tocList);
           sections.forEach((sec, sIdx) => {
             const li = document.createElement("li");
-            const a = el("a", sIdx === 0 ? "doc-toc-link is-active" : "doc-toc-link", sec.title);
+            const a = el("a", sIdx === 0 ? "doc-toc-link is-active" : "doc-toc-link", stripRichMarkers(sec.title));
             a.href = `#sec-${sec.id}`;
             a.setAttribute("data-toc-target", `sec-${sec.id}`);
             li.appendChild(a);
@@ -1031,31 +1169,44 @@
       });
     });
 
+    let activeSearchIdx = 0;
+    let activeSearchButtons = [];
+
+    const syncSearchHighlight = () => {
+      activeSearchButtons.forEach((b, i) => {
+        b.classList.toggle("is-selected", i === activeSearchIdx);
+        if (i === activeSearchIdx) b.scrollIntoView({ block: "nearest" });
+      });
+    };
+
     const renderSearchResults = (query) => {
       if (!searchResults) return;
       clear(searchResults);
+      activeSearchButtons = [];
+      activeSearchIdx = 0;
       const q = String(query || "").trim().toLowerCase();
       const matches = (q
         ? searchIndex.filter((it) => it.haystack.includes(q))
         : searchIndex.filter((it) => !it.sectionId)
-      ).slice(0, 14);
+      ).slice(0, 16);
 
       if (!matches.length) {
         searchResults.appendChild(el("p", "doc-p", `No documentation matches for "${query}".`));
         return;
       }
-      searchResults.appendChild(el("div", "doc-search-count", `${matches.length} matching topic${matches.length === 1 ? "" : "s"} across ${pages.length} encrypted pages`));
-      matches.forEach((it) => {
-        const btn = el("button", "doc-search-item");
+      searchResults.appendChild(el("div", "doc-search-count", `${matches.length} matching topic${matches.length === 1 ? "" : "s"} across ${pages.length} encrypted pages (↑/↓ Enter)`));
+      matches.forEach((it, idx) => {
+        const btn = el("button", idx === 0 ? "doc-search-item is-selected" : "doc-search-item");
         btn.type = "button";
         btn.appendChild(el("span", "doc-search-item-meta", it.meta));
-        btn.appendChild(el("span", "doc-search-item-title", it.title));
+        btn.appendChild(el("span", "doc-search-item-title", stripRichMarkers(it.title)));
         if (it.snippet) btn.appendChild(el("span", "doc-search-item-snippet", it.snippet));
         btn.addEventListener("click", () => {
           if (searchDialog) searchDialog.close();
           navigateToPage(it.pageId, it.sectionId);
         });
         searchResults.appendChild(btn);
+        activeSearchButtons.push(btn);
       });
     };
 
@@ -1072,6 +1223,21 @@
     if (searchTrigger) searchTrigger.onclick = openSearch;
     if (searchInput) {
       searchInput.oninput = () => renderSearchResults(searchInput.value);
+      searchInput.onkeydown = (e) => {
+        if (!activeSearchButtons.length) return;
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          activeSearchIdx = (activeSearchIdx + 1) % activeSearchButtons.length;
+          syncSearchHighlight();
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          activeSearchIdx = (activeSearchIdx - 1 + activeSearchButtons.length) % activeSearchButtons.length;
+          syncSearchHighlight();
+        } else if (e.key === "Enter") {
+          e.preventDefault();
+          activeSearchButtons[activeSearchIdx].click();
+        }
+      };
     }
 
     keydownHandler = (e) => {
