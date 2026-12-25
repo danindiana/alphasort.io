@@ -144,7 +144,7 @@
       return data.slot || data;
     }
 
-    const resp = await fetch(`${basePath}assets/vault/keyring.json?v=3.1.0`, { cache: "no-store" });
+    const resp = await fetch(`${basePath}assets/vault/keyring.json?v=3.3.0`, { cache: "no-store" });
     if (!resp.ok) {
       throw new Error(`Unable to load NDA keyring (HTTP ${resp.status}).`);
     }
@@ -232,7 +232,7 @@
     new Uint8Array(cekRaw).fill(0);
 
     report("Downloading & decrypting ASV1 WebAssembly vault...");
-    const vResp = await fetch(`${basePath}assets/vault/${slug}.vault?v=3.1.0`, { cache: "no-store" });
+    const vResp = await fetch(`${basePath}assets/vault/${slug}.vault?v=3.3.0`, { cache: "no-store" });
     if (!vResp.ok) {
       throw new Error(`Unable to fetch encrypted vault (HTTP ${vResp.status}).`);
     }

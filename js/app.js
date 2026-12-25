@@ -63,6 +63,12 @@
     });
     if (searchEl) {
       searchEl.addEventListener("input", () => applyFilter(activeCat));
+      searchEl.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && searchEl.value) {
+          searchEl.value = "";
+          applyFilter(activeCat);
+        }
+      });
       document.addEventListener("keydown", (e) => {
         if (e.key === "/" && document.activeElement && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
           e.preventDefault();
@@ -70,6 +76,28 @@
         }
       });
     }
+  }
+
+  /* 2a. Interactive Public Facility Outcome Estimator */
+  const estBtns = Array.from(document.querySelectorAll("[data-est-sites]"));
+  const estMwh = document.getElementById("estMwh");
+  const estBtu = document.getElementById("estBtu");
+  const estCo2 = document.getElementById("estCo2");
+  if (estBtns.length && estMwh && estBtu && estCo2) {
+    const fmtK = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}M` : `${Math.round(n)}K`);
+    estBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        const s = Number(b.getAttribute("data-est-sites")) || 5;
+        estMwh.textContent = `${Math.round(s * 37).toLocaleString("en-US")}–${Math.round(s * 62).toLocaleString("en-US")} MWh/yr`;
+        estBtu.textContent = `${fmtK(s * 14.4)}–${fmtK(s * 24.0)} BTU/hr`;
+        estCo2.textContent = `${Math.round(s * 14.2).toLocaleString("en-US")}–${Math.round(s * 24.0).toLocaleString("en-US")} tCO₂e/yr`;
+        estBtns.forEach((o) => {
+          const on = o === b;
+          o.classList.toggle("is-active", on);
+          o.setAttribute("aria-pressed", String(on));
+        });
+      });
+    });
   }
 
   /* 2b. Executive Stakeholder Role Lens Switcher */

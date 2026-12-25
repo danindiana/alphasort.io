@@ -28,8 +28,8 @@
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/space-grotesk-400-latin.woff2" crossorigin />
   <link rel="preload" as="image" href="assets/img/logo-mark.svg" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
-  <link rel="stylesheet" href="css/fonts.css?v=3.2.0" />
-  <link rel="stylesheet" href="css/styles.css?v=3.2.0" />
+  <link rel="stylesheet" href="css/fonts.css?v=3.3.0" />
+  <link rel="stylesheet" href="css/styles.css?v=3.3.0" />
 <script type="application/ld+json">
 {
 "@context": "https://schema.org",
@@ -657,6 +657,22 @@
   (including host chassis and facility cooling overhead). Site-specific sizing and audited verification packs
   are provided exclusively under mutual NDA.
   </p>
+  <div class="est-box" role="region" aria-label="Representative facility savings estimator">
+  <div class="est-head">
+  <span class="est-kicker">Interactive Outcome Preview</span>
+  <div class="est-pills" role="group" aria-label="Deployment site scale">
+  <button class="est-btn" type="button" data-est-sites="1" aria-pressed="false">1 Site</button>
+  <button class="est-btn is-active" type="button" data-est-sites="5" aria-pressed="true">5 Sites</button>
+  <button class="est-btn" type="button" data-est-sites="20" aria-pressed="false">20 Sites</button>
+  <button class="est-btn" type="button" data-est-sites="50" aria-pressed="false">50 Sites</button>
+  </div>
+  </div>
+  <div class="est-metrics" aria-live="polite">
+  <div class="est-tile"><strong id="estMwh">185–310 MWh/yr</strong><span>Est. Electricity Cut</span></div>
+  <div class="est-tile"><strong id="estBtu">72K–120K BTU/hr</strong><span>Thermal Load Relief</span></div>
+  <div class="est-tile"><strong id="estCo2">71–120 tCO₂e/yr</strong><span>Annual Carbon Offset</span></div>
+  </div>
+  </div>
   </div>
   <div class="eff-bars" aria-label="Representative facility power and heat reduction envelopes">
   <div>
@@ -802,23 +818,32 @@
   </main>
   <footer class="site-footer">
   <div class="container">
-  <div class="footer-inner">
+  <div class="footer-grid">
+  <div class="footer-brand-col">
   <a class="brand" href="#top" aria-label="alphasort back to top">
   <img class="brand-mark" src="assets/img/logo-mark.svg" alt="alphasort electric neuromorphic mark" width="28" height="28" />
   <span class="brand-name">alphasort</span>
   </a>
-  <div class="footer-links">
-  <a href="#thesis">Thesis</a>
-  <a href="#verticals">Verticals</a>
-  <a href="verticals/">NDA Data Room</a>
+  <p class="footer-tagline">Deterministic, event-driven coordination infrastructure engineered for microsecond certainty and radical facility power relief across fourteen critical industries.</p>
+  </div>
+  <div class="footer-col">
+  <span class="footer-col-title">Platform</span>
+  <a href="#thesis">Core Mandate</a>
+  <a href="#verticals">Fourteen Verticals</a>
   <a href="#efficiency">Power &amp; Thermal</a>
+  <a href="#briefing">Evaluation Pathway</a>
+  </div>
+  <div class="footer-col">
+  <span class="footer-col-title">Governance &amp; Access</span>
+  <a href="verticals/">Executive NDA Data Room</a>
+  <a href="#briefing">Request Mutual NDA</a>
   <a href="mailto:hello@alphasort.com">hello@alphasort.com</a>
   <a href="mailto:founders@alphasort.com">founders@alphasort.com</a>
   </div>
   </div>
   <div class="footer-legal">
   <span>© 2026 alphasort. All rights reserved. Operating in stealth.</span>
-  <span>Zero third-party scripts · Zero tracking cookies · NDA briefings only</span>
+  <span>Zero third-party scripts · Zero tracking cookies · Strict CSP · Client-side AES-256-GCM NDA Vaults</span>
   </div>
   </div>
   </footer>
@@ -870,7 +895,7 @@
   <span>Field</span>
   </button>
   </aside>
-<script src="js/config.js?v=3.2.0" defer></script>
-<script src="js/app.js?v=3.2.0" defer></script>
+<script src="js/config.js?v=3.3.0" defer></script>
+<script src="js/app.js?v=3.3.0" defer></script>
 </body>
 </html>

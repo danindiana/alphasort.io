@@ -125,6 +125,11 @@ def run_e2e() -> int:
                 errors.append(f"landing: unexpected vertical search count: {s_cnt!r}")
             page.fill("#verticalSearch", "")
 
+            page.click('button[data-est-sites="20"]')
+            if "740" not in page.locator("#estMwh").inner_text():
+                errors.append("landing: facility outcome estimator failed to update for 20 sites")
+            page.click('button[data-est-sites="5"]')
+
             page.click('button[data-filter="finance"]')
             cnt_txt = page.locator("#verticalCount").inner_text()
             if "2 of 14" not in cnt_txt:

@@ -220,7 +220,21 @@
       ].forEach(([title, code]) => {
         if (!code) return;
         const panel = el("div", "harness-panel");
-        panel.appendChild(el("div", "ctrl-heading", title));
+        const head = el("div", "cfg-panel-head");
+        head.appendChild(el("div", "ctrl-heading", title));
+        const copyBtn = el("button", "ctrl-btn", "Copy JSON");
+        copyBtn.type = "button";
+        copyBtn.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(code);
+            copyBtn.textContent = "Copied ✓";
+            window.setTimeout(() => { copyBtn.textContent = "Copy JSON"; }, 1800);
+          } catch (_e) {
+            copyBtn.textContent = "Select & Copy";
+          }
+        };
+        head.appendChild(copyBtn);
+        panel.appendChild(head);
         panel.appendChild(el("pre", "rpc-pre", code));
         cfgGrid.appendChild(panel);
       });
