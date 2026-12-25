@@ -114,6 +114,17 @@ def run_e2e() -> int:
                 errors.append("landing: #fxPanel failed to open")
             page.click("#fxCloseBtn")
 
+            page.click('button[data-lens="ciso"]')
+            if "Cryptographically auditable" not in page.locator("#lensHeadline").inner_text():
+                errors.append("landing: executive role lens failed to switch to CISO view")
+            page.click('button[data-lens="cto"]')
+
+            page.fill("#verticalSearch", "Quantum")
+            s_cnt = page.locator("#verticalCount").inner_text()
+            if "1 of 14" not in s_cnt:
+                errors.append(f"landing: unexpected vertical search count: {s_cnt!r}")
+            page.fill("#verticalSearch", "")
+
             page.click('button[data-filter="finance"]')
             cnt_txt = page.locator("#verticalCount").inner_text()
             if "2 of 14" not in cnt_txt:

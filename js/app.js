@@ -27,21 +27,27 @@
     });
   }
 
-  /* 2. Interactive Verticals Category Filter */
+  /* 2. Interactive Verticals Category Filter + Instant Keyword Search */
   const filterBtns = Array.from(document.querySelectorAll("[data-filter]"));
   const cards = Array.from(document.querySelectorAll("[data-category]"));
   const countEl = document.getElementById("verticalCount");
+  const searchEl = document.getElementById("verticalSearch");
+  let activeCat = "all";
 
   if (filterBtns.length && cards.length) {
     const applyFilter = (category) => {
+      activeCat = category || activeCat;
+      const q = searchEl ? searchEl.value.trim().toLowerCase() : "";
       let visible = 0;
       cards.forEach((card) => {
-        const match = category === "all" || card.getAttribute("data-category") === category;
+        const catOk = activeCat === "all" || card.getAttribute("data-category") === activeCat;
+        const txtOk = !q || (card.textContent || "").toLowerCase().includes(q);
+        const match = catOk && txtOk;
         card.hidden = !match;
         if (match) visible += 1;
       });
       filterBtns.forEach((btn) => {
-        const active = btn.getAttribute("data-filter") === category;
+        const active = btn.getAttribute("data-filter") === activeCat;
         btn.classList.toggle("is-active", active);
         btn.setAttribute("aria-pressed", String(active));
       });
@@ -54,6 +60,69 @@
       btn.addEventListener("click", () => {
         applyFilter(btn.getAttribute("data-filter") || "all");
       });
+    });
+    if (searchEl) {
+      searchEl.addEventListener("input", () => applyFilter(activeCat));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "/" && document.activeElement && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+          e.preventDefault();
+          searchEl.focus();
+        }
+      });
+    }
+  }
+
+  /* 2b. Executive Stakeholder Role Lens Switcher */
+  const LENS_COPY = {
+    cto: ["Deterministic sub-millisecond coordination without global locks or host-copy overhead.", "Drop-in shadow-mode replay validates exact ordering and tail-latency elimination against production traffic before any live cutover.", "Inspect 14 Verticals →", "#verticals"],
+    ciso: ["Cryptographically auditable execution perimeter alongside certified physical safety.", "Zero-trust mutual-NDA evaluation packs detail isolation boundaries, tamper-evident audit trails, and zero third-party telemetry.", "Open NDA Data Room →", "verticals/"],
+    cfo: ["44%–93% facility power and cooling reduction with sub-year to 24-month payback envelopes.", "Compresses active electricity draw, thermal rejection, and rack footprint across legacy multi-node clusters without rip-and-replace risk.", "Review Power & Thermal →", "#efficiency"],
+    investor: ["One deterministic core addressing fourteen high-consequence infrastructure verticals.", "Audited 36-month financial stress scenarios, unit economics, and interactive WebAssembly proofs live inside the Executive NDA Data Room.", "Enter Executive Data Room →", "verticals/"]
+  };
+  const lensBtns = Array.from(document.querySelectorAll("[data-lens]"));
+  const lensHead = document.getElementById("lensHeadline");
+  const lensBody = document.getElementById("lensBody");
+  const lensCta = document.getElementById("lensCta");
+  if (lensBtns.length && lensHead && lensBody && lensCta) {
+    lensBtns.forEach((b) => {
+      b.addEventListener("click", () => {
+        const k = b.getAttribute("data-lens") || "cto";
+        const d = LENS_COPY[k] || LENS_COPY.cto;
+        lensHead.textContent = d[0];
+        lensBody.textContent = d[1];
+        lensCta.textContent = d[2];
+        lensCta.setAttribute("href", d[3]);
+        lensBtns.forEach((o) => {
+          const on = o === b;
+          o.classList.toggle("is-active", on);
+          o.setAttribute("aria-selected", String(on));
+        });
+      });
+    });
+  }
+
+  /* 2c. Sticky Header Scroll Progress Hairline & Active Section Spy */
+  const progEl = document.getElementById("scrollProgress");
+  const spyLinks = Array.from(document.querySelectorAll(".nav-links a[href^='#']"));
+  if (progEl) {
+    const syncScroll = () => {
+      const h = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      progEl.value = Math.round(Math.min(1, Math.max(0, window.scrollY / h)) * 1000);
+    };
+    window.addEventListener("scroll", syncScroll, { passive: true });
+    syncScroll();
+  }
+  if (spyLinks.length && "IntersectionObserver" in window) {
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        const id = `#${en.target.id}`;
+        spyLinks.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === id));
+      });
+    }, { rootMargin: "-35% 0px -55% 0px" });
+    spyLinks.forEach((a) => {
+      const target = document.querySelector(a.getAttribute("href") || "");
+      if (target) obs.observe(target);
     });
   }
 
