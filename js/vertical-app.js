@@ -1852,6 +1852,12 @@
       const amber = isLight ? "#d97706" : "#fbbf24";
       const purple = isLight ? "#7c3aed" : "#a855f7";
 
+      const drawBox = (x, y, w, h, r) => {
+        c.beginPath();
+        if (typeof c.roundRect === "function") c.roundRect(x, y, w, h, r);
+        else c.rect(x, y, w, h);
+      };
+
       c.clearRect(0, 0, W, H);
       c.fillStyle = bg;
       c.fillRect(0, 0, W, H);
@@ -1936,8 +1942,7 @@
           const asSt = Math.round(f32[o + 4]);
           const isMal = kind > 0;
           c.fillStyle = !isMal ? green : asSt === 1 ? amber : red;
-          c.beginPath();
-          c.roundRect(px - 22, py - 9, 44, 18, 4);
+          drawBox(px - 22, py - 9, 44, 18, 4);
           c.fill();
           c.fillStyle = "#040811";
           c.fillText(!isMal ? "TLS" : asSt === 1 ? "VETO" : kind === 2 ? "EXFIL" : "C2", px - 15, py + 3);
@@ -2167,7 +2172,7 @@
             const emerg = f32[o + 5] > 0.5;
             const stall = !isAs && f32[o + 6] > 0.5;
             c.fillStyle = emerg ? amber : stall ? red : isAs ? cyan : "#94a3b8";
-            c.beginPath(); c.roundRect(vx - 7, vy - 5, 14, 10, 3); c.fill();
+            drawBox(vx - 7, vy - 5, 14, 10, 3); c.fill();
           }
         };
         drawRoad(0, half - 4, "LEGACY FIXED-CYCLE SIGNAL (QUEUE SPILL & STALLS)", red, false);
@@ -2311,7 +2316,7 @@
           c.fillStyle = isLight ? "#ffffff" : "#0b1324";
           c.strokeStyle = col;
           c.lineWidth = f32[o + 7] > 0.2 ? 3 : 1.6;
-          c.beginPath(); c.roundRect(nx - 32, ny - 14, 64, 28, 6); c.fill(); c.stroke();
+          drawBox(nx - 32, ny - 14, 64, 28, 6); c.fill(); c.stroke();
           c.fillStyle = col;
           c.fillText(names[i], nx - 20, ny + 4);
         }
