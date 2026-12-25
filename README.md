@@ -1,29 +1,42 @@
 # alphasort (`www.alphasort.com`)
 
-Minimalist, fast-loading static corporate stealth site for **alphasort** — presenting fourteen mission-critical infrastructure verticals, NDA-gated WebAssembly vertical walkthroughs, and private NDA briefing intake with zero third-party network calls.
+Institutional, privacy-first deep-technology evaluation platform for **alphasort** — organizing fourteen mission-critical infrastructure verticals into four coherent product families with a public Verification Center, machine-readable claim-provenance registry, non-proprietary Rust WebAssembly coordination sandbox, and client-side AES-256-GCM NDA portals. Zero third-party scripts, zero analytics, strict CSP.
 
-## Architecture & Performance
-* Pure static HTML5 + CSS3 + vanilla ES6 JS + a **`6.6 KB` (`3.1 KB` gzipped) `no_std` Rust WebAssembly (`assets/wasm/field.wasm`)** mouse-reactive electric-neuromorphic background field (zero frameworks, zero analytics, zero tracking cookies, self-hosted variable WOFF2 fonts, pure-vector SVG brand mark).
-* **Fourteen NDA-Gated WebAssembly Vertical Pages (`verticals/<slug>/index.html`)**: Each of the fourteen verticals (`zeroghost`, `vetowall`, `clearcausal`, `voltmesh`, `neuropulse`, `sparseflux`, `kineticveto`, `flowdeconflict`, `gridguard`, `slicecancel`, `causalfabric`, `agentguard`, `tensorlink`, `quantumwire`) ships as an **ASV1 AES-256-GCM** encrypted binary vault (`assets/vault/<slug>.vault`) containing its compiled Rust WebAssembly interactive simulator and confidential briefing payload.
-  * **Zero Plaintext on Wire or Disk**: Without a valid, in-scope, unexpired mutual NDA token (`AS-NDA-XXXX-...`), neither the proprietary WebAssembly module nor architectural details can be decrypted.
-  * **Zero-Backend Web Crypto Decryption (`js/nda-vault.js`)**: Derives AES-256 keys in-browser via `PBKDF2-SHA256` (310,000 rounds), verifies NDA scope & expiration, unwraps per-vertical keys from `assets/vault/keyring.json`, decrypts the vault in memory, instantiates WebAssembly directly from decrypted bytes, and zeroes buffers on session lock.
-  * **Optional Live Token Broker**: Set `ndaAuthEndpoint` in [`js/config.js`](js/config.js) to connect an HTTPS Cloudflare Worker / token API for instant server-side revocation and access logging.
-* Strict Content-Security-Policy (`default-src 'self'`, `script-src 'self' 'wasm-unsafe-eval'`, zero inline scripts/styles/handlers).
-* Preserves `CNAME` (`www.alphasort.com`), `.nojekyll`, `robots.txt` (disallowing `/verticals/` and `/assets/vault/`), and `keybase.txt` for direct GitHub Pages deployment.
+## Site Architecture & Key Routes
 
-## Rebuilding the Public WebAssembly Field Engine
+| Route | Purpose | Indexing / Access |
+| :--- | :--- | :--- |
+| `/` (`index.html`) | Institutional overview, public 3-layer Platform Architecture (`#platform`), 4 Product Families / 14 Verticals (`#verticals`), non-proprietary synthetic Rust WASM Sandbox (`#sandbox`), transparent Power & Thermal Scenario Calculator (`#efficiency`), and Shadow-Mode Briefing intake (`#briefing`) | Public (`index, follow`) |
+| `/verification/` (`verification/index.html`) | Public Verification Center classifying every quantitative claim across 5 evidence tiers (`Measured Bench`, `Simulation`, `Mathematical Guarantee`, `Modeled Estimate`, `Engineering Target`) plus honest client-side NDA Vault threat-model boundaries | Public (`index, follow`) |
+| `/data/catalog.json` | Machine-readable single source of truth for all 4 product families, 14 verticals, maturity classifications, safety interlocks, evaluation tracks, and linked claim IDs | Public JSON |
+| `/data/verification-registry.json` | Machine-readable claim-provenance registry (`CLM-001`..`CLM-014`) with explicit pre-commercial disclosure | Public JSON |
+| `/verticals/<slug>/` (14 portals) | Non-confidential Pre-NDA Technical Overview (Problem, Solution, Integration, Safety Interlock, Evaluation, Claim IDs) followed by client-side AES-256-GCM encrypted Rust WASM vertical walkthrough | `noindex, nofollow` (Vault NDA-gated) |
+| `/verticals/`, `/protocol/`, `/gateway/`, `/harness/` | Executive Portfolio Data Room & dedicated architecture showcases sealed in isolated AES-256-GCM vaults | `noindex, nofollow` (Vault NDA-gated) |
+
+## Performance, Privacy & Security Architecture
+
+* **Zero Dependencies & Fast-Load Budget:** Pure HTML5 + CSS3 + vanilla ES6 (`js/ui-core.js`, `js/app.js`, `js/sandbox-app.js`, `js/verification-app.js`) + two tiny `no_std` Rust WebAssembly modules:
+  * `assets/wasm/field.wasm` (`6.6 KB` raw) — ambient mouse-reactive neuromorphic background field.
+  * `assets/wasm/sandbox.wasm` (`4.1 KB` raw) — non-proprietary synthetic workload sandbox comparing arrival-order async queues against bounded-window event-driven coordination.
+* **Landing Core Payload:** `106.5 KB` raw (`28.5 KB` gzipped), strictly under the `<= 110 KB` CI fast-load gate (`0` third-party network requests across all routes).
+* **Zero-Plaintext Client-Side AES-256-GCM NDA Vaults (`js/nda-vault.js`):**
+  * All 18 proprietary vaults (`assets/vault/*.vault`) use per-vault 256-bit AES-256-GCM ciphertext with AAD binding and `PBKDF2-SHA256` (310,000 rounds) key wrapping.
+  * Explicit threat-model boundaries (static-mode client-clock expiry, slot removal + key rotation for revocation, browser GC limits on memory scrubbing, optional HTTPS broker for server-enforced expiry) are disclosed transparently in `/verification/` and [`docs/refactor/03_SECURITY_REVIEW_AND_THREAT_MODEL.md`](docs/refactor/03_SECURITY_REVIEW_AND_THREAT_MODEL.md).
+* **Strict CSP & OPSEC CI Guard:** `default-src 'self'`, `script-src 'self' 'wasm-unsafe-eval'`, zero inline styles/scripts/handlers, `robots.txt` disallowing `/verticals/`, `/protocol/`, `/gateway/`, `/harness/`, and `/assets/vault/`.
+
+## Rebuilding Public WebAssembly Engines
+
 ```bash
 rustc --target wasm32-unknown-unknown --crate-type cdylib -C opt-level=z -C lto=yes -C panic=abort -C strip=symbols wasm/field.rs -o assets/wasm/field.wasm
+rustc --test wasm/sandbox.rs -o /tmp/test_sandbox && /tmp/test_sandbox && rm -f /tmp/test_sandbox
+rustc --target wasm32-unknown-unknown --crate-type cdylib -C opt-level=z -C lto=yes -C panic=abort -C strip=symbols wasm/sandbox.rs -o assets/wasm/sandbox.wasm
 ```
 
-## Enabling Serverless Briefing Form or Live NDA Broker (Optional)
-Out of the box, the Request Private Briefing form prepares a pre-addressed `mailto:` draft (`hello@alphasort.com` / `founders@alphasort.com`), and NDA vertical vaults decrypt statically in-browser via Web Crypto API.
+## Verification & Refactor Documentation
 
-To connect a Formspree, Cloudflare Worker, or custom HTTPS endpoint:
-1. Set `formEndpoint` and/or `ndaAuthEndpoint` in [`js/config.js`](js/config.js) to your HTTPS endpoint URL(s).
-2. Add the endpoint origin(s) to the `connect-src` directive in [`index.html`](index.html) and `verticals/*/index.html`.
-
-## Verification
 ```bash
 python3 scripts/verify_site.py
+python3 scripts/e2e_browser_check.py
 ```
+
+Full institutional refactor documentation (audit, implementation plan, independent security review, before/after performance & accessibility reports, deployment/rollback runbook, and final change manifest) lives under [`docs/refactor/`](docs/refactor/06_FINAL_CHANGE_MANIFEST.md).

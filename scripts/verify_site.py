@@ -348,16 +348,51 @@ def audit_stealth_and_budget(errors: list[str]) -> None:
         if vname not in index_text:
             errors.append(f"index.html: missing expected vertical {vname}")
 
-    # Validate public WebAssembly field binary header & size budget (<= 12 KB raw)
+    # Validate public WebAssembly field & synthetic sandbox binaries (<= 12 KB raw each)
+    for wasm_name in ("field.wasm", "sandbox.wasm"):
+        wp = ROOT / "assets" / "wasm" / wasm_name
+        if not wp.exists():
+            errors.append(f"missing WebAssembly binary: assets/wasm/{wasm_name}")
+        else:
+            wbytes = wp.read_bytes()
+            if wbytes[:8] != b"\x00asm\x01\x00\x00\x00":
+                errors.append(f"assets/wasm/{wasm_name}: invalid WebAssembly v1 magic header")
+            if len(wbytes) > 12_288:
+                errors.append(f"assets/wasm/{wasm_name} exceeds 12 KB budget ({len(wbytes)} bytes)")
     wasm_path = ROOT / "assets" / "wasm" / "field.wasm"
-    if not wasm_path.exists():
-        errors.append("missing WebAssembly binary: assets/wasm/field.wasm")
-    else:
-        wbytes = wasm_path.read_bytes()
-        if wbytes[:8] != b"\x00asm\x01\x00\x00\x00":
-            errors.append("assets/wasm/field.wasm: invalid WebAssembly v1 magic header")
-        if len(wbytes) > 12_288:
-            errors.append(f"assets/wasm/field.wasm exceeds 12 KB budget ({len(wbytes)} bytes)")
+
+    # Enforce security terminology accuracy (S-01: never claim "zero-knowledge" on client-side AES-GCM vaults)
+    for html_path in sorted(ROOT.rglob("*.html")):
+        if ".git" in html_path.parts:
+            continue
+        if "zero-knowledge" in html_path.read_text(encoding="utf-8").lower():
+            errors.append(f"{html_path.relative_to(ROOT)}: inaccurate 'zero-knowledge' terminology detected")
+
+    # Validate machine-readable catalog & verification-registry cross-references
+    cat_path = ROOT / "data" / "catalog.json"
+    reg_path = ROOT / "data" / "verification-registry.json"
+    if cat_path.exists() and reg_path.exists():
+        cat = json.loads(cat_path.read_text(encoding="utf-8"))
+        reg = json.loads(reg_path.read_text(encoding="utf-8"))
+        cat_slugs = [v["slug"] for v in cat.get("verticals", [])]
+        if cat_slugs != VERTICAL_SLUGS:
+            errors.append("data/catalog.json: verticals slug list mismatch")
+        if len(cat.get("families", [])) != 4:
+            errors.append("data/catalog.json: expected exactly 4 product families")
+        ec_ids = {e["id"] for e in reg.get("evidence_classes", [])}
+        if len(ec_ids) != 5:
+            errors.append("data/verification-registry.json: expected exactly 5 evidence classes")
+        clm_ids = {c["id"] for c in reg.get("claims", [])}
+        for v in cat.get("verticals", []):
+            for cid in v.get("claim_ids", []):
+                if cid not in clm_ids:
+                    errors.append(f"data/catalog.json: vertical {v['slug']} references unknown claim {cid}")
+        for c in reg.get("claims", []):
+            if c.get("evidence_class") not in ec_ids:
+                errors.append(f"data/verification-registry.json: claim {c['id']} has invalid evidence_class")
+            for vs in c.get("verticals", []):
+                if vs not in VERTICAL_SLUGS:
+                    errors.append(f"data/verification-registry.json: claim {c['id']} references unknown vertical {vs}")
 
     # Confirm robots.txt blocks crawling NDA vertical/showcase portals and encrypted vaults
     robots_txt = (ROOT / "robots.txt").read_text(encoding="utf-8")
@@ -390,9 +425,11 @@ def main() -> int:
 
     required = [
         "index.html", "404.html", "CNAME", ".nojekyll", "robots.txt", "sitemap.xml", "keybase.txt",
+        "verification/index.html", "data/catalog.json", "data/verification-registry.json",
         "assets/img/logo-mark.svg", "assets/img/favicon.svg", "assets/img/og-card.jpg",
-        "assets/wasm/field.wasm", "wasm/field.rs",
-        "css/vertical.css", "js/nda-vault.js", "js/vertical-app.js", "js/portfolio-app.js", "js/protocol-app.js",
+        "assets/wasm/field.wasm", "wasm/field.rs", "assets/wasm/sandbox.wasm", "wasm/sandbox.rs",
+        "css/vertical.css", "js/ui-core.js", "js/sandbox-app.js", "js/verification-app.js",
+        "js/nda-vault.js", "js/vertical-app.js", "js/portfolio-app.js", "js/protocol-app.js",
         "verticals/index.html", "protocol/index.html", "gateway/index.html", "harness/index.html", "assets/vault/keyring.json",
     ] + [f"verticals/{s}/index.html" for s in VERTICAL_SLUGS] + [f"assets/vault/{s}.vault" for s in ALL_VAULT_SLUGS]
 
@@ -406,6 +443,9 @@ def main() -> int:
 
     audit_html(ROOT / "index.html", errors)
     audit_html(ROOT / "404.html", errors)
+    ver_page = ROOT / "verification" / "index.html"
+    if ver_page.exists():
+        audit_html(ver_page, errors)
     port_page = ROOT / "verticals" / "index.html"
     if port_page.exists():
         audit_html(port_page, errors, expected_vertical="portfolio")
@@ -434,8 +474,8 @@ def main() -> int:
         for p in ("index.html", "css/fonts.css", "css/styles.css", "js/config.js", "js/app.js", "assets/img/logo-mark.svg", "assets/wasm/field.wasm")
     ) / 1024.0
     print(
-        f"alphasort stealth site verification OK: {len(VERTICAL_SLUGS) + 6} HTML pages ({len(VERTICAL_SLUGS)}/{len(VERTICAL_SLUGS)} NDA vertical vaults + Executive Data Room + 3 Dedicated Showcases, "
-        f"ASV1 AES-256-GCM entropy > 7.85), WASM field engine OK, {core_kb:.1f} KB landing core payload, "
+        f"alphasort stealth site verification OK: {len(VERTICAL_SLUGS) + 7} HTML pages (Verification Center + {len(VERTICAL_SLUGS)}/{len(VERTICAL_SLUGS)} NDA vertical vaults + Executive Data Room + 3 Dedicated Showcases, "
+        f"ASV1 AES-256-GCM entropy > 7.85), WASM field+sandbox engines OK, {core_kb:.1f} KB landing core payload, "
         f"CSP/ARIA/OPSEC clean"
     )
     return 0

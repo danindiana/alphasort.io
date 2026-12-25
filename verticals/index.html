@@ -10,9 +10,9 @@
   <meta name="theme-color" content="#05070b" />
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
-  <link rel="stylesheet" href="../css/fonts.css?v=3.3.0" />
-  <link rel="stylesheet" href="../css/styles.css?v=3.3.0" />
-  <link rel="stylesheet" href="../css/vertical.css?v=3.3.0" />
+  <link rel="stylesheet" href="../css/fonts.css?v=3.4.0" />
+  <link rel="stylesheet" href="../css/styles.css?v=3.4.0" />
+  <link rel="stylesheet" href="../css/vertical.css?v=3.4.0" />
 </head>
 <body id="top" data-vertical="portfolio">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -26,9 +26,9 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="../index.html#thesis">Thesis</a>
+        <a href="../index.html#platform">Platform</a>
         <a href="../index.html#verticals">Fourteen Verticals</a>
-        <a href="../index.html#efficiency">Power &amp; Thermal</a>
+        <a href="../verification/">Verification</a>
         <a href="../index.html#briefing">Request NDA Token</a>
       </nav>
 
@@ -98,7 +98,7 @@
 
           <aside class="nda-info-card" aria-labelledby="nda-sec-heading">
             <p class="section-kicker">Strict Scope Isolation</p>
-            <h2 id="nda-sec-heading">Zero-Plaintext Portfolio Vault</h2>
+            <h2 id="nda-sec-heading">Zero-Plaintext Client-Side AES-256-GCM Vault</h2>
             <ul class="nda-crypto-list">
               <li>
                 <strong>Separate Executive Key (CEK)</strong>
@@ -106,11 +106,11 @@
               </li>
               <li>
                 <strong>In-Browser Rust WebAssembly Financial Engine</strong>
-                Simulate all four stress scenarios (Base, Downside, 1-Year Slip, Zero-Revenue Runway) interactively in memory.
+                Simulate all four stress scenarios (Base, Downside, 1-Year Slip, Zero-Revenue Runway) interactively in memory; in static mode, expiry checks the client clock and immediate revocation requires slot removal plus key rotation.
               </li>
               <li>
-                <strong>Watermarked Memo Export</strong>
-                Export a forensic-watermarked Markdown executive summary or print directly to PDF for diligence memos.
+                <strong>Watermarked Memo Export &amp; Threat Model</strong>
+                Export a forensic-watermarked Markdown executive summary or print to PDF under mutual NDA. Full cryptographic scope and boundaries are published in the <a href="../verification/">Verification Center</a>.
               </li>
             </ul>
           </aside>
@@ -232,8 +232,8 @@
     </div>
   </footer>
 
-  <script src="../js/config.js?v=3.3.0" defer></script>
-  <script src="../js/nda-vault.js?v=3.3.0" defer></script>
-  <script src="../js/portfolio-app.js?v=3.3.0" defer></script>
+  <script src="../js/config.js?v=3.4.0" defer></script>
+  <script src="../js/nda-vault.js?v=3.4.0" defer></script>
+  <script src="../js/portfolio-app.js?v=3.4.0" defer></script>
 </body>
 </html>

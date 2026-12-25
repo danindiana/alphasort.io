@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ZeroGhost (Capital Markets) — NDA Interactive Walkthrough · alphasort</title>
-  <meta name="description" content="NDA-authorized WebAssembly architecture walkthrough for alphasort ZeroGhost (Capital Markets). Access requires a valid mutual NDA token." />
+  <title>ZeroGhost (Capital Markets) — Technical Overview &amp; NDA Walkthrough · alphasort</title>
+  <meta name="description" content="Public pre-NDA technical overview and NDA-authorized WebAssembly walkthrough for alphasort ZeroGhost (Capital Markets)." />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#05070b" />
   <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src &#x27;self&#x27;; object-src 'none'; base-uri 'self'; form-action 'self';" />
-  <link rel="stylesheet" href="../../css/fonts.css?v=3.3.0" />
-  <link rel="stylesheet" href="../../css/styles.css?v=3.3.0" />
-  <link rel="stylesheet" href="../../css/vertical.css?v=3.3.0" />
+  <link rel="stylesheet" href="../../css/fonts.css?v=3.4.0" />
+  <link rel="stylesheet" href="../../css/styles.css?v=3.4.0" />
+  <link rel="stylesheet" href="../../css/vertical.css?v=3.4.0" />
 </head>
 <body id="top" data-vertical="zeroghost" data-vertical-idx="01">
   <canvas class="bg-canvas" id="bgCanvas" aria-hidden="true"></canvas>
@@ -27,9 +27,9 @@
       </a>
 
       <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
-        <a href="../../index.html#thesis">Thesis</a>
+        <a href="../../index.html#platform">Platform</a>
         <a href="../../index.html#verticals">All 14 Verticals</a>
-        <a href="../../index.html#efficiency">Power &amp; Thermal</a>
+        <a href="../../verification/">Verification</a>
         <a href="../../index.html#briefing">Request NDA Token</a>
       </nav>
 
@@ -63,18 +63,65 @@
         <div class="v-hero-copy">
           <div class="v-hero-badges">
             <span class="v-pill v-pill-accent">Vertical 01 / 14 · Capital Markets</span>
+            <span class="v-pill">Financial &amp; Market Infrastructure</span>
             <span class="v-pill v-pill-lock" id="ndaStatusPill">NDA Token Required</span>
           </div>
           <h1 id="v-heading">ZeroGhost</h1>
           <p class="v-hero-sub">Deterministic pre-trade risk, cancel-before-fill priority, and order-book race elimination for high-speed electronic trading venues and liquidity providers — without bespoke hardware engineering overhead.</p>
         </div>
         <div class="v-tags" aria-label="Vertical highlights">
-          <span class="v-tag">Cancel-Race Elimination</span>
-          <span class="v-tag">Shadow-Mode Ready</span>
+          <span class="v-tag">Cancel-Before-Fill</span>
+          <span class="v-tag">Sub-ms Risk</span>
         </div>
       </section>
 
-      <!-- Locked State: Zero-Knowledge Cryptographic NDA Gate -->
+      <!-- Public Pre-NDA Technical Overview (Non-Confidential) -->
+      <section class="pre-nda-overview" aria-labelledby="pre-nda-heading">
+        <div class="pre-nda-head">
+          <div>
+            <p class="section-kicker">Public Pre-NDA Technical Brief</p>
+            <h2 id="pre-nda-heading">Operational Scope, Safety Boundary &amp; Evaluation Track</h2>
+          </div>
+          <span class="v-pill v-pill-accent">Bench-Validated · Shadow-Pilot Ready</span>
+        </div>
+
+        <div class="pre-nda-grid">
+          <article class="pre-nda-item">
+            <h3>01 · Operational Problem</h3>
+            <p>Asynchronous multi-venue order feeds suffer arrival-order races where delayed cancel instructions lose to stale fills, creating unhedged ghost inventory and manual reconciliation overhead.</p>
+          </article>
+          <article class="pre-nda-item">
+            <h3>02 · Coordination Approach</h3>
+            <p>Applies a bounded causal authorization window that enforces cancel-before-fill precedence at equal logical timestamps without global stop-the-world locks.</p>
+          </article>
+          <article class="pre-nda-item">
+            <h3>03 · Integration Architecture</h3>
+            <p>Deployable out-of-band on mirrored FIX/binary market-data and order-entry taps for shadow replay before inline risk-gateway staging.</p>
+          </article>
+          <article class="pre-nda-item">
+            <h3>04 · Certified Safety Interlock</h3>
+            <p>Operates strictly alongside exchange kill-switches, broker drop-copy risk limits, and regulated pre-trade compliance controls.</p>
+          </article>
+          <article class="pre-nda-item">
+            <h3>05 · Evaluation Methodology</h3>
+            <p>14-day offline replay of historical venue order/cancel logs followed by 90-day live shadow mirroring.</p>
+          </article>
+          <article class="pre-nda-item">
+            <h3>06 · Disclosure Boundary</h3>
+            <p>Pre-commercial stealth posture. Full hardware mappings, empirical bench logs, site-sizing models, and interactive Rust WebAssembly simulations unlock below under mutual NDA.</p>
+          </article>
+        </div>
+
+        <div class="pre-nda-claims">
+          <div class="pre-nda-claim-pills">
+            <span class="vc-links-lbl">Linked Verification Claims:</span>
+            <a class="v-switch-pill" href="../../verification/#CLM-001">CLM-001</a> <a class="v-switch-pill" href="../../verification/#CLM-002">CLM-002</a> <a class="v-switch-pill" href="../../verification/#CLM-003">CLM-003</a>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="../../verification/">Open Verification Center →</a>
+        </div>
+      </section>
+
+      <!-- Locked State: Zero-Plaintext Client-Side AES-256-GCM NDA Gate -->
       <section class="nda-gate-section" id="ndaGateSection" aria-labelledby="nda-gate-heading">
         <div class="nda-gate-grid">
           <div class="nda-gate-card">
@@ -117,19 +164,19 @@
 
           <aside class="nda-info-card" aria-labelledby="nda-sec-heading">
             <p class="section-kicker">Proprietary Protection Architecture</p>
-            <h2 id="nda-sec-heading">Zero-Plaintext Cryptographic Vault</h2>
+            <h2 id="nda-sec-heading">Zero-Plaintext Client-Side AES-256-GCM Vault</h2>
             <ul class="nda-crypto-list">
               <li>
                 <strong>AES-256-GCM Authenticated Ciphertext</strong>
-                Both the compiled WebAssembly simulation binary and briefing architecture are encrypted per vertical with unique 256-bit keys bound via AAD.
+                Compiled WebAssembly binaries and briefing architecture are encrypted per vertical with unique 256-bit keys bound via AAD, exposing zero plaintext to unauthorized visitors or crawlers.
               </li>
               <li>
                 <strong>PBKDF2-SHA256 Key Wrapping (310,000 Rounds)</strong>
-                Each NDA token derives a non-extractable Web Crypto key in-browser. Unrecognized, expired, or out-of-scope tokens cannot decrypt the vault.
+                Tokens derive non-extractable Web Crypto keys locally. In static hosting mode, expiry checks the client clock and immediate revocation requires slot removal plus key rotation; server-enforced expiry uses our optional HTTPS broker.
               </li>
               <li>
-                <strong>In-Memory WASM Instantiation &amp; Scrubbing</strong>
-                Decrypted WebAssembly bytes are instantiated directly in memory, watermarked with your NDA reference, and zeroed on session lock.
+                <strong>In-Memory Instantiation &amp; Forensic Watermarking</strong>
+                Temporary decryption buffers are cleared on lock (subject to browser garbage-collection limits), and unlocked briefings carry NDA-reference watermarking. See the <a href="../../verification/">Verification Center</a> for full threat-model documentation.
               </li>
             </ul>
             <p class="nda-note">
@@ -507,19 +554,20 @@
         </a>
         <div class="footer-links">
           <a href="../../index.html#verticals">All 14 Verticals</a>
+          <a href="../../verification/">Verification Center</a>
           <a href="../../index.html#briefing">Request Briefing</a>
           <a href="mailto:hello@alphasort.com">hello@alphasort.com</a>
         </div>
       </div>
       <div class="footer-legal">
-        <span>© 2026 alphasort. Confidential — Authorized Mutual NDA Access Only.</span>
-        <span>AES-256-GCM Vault · In-Browser Rust WebAssembly · Zero Third-Party Scripts</span>
+        <span>© 2026 alphasort. Public pre-NDA overview; confidential simulation requires mutual NDA.</span>
+        <span>Client-Side AES-256-GCM Vault · In-Browser Rust WebAssembly · Zero Third-Party Scripts</span>
       </div>
     </div>
   </footer>
 
-  <script src="../../js/config.js?v=3.3.0" defer></script>
-  <script src="../../js/nda-vault.js?v=3.3.0" defer></script>
-  <script src="../../js/vertical-app.js?v=3.3.0" defer></script>
+  <script src="../../js/config.js?v=3.4.0" defer></script>
+  <script src="../../js/nda-vault.js?v=3.4.0" defer></script>
+  <script src="../../js/vertical-app.js?v=3.4.0" defer></script>
 </body>
 </html>

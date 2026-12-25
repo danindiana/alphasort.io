@@ -1,0 +1,110 @@
+{
+  "routes": {
+    "home-desktop": {
+      "route": "/",
+      "viewport": "1440x900",
+      "requests": 12,
+      "third_party_requests": 0,
+      "console_or_page_errors": 0,
+      "fcp_ms": 80,
+      "load_ms": 55,
+      "encoded_bytes": 189784,
+      "overflow_px": 0,
+      "h1_count": 1,
+      "imgs_missing_alt": 0,
+      "has_skip_link": true,
+      "landmarks": {
+        "header": 1,
+        "nav": 1,
+        "main": 1,
+        "footer": 1
+      }
+    },
+    "home-mobile": {
+      "route": "/",
+      "viewport": "390x844",
+      "requests": 12,
+      "third_party_requests": 0,
+      "console_or_page_errors": 0,
+      "fcp_ms": 100,
+      "load_ms": 40,
+      "encoded_bytes": 189784,
+      "overflow_px": 0,
+      "h1_count": 1,
+      "imgs_missing_alt": 0,
+      "has_skip_link": true,
+      "landmarks": {
+        "header": 1,
+        "nav": 1,
+        "main": 1,
+        "footer": 1
+      }
+    },
+    "verification-desktop": {
+      "route": "/verification/",
+      "viewport": "1440x900",
+      "requests": 11,
+      "third_party_requests": 0,
+      "console_or_page_errors": 0,
+      "fcp_ms": 64,
+      "load_ms": 25,
+      "encoded_bytes": 179653,
+      "overflow_px": 0,
+      "h1_count": 1,
+      "imgs_missing_alt": 0,
+      "has_skip_link": true,
+      "landmarks": {
+        "header": 1,
+        "nav": 2,
+        "main": 1,
+        "footer": 1
+      }
+    },
+    "vertical-zeroghost-pre-nda": {
+      "route": "/verticals/zeroghost/",
+      "viewport": "1440x900",
+      "requests": 11,
+      "third_party_requests": 0,
+      "console_or_page_errors": 0,
+      "fcp_ms": 68,
+      "load_ms": 25,
+      "encoded_bytes": 292084,
+      "overflow_px": 0,
+      "h1_count": 1,
+      "imgs_missing_alt": 0,
+      "has_skip_link": true,
+      "landmarks": {
+        "header": 1,
+        "nav": 3,
+        "main": 1,
+        "footer": 1
+      }
+    },
+    "dataroom-locked": {
+      "route": "/verticals/",
+      "viewport": "1440x900",
+      "requests": 10,
+      "third_party_requests": 0,
+      "console_or_page_errors": 0,
+      "fcp_ms": 48,
+      "load_ms": 19,
+      "encoded_bytes": 166462,
+      "overflow_px": 0,
+      "h1_count": 1,
+      "imgs_missing_alt": 0,
+      "has_skip_link": true,
+      "landmarks": {
+        "header": 1,
+        "nav": 3,
+        "main": 1,
+        "footer": 1
+      }
+    }
+  },
+  "core_payload": {
+    "core_7_raw_bytes": 109034,
+    "core_7_gzip_bytes": 29152,
+    "all_landing_10_raw_bytes": 136064,
+    "all_landing_10_gzip_bytes": 37501
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "phase": "before",
+  "commit": "4a05a81",
+  "pages": {
+    "home-desktop": {
+      "path": "/",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "requestCount": 9,
+      "thirdPartyCount": 0,
+      "consoleErrors": [],
+      "domContentLoadedMs": 74,
+      "loadMs": 81,
+      "fcpMs": 148,
+      "encodedBytes": 162348,
+      "overflowPx": 0,
+      "imgsMissingAlt": 0,
+      "btnsMissingName": 0,
+      "landmarks": {
+        "header": 1,
+        "nav": 1,
+        "main": 1,
+        "footer": 1,
+        "h1": 1
+      }
+    },
+    "home-above-fold": {
+      "path": "/",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "requestCount": 9,
+      "thirdPartyCount": 0,
+      "consoleErrors": [],
+      "domContentLoadedMs": 30,
+      "loadMs": 31,
+      "fcpMs": 88,
+      "encodedBytes": 162348,
+      "overflowPx": 0,
+      "imgsMissingAlt": 0,
+      "btnsMissingName": 0,
+      "landmarks": {
+        "header": 1,
+        "nav": 1,
+        "main": 1,
+        "footer": 1,
+        "h1": 1
+      }
+    },
+    "home-mobile": {
+      "path": "/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "requestCount": 9,
+      "thirdPartyCount": 0,
+      "consoleErrors": [],
+      "domContentLoadedMs": 29,
+      "loadMs": 30,
+      "fcpMs": 36,
+      "encodedBytes": 162348,
+      "overflowPx": 0,
+      "imgsMissingAlt": 0,
+      "btnsMissingName": 0,
+      "landmarks": {
+        "header": 1,
+        "nav": 1,
+        "main": 1,
+        "footer": 1,
+        "h1": 1
+      }
+    },
+    "vertical-zeroghost-locked": {
+      "path": "/verticals/zeroghost/",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "requestCount": 11,
+      "thirdPartyCount": 0,
+      "consoleErrors": [],
+      "domContentLoadedMs": 26,
+      "loadMs": 27,
+      "fcpMs": 52,
+      "encodedBytes": 277590,
+      "overflowPx": 0,
+      "imgsMissingAlt": 0,
+      "btnsMissingName": 0,
+      "landmarks": {
+        "header": 1,
+        "nav": 3,
+        "main": 1,
+        "footer": 1,
+        "h1": 1
+      }
+    },
+    "dataroom-locked": {
+      "path": "/verticals/",
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "requestCount": 10,
+      "thirdPartyCount": 0,
+      "consoleErrors": [],
+      "domContentLoadedMs": 18,
+      "loadMs": 19,
+      "fcpMs": 44,
+      "encodedBytes": 154908,
+      "overflowPx": 0,
+      "imgsMissingAlt": 0,
+      "btnsMissingName": 0,
+      "landmarks": {
+        "header": 1,
+        "nav": 3,
+        "main": 1,
+        "footer": 1,
+        "h1": 1
+      }
+    }
+  }
+}

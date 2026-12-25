@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verification Center &amp; Claim Provenance Registry · alphasort</title>
+  <meta name="description" content="Public institutional verification center distinguishing measured hardware-bench results, deterministic simulations, mathematical invariants, modeled estimates, and engineering targets across alphasort's fourteen verticals." />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#05070b" />
+  <link rel="canonical" href="https://www.alphasort.com/verification/" />
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <link rel="stylesheet" href="../css/fonts.css?v=3.4.0" />
+  <link rel="stylesheet" href="../css/styles.css?v=3.4.0" />
+  <link rel="stylesheet" href="../css/vertical.css?v=3.4.0" />
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../index.html" aria-label="alphasort home">
+        <img class="brand-mark" src="../assets/img/logo-mark.svg" alt="alphasort electric neuromorphic mark" width="32" height="32" />
+        <span class="brand-name">alphasort</span>
+        <span class="brand-tag">Verification</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+        <a href="../index.html#platform">Platform</a>
+        <a href="../index.html#verticals">Verticals</a>
+        <a href="../index.html#sandbox">Public Sandbox</a>
+        <a class="is-active" href="index.html">Verification</a>
+        <a href="../verticals/">NDA Data Room</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Toggle Dark / Light Mode">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <a class="btn btn-primary btn-sm" href="../index.html#briefing">Request Briefing</a>
+        <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="v-portal-main" id="main">
+    <div class="container">
+      <nav class="v-breadcrumb" aria-label="Breadcrumb">
+        <a href="../index.html">alphasort</a>
+        <span aria-hidden="true">/</span>
+        <span class="v-crumb-cur">Verification Center</span>
+      </nav>
+
+      <section class="v-hero" aria-labelledby="vc-heading">
+        <div class="v-hero-copy">
+          <div class="v-hero-badges">
+            <span class="v-pill v-pill-accent">Public Evidence Registry</span>
+            <span class="v-pill" id="vcUpdatedAt">Registry Schema v1 · Updated 2026-12-24</span>
+          </div>
+          <h1 id="vc-heading">Verification Center &amp; Claim Provenance.</h1>
+          <p class="v-hero-sub">
+            Every quantitative statement across alphasort.com is explicitly classified below by evidence tier,
+            measurement scope, comparison baseline, and known boundary conditions — separating empirical laboratory
+            measurements from deterministic simulations, formal invariants, modeled projections, and engineering targets.
+          </p>
+        </div>
+        <div class="vc-hero-actions">
+          <button class="btn btn-primary btn-sm" id="vcDownloadBtn" type="button">Download Registry JSON</button>
+          <a class="btn btn-secondary btn-sm" href="../data/catalog.json">Catalog JSON ↗</a>
+        </div>
+      </section>
+
+      <section class="vc-disclosure-banner" aria-label="Commercial stage disclosure">
+        <span class="vc-banner-tag">Pre-Commercial Disclosure</span>
+        <p id="vcDisclosureText">
+          AlphaSort is currently operating in pre-commercial stealth (pre-revenue, 0 signed LOIs, 0 paying customers).
+          Every quantitative figure published on alphasort.com is explicitly classified below by evidence type, test scope, baseline, and limitations.
+        </p>
+      </section>
+
+      <section class="vc-section" aria-labelledby="vc-taxonomy-heading">
+        <div class="vc-section-head">
+          <p class="section-kicker">01 / Five-Tier Evidence Taxonomy</p>
+          <h2 id="vc-taxonomy-heading">How We Classify Quantitative Claims</h2>
+        </div>
+        <div class="vc-taxonomy-grid" id="vcTaxonomyGrid"></div>
+      </section>
+
+      <section class="vc-section" aria-labelledby="vc-registry-heading">
+        <div class="vc-section-head">
+          <p class="section-kicker">02 / Claim-Provenance Registry</p>
+          <h2 id="vc-registry-heading">Traceable Public Benchmarks &amp; Boundaries</h2>
+        </div>
+
+        <div class="vc-filter-panel">
+          <div class="filter-pills" id="vcClassFilters" role="group" aria-label="Filter claims by evidence class"></div>
+          <div class="vc-filter-row">
+            <div class="est-pills" id="vcFamilyFilters" role="group" aria-label="Filter claims by product family"></div>
+            <div class="filter-tools">
+              <label class="sr-only" for="vcSearch">Search verification claims</label>
+              <input class="filter-search" id="vcSearch" type="search" autocomplete="off" placeholder="Search claim ID, metric, vertical..." />
+              <div class="filter-count" id="vcClaimCount" aria-live="polite">Loading registry...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vc-claim-list" id="vcClaimList"></div>
+      </section>
+
+      <section class="vc-section" aria-labelledby="vc-security-heading">
+        <div class="vc-section-head">
+          <p class="section-kicker">03 / Security &amp; Privacy Posture</p>
+          <h2 id="vc-security-heading">NDA Vault Threat Model &amp; Disclosure Boundaries</h2>
+          <p class="v-hero-sub">
+            To ensure institutional buyers and CISOs evaluate our site security accurately, we publish the exact
+            cryptographic scope — and explicit boundaries — of our client-side NDA Vault architecture.
+          </p>
+        </div>
+
+        <div class="vc-sec-grid">
+          <article class="vc-sec-card">
+            <h3>What Client-Side AES-256-GCM Guarantees</h3>
+            <p>
+              All proprietary WebAssembly engines and detailed architectural briefs are stored exclusively as
+              authenticated AES-256-GCM ciphertexts bound to each vault via AAD. Keys are wrapped per issued token
+              using 310,000 rounds of PBKDF2-SHA256 in the browser Web Crypto API. Unauthorized visitors, crawlers,
+              and passive network observers receive zero proprietary plaintext.
+            </p>
+          </article>
+
+          <article class="vc-sec-card">
+            <h3>Explicit Static-Mode Boundaries</h3>
+            <p>
+              This is a <strong>zero-plaintext client-side encrypted vault</strong> — not a server-enforced DRM
+              or hardware-enclave system. In static hosting mode, token expiration is evaluated against the client clock, immediate
+              revocation requires removing the key slot and rotating the vault content key, and browser garbage
+              collection cannot cryptographically guarantee RAM scrubbing after decryption.
+            </p>
+          </article>
+
+          <article class="vc-sec-card">
+            <h3>Active Governance &amp; Privacy Enforcement</h3>
+            <p>
+              Every unlocked briefing carries forensic NDA-reference watermarking and operates under an executed
+              mutual NDA. Server-enforced expiry, live revocation, and audit logging are supported via our optional
+              HTTPS broker worker. Across all public pages: zero third-party scripts, zero analytics cookies,
+              strict Content-Security-Policy, and automated CI disclosure-boundary checks.
+            </p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <a class="brand" href="../index.html" aria-label="alphasort home">
+          <img class="brand-mark" src="../assets/img/logo-mark.svg" alt="alphasort electric neuromorphic mark" width="28" height="28" />
+          <span class="brand-name">alphasort</span>
+        </a>
+        <div class="footer-links">
+          <a href="../index.html#verticals">Fourteen Verticals</a>
+          <a href="../data/verification-registry.json">Registry JSON</a>
+          <a href="../data/catalog.json">Catalog JSON</a>
+          <a href="../verticals/">NDA Data Room</a>
+          <a href="../index.html#briefing">Request Briefing</a>
+        </div>
+      </div>
+      <div class="footer-legal">
+        <span>© 2026 alphasort. Operating in stealth — pre-commercial institutional disclosure.</span>
+        <span>Zero third-party scripts · Zero tracking cookies · Strict CSP · Public Verification Registry</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/ui-core.js?v=3.4.0" defer></script>
+  <script src="../js/verification-app.js?v=3.4.0" defer></script>
+</body>
+</html>

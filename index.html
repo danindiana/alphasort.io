@@ -1,901 +1,365 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>alphasort — Deterministic Infrastructure for Critical Real-Time Systems</title>
-  <meta name="description" content="alphasort develops proprietary event-driven, neuromorphic-inspired coordination infrastructure for ultra-low-latency certainty and radical facility power and heat reduction across fourteen mission-critical industries. Operating in stealth." />
-  <meta name="referrer" content="no-referrer" />
-  <meta name="theme-color" content="#05070b" />
-  <link rel="canonical" href="https://www.alphasort.com/" />
-  <meta property="og:site_name" content="alphasort" />
-  <meta property="og:locale" content="en_US" />
-  <meta property="og:title" content="alphasort — Deterministic Infrastructure · Stealth Mode" />
-  <meta property="og:description" content="Event-driven, neuromorphic-inspired coordination engineered for microsecond certainty, zero-conflict execution, and dramatic power and thermal reduction across fourteen critical verticals." />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://www.alphasort.com/" />
-  <meta property="og:image" content="https://www.alphasort.com/assets/img/og-card.jpg" />
-  <meta property="og:image:type" content="image/jpeg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="alphasort electric neuromorphic monogram and wordmark on dark obsidian grid" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="alphasort — Deterministic Infrastructure · Stealth Mode" />
-  <meta name="twitter:description" content="Deterministic, ultra-low-power coordination infrastructure across fourteen mission-critical industries. Private briefings under mutual NDA." />
-  <meta name="twitter:image" content="https://www.alphasort.com/assets/img/og-card.jpg" />
-  <meta name="twitter:image:alt" content="alphasort electric neuromorphic monogram and wordmark on dark obsidian grid" />
-  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
-  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/space-grotesk-400-latin.woff2" crossorigin />
-  <link rel="preload" as="image" href="assets/img/logo-mark.svg" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
-  <link rel="stylesheet" href="css/fonts.css?v=3.3.0" />
-  <link rel="stylesheet" href="css/styles.css?v=3.3.0" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>alphasort — Deterministic Infrastructure for Critical Real-Time Systems</title>
+<meta name="description" content="alphasort develops proprietary event-driven, neuromorphic-inspired coordination infrastructure for ultra-low-latency certainty and radical facility power and heat reduction across fourteen mission-critical industries. Operating in stealth." />
+<meta name="referrer" content="no-referrer" />
+<meta name="theme-color" content="#05070b" />
+<link rel="canonical" href="https://www.alphasort.com/" />
+<meta property="og:site_name" content="alphasort" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:title" content="alphasort — Deterministic Infrastructure · Stealth Mode" />
+<meta property="og:description" content="Event-driven coordination engineered for microsecond certainty, zero-conflict execution, and dramatic power and thermal reduction across fourteen critical verticals." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://www.alphasort.com/" />
+<meta property="og:image" content="https://www.alphasort.com/assets/img/og-card.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="alphasort electric neuromorphic monogram and wordmark on dark obsidian grid" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="alphasort — Deterministic Infrastructure · Stealth Mode" />
+<meta name="twitter:description" content="Deterministic, ultra-low-power coordination infrastructure across fourteen mission-critical industries. Private briefings under mutual NDA." />
+<meta name="twitter:image" content="https://www.alphasort.com/assets/img/og-card.jpg" />
+<meta name="twitter:image:alt" content="alphasort electric neuromorphic monogram and wordmark on dark obsidian grid" />
+<link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/space-grotesk-400-latin.woff2" crossorigin />
+<link rel="preload" as="image" href="assets/img/logo-mark.svg" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+<link rel="stylesheet" href="css/fonts.css?v=3.4.0" />
+<link rel="stylesheet" href="css/styles.css?v=3.4.0" />
 <script type="application/ld+json">
-{
-"@context": "https://schema.org",
-"@graph": [
-{
-"@type": "Organization",
-"name": "alphasort",
-"url": "https://www.alphasort.com/",
-"logo": "https://www.alphasort.com/assets/img/logo-mark.svg",
-"email": "hello@alphasort.com",
-"description": "Stealth infrastructure company engineering deterministic, event-driven coordination systems across fourteen critical real-time industries."
-},
-{
-"@type": "WebSite",
-"name": "alphasort",
-"url": "https://www.alphasort.com/"
-}
-]
-}
+{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"alphasort","url":"https://www.alphasort.com/","logo":"https://www.alphasort.com/assets/img/logo-mark.svg","email":"hello@alphasort.com","description":"Stealth infrastructure company engineering deterministic, event-driven coordination systems across fourteen critical real-time industries."},{"@type":"WebSite","name":"alphasort","url":"https://www.alphasort.com/"}]}
 </script>
 </head>
 <body id="top">
-  <canvas class="bg-canvas" id="bgCanvas" aria-hidden="true"></canvas>
-  <a class="skip-link" href="#main">Skip to main content</a>
-  <header class="site-header">
-  <progress class="scroll-progress" id="scrollProgress" value="0" max="1000" aria-hidden="true"></progress>
-  <div class="container header-inner">
-  <a class="brand" href="#top" aria-label="alphasort home">
-  <img class="brand-mark" src="assets/img/logo-mark.svg" alt="alphasort electric neuromorphic mark" width="32" height="32" />
-  <span class="brand-name">alphasort</span>
-  <span class="brand-tag">Stealth</span>
-  </a>
-  <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
-  <a href="#thesis">Thesis</a>
-  <a href="#verticals">Fourteen Verticals</a>
-  <a href="#efficiency">Power &amp; Thermal</a>
-  <a href="verticals/">NDA Data Room</a>
-  <a href="#briefing">Briefing</a>
-  </nav>
-  <div class="header-actions">
-  <button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Toggle Dark / Light Mode">
-  <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-  <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
-  <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-  <circle cx="12" cy="12" r="4"/>
-  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round"/>
-  </svg>
-  </button>
-  <a class="btn btn-primary btn-sm" href="#briefing">Request Briefing</a>
-  <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false">☰</button>
-  </div>
-  </div>
-  </header>
-  <main id="main">
-  <!-- Hero -->
-  <section class="hero" aria-labelledby="hero-heading">
-  <div class="container hero-inner">
-  <div class="eyebrow">
-  <span class="status-dot" aria-hidden="true"></span>
-  <span>Operating in Stealth · Private Briefings Under Mutual NDA</span>
-  </div>
-  <h1 id="hero-heading">
-  Deterministic Infrastructure for <span class="hero-accent">Critical Real-Time Systems.</span>
-  </h1>
-  <p class="hero-sub">
-  alphasort builds proprietary, event-driven coordination systems engineered for microsecond certainty,
-  zero-conflict execution, and dramatic facility power and heat reduction across fourteen high-consequence industries.
-  </p>
-  <div class="hero-cta">
-  <a class="btn btn-primary" href="#briefing">Request Private Briefing</a>
-  <a class="btn btn-secondary" href="#verticals">Explore Fourteen Verticals</a>
-  </div>
-  <div class="metrics-strip" role="list" aria-label="Platform outcome overview">
-  <div class="metric-cell" role="listitem">
-  <div class="metric-val">14</div>
-  <div class="metric-label">Mission-critical enterprise &amp; industrial verticals</div>
-  </div>
-  <div class="metric-cell" role="listitem">
-  <div class="metric-val">Sub-ms</div>
-  <div class="metric-label">Deterministic real-time decision coordination</div>
-  </div>
-  <div class="metric-cell" role="listitem">
-  <div class="metric-val">44%–93%</div>
-  <div class="metric-label">Facility power &amp; heat reduction vs. legacy racks*</div>
-  </div>
-  <div class="metric-cell" role="listitem">
-  <div class="metric-val">Zero</div>
-  <div class="metric-label">Tolerance for causal races or silent state conflict</div>
-  </div>
-  </div>
-  <p class="hero-footnote">*Workload-, deployment-tier-, and incumbent-baseline-dependent. Full empirical verification methodology disclosed under mutual NDA.</p>
-  <div class="trust-ribbon" role="list" aria-label="Enterprise governance and deployment posture">
-  <span class="trust-item" role="listitem">Shadow-Mode First · Zero Disruption</span>
-  <span class="trust-item" role="listitem">Air-Gapped &amp; On-Premises Sovereign</span>
-  <span class="trust-item" role="listitem">AES-256-GCM Mutual-NDA Data Room</span>
-  <span class="trust-item" role="listitem">Certified Safety-Interlock Boundary</span>
-  <span class="trust-item" role="listitem">Zero Trackers · Strict CSP</span>
-  </div>
-  </div>
-  </section>
-  <!-- Section 1: Thesis -->
-  <section class="section" id="thesis" aria-labelledby="thesis-heading">
-  <div class="container">
-  <div class="section-header">
-  <p class="section-kicker">01 / Core Mandate</p>
-  <h2 id="thesis-heading">What breaks at microsecond scale — and why legacy stacks hit a wall.</h2>
-  <p>
-  Modern trading venues, edge networks, payment rails, AI power grids, and autonomous fleets are governed by
-  brittle polling loops, race-prone concurrency, and unsustainable megawatt heat loads. We solve the coordination layer.
-  </p>
-  </div>
-  <div class="lens-bar" role="region" aria-label="Executive stakeholder perspective">
-  <div class="lens-pills" role="tablist" aria-label="Select executive role">
-  <button class="lens-btn is-active" type="button" role="tab" aria-selected="true" data-lens="cto">CTO / Chief Architect</button>
-  <button class="lens-btn" type="button" role="tab" aria-selected="false" data-lens="ciso">CISO / Risk Officer</button>
-  <button class="lens-btn" type="button" role="tab" aria-selected="false" data-lens="cfo">CFO / Infrastructure</button>
-  <button class="lens-btn" type="button" role="tab" aria-selected="false" data-lens="investor">Institutional Investor</button>
-  </div>
-  <div class="lens-panel" id="lensPanel" aria-live="polite">
-  <div class="lens-copy">
-  <strong id="lensHeadline">Deterministic sub-millisecond coordination without global locks or host-copy overhead.</strong>
-  <p id="lensBody">Drop-in shadow-mode replay validates exact ordering and tail-latency elimination against production traffic before any live cutover.</p>
-  </div>
-  <a class="btn btn-secondary btn-sm" id="lensCta" href="#verticals">Inspect 14 Verticals →</a>
-  </div>
-  </div>
-  <div class="thesis-grid">
-  <article class="thesis-card">
-  <div class="thesis-num">01 · DETERMINISM</div>
-  <h3>Conflict-Free Under Peak Load</h3>
-  <p>
-  Eliminates ordering races, tail-latency jitter cascades, and silent inconsistency in distributed real-time
-  control planes — delivering mathematically auditable execution without brittle global locks.
-  </p>
-  </article>
-  <article class="thesis-card">
-  <div class="thesis-num">02 · EFFICIENCY</div>
-  <h3>Event-Driven Power &amp; Thermal Relief</h3>
-  <p>
-  Inspired by neuromorphic sparsity, compute fires strictly on meaningful state transitions rather than burning
-  continuous watts on idle polling — slashing electricity draw, heat rejection, and cooling infrastructure.
-  </p>
-  </article>
-  <article class="thesis-card">
-  <div class="thesis-num">03 · ASSURANCE</div>
-  <h3>Built Alongside Certified Safety</h3>
-  <p>
-  Architected from day one for zero-disruption shadow-mode evaluation and production deployment strictly alongside
-  customer-certified physical safety interlocks, hardware relays, and regulatory boundaries.
-  </p>
-  </article>
-  </div>
-  </div>
-  </section>
-  <!-- Section 2: Ten Verticals -->
-  <section class="section" id="verticals" aria-labelledby="verticals-heading">
-  <div class="container">
-  <div class="section-header">
-  <p class="section-kicker">02 / Industry Portfolio</p>
-  <h2 id="verticals-heading">Fourteen Verticals. One Deterministic Foundation.</h2>
-  <p>
-  Each vertical pairs our proprietary coordination engine with domain-native operational workflows.
-  Technical architectures and evaluation benchmarks are shared exclusively under mutual NDA.
-  </p>
-  </div>
-  <div class="filter-bar">
-  <div class="filter-pills" role="group" aria-label="Filter verticals by industry">
-  <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">All 14</button>
-  <button class="filter-btn" type="button" data-filter="finance" aria-pressed="false">Finance &amp; Markets</button>
-  <button class="filter-btn" type="button" data-filter="security" aria-pressed="false">Security &amp; Comms</button>
-  <button class="filter-btn" type="button" data-filter="energy" aria-pressed="false">Energy &amp; Grid</button>
-  <button class="filter-btn" type="button" data-filter="ai" aria-pressed="false">AI &amp; Compute</button>
-  <button class="filter-btn" type="button" data-filter="autonomy" aria-pressed="false">Autonomy &amp; Mobility</button>
-  </div>
-  <div class="filter-tools">
-  <label class="sr-only" for="verticalSearch">Search fourteen verticals</label>
-  <input class="filter-search" id="verticalSearch" type="search" autocomplete="off" placeholder="Search verticals (press /)" />
-  <div class="filter-count" id="verticalCount" aria-live="polite">Showing 14 of 14 verticals</div>
-  </div>
-  </div>
-  <div class="verticals-grid" id="verticalsGrid">
-  <!-- 01: ZeroGhost -->
-  <article class="v-card" data-category="finance">
-  <div>
-  <div class="v-top">
-  <div class="v-meta">
-  <span class="v-idx">01</span>
-  <span class="v-sector">Capital Markets</span>
-  </div>
-  <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-  <path d="M3 17l6-6 4 4 8-8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M17 7h4v4" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
-  </div>
-  <h3>ZeroGhost</h3>
-  <p class="v-desc">
-  Deterministic pre-trade risk, cancel-before-fill priority, and order-book race elimination for high-speed
-  electronic trading venues and liquidity providers — without bespoke hardware engineering overhead.
-  </p>
-  </div>
-  <div class="v-footer">
-  <div class="v-tags">
-  <span class="v-tag">Cancel-Race Elimination</span>
-  <span class="v-tag">Shadow-Mode Ready</span>
-  </div>
-  <div class="v-actions">
-  <a class="v-demo-link" href="verticals/zeroghost/">NDA Demo ↗</a>
-  <button class="v-action" type="button" data-select-vertical="ZeroGhost — Capital Markets">Request Brief →</button>
-  </div>
-  </div>
-  </article>
-  <!-- 02: VetoWall -->
-  <article class="v-card" data-category="security">
-  <div>
-  <div class="v-top">
-  <div class="v-meta">
-  <span class="v-idx">02</span>
-  <span class="v-sector">Network Security</span>
-  </div>
-  <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-  <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" stroke-linejoin="round"/>
-  <path d="M9.5 12.2l1.8 1.8 3.6-3.8" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
-  </div>
-  <h3>VetoWall</h3>
-  <p class="v-desc">
-  Surgical edge-PoP anomaly detection and deterministic traffic veto that suppresses volumetric and
-  application-layer threats with zero collateral drops to legitimate VIP traffic and dramatic rack heat savings.
-  </p>
-  </div>
-  <div class="v-footer">
-  <div class="v-tags">
-  <span class="v-tag">Zero Collateral Drops</span>
-  <span class="v-tag">Fail-Open Edge Tap</span>
-  </div>
-  <div class="v-actions">
-  <a class="v-demo-link" href="verticals/vetowall/">NDA Demo ↗</a>
-  <button class="v-action" type="button" data-select-vertical="VetoWall — Network Security">Request Brief →</button>
-  </div>
-  </div>
-  </article>
-  <!-- 03: ClearCausal -->
-  <article class="v-card" data-category="finance">
-  <div>
-  <div class="v-top">
-  <div class="v-meta">
-  <span class="v-idx">03</span>
-  <span class="v-sector">Payments &amp; Settlement</span>
-  </div>
-  <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-  <rect x="3" y="5" width="18" height="14" rx="2"/>
-  <path d="M3 10h18M7 15h4" stroke-linecap="round"/>
-  </svg>
-  </div>
-  <h3>ClearCausal</h3>
-  <p class="v-desc">
-  High-throughput, conflict-proof transaction settlement and real-time double-spend prevention for instant
-  payment processors and multi-region ledgers with tamper-evident audit finality and ultra-low datacenter draw.
-  </p>
-  </div>
-  <div class="v-footer">
-  <div class="v-tags">
-  <span class="v-tag">Conflict-Free Finality</span>
-  <span class="v-tag">Auditable Ledger</span>
-  </div>
-  <div class="v-actions">
-  <a class="v-demo-link" href="verticals/clearcausal/">NDA Demo ↗</a>
-  <button class="v-action" type="button" data-select-vertical="ClearCausal — Payments &amp; Settlement">Request Brief →</button>
-  </div>
-  </div>
-  </article>
-  <!-- 04: VoltMesh -->
-  <article class="v-card" data-category="energy">
-  <div>
-  <div class="v-top">
-  <div class="v-meta">
-  <span class="v-idx">04</span>
-  <span class="v-sector">AI-Factory Power</span>
-  </div>
-  <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-  <path d="M13 2L4.5 13.5H12L11 22l8.5-11.5H12L13 2z" stroke-linejoin="round"/>
-  </svg>
-  </div>
-  <h3>VoltMesh</h3>
-  <p class="v-desc">
-  Deterministic power-bus coordination, prioritized multi-megawatt load shedding, and seamless islanding
-  supervision for hyperscale AI campuses and industrial microgrids alongside certified switchgear interlocks.
-  </p>
-  </div>
-  <div class="v-footer">
-  <div class="v-tags">
-  <span class="v-tag">Microgrid Coordination</span>
-  <span class="v-tag">Shelter Heat Cut</span>
-  </div>
-  <div class="v-actions">
-  <a class="v-demo-link" href="verticals/voltmesh/">NDA Demo ↗</a>
-  <button class="v-action" type="button" data-select-vertical="VoltMesh — AI-Factory Power">Request Brief →</button>
-  </div>
-  </div>
-  </article>
-  <!-- 05: NeuroPulse -->
-  <article class="v-card" data-category="ai">
-  <div>
-  <div class="v-top">
-  <div class="v-meta">
-  <span class="v-idx">05</span>
-  <span class="v-sector">Adaptive Edge AI</span>
-  </div>
-  <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-  <circle cx="6" cy="12" r="2.2"/>
-  <circle cx="18" cy="6" r="2.2"/>
-  <circle cx="18" cy="18" r="2.2"/>
-  <path d="M8.1 11L15.9 7M8.1 13l7.8 4" stroke-linecap="round"/>
-  </svg>
-  </div>
-  <h3>NeuroPulse</h3>
-  <p class="v-desc">
-  Continuous, event-driven online learning and neuromorphic-inspired real-time adaptation for streaming
-  scientific, industrial, and telemetry workloads at a fraction of conventional accelerator power budgets.
-  </p>
-  </div>
-  <div class="v-footer">
-  <div class="v-tags">
-  <span class="v-tag">Continuous Learning</span>
-  <span class="v-tag">Ultra-Low Wattage</span>
-  </div>
-  <div class="v-actions">
-  <a class="v-demo-link" href="verticals/neuropulse/">NDA Demo ↗</a>
-  <button class="v-action" type="button" data-select-vertical="NeuroPulse — Adaptive Edge AI">Request Brief →</button>
-  </div>
-  </div>
-  </article>
-  <!-- 06: SparseFlux -->
-  <article class="v-card" data-category="ai">
-  <div>
-  <div class="v-top">
-  <div class="v-meta">
-  <span class="v-idx">06</span>
-  <span class="v-sector">Hybrid Sparse AI</span>
-  </div>
-  <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-  <path d="M4 12h4l2.5-6 3 12 2.5-6H20" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
-  </div>
-  <h3>SparseFlux</h3>
-  <p class="v-desc">
-  Adaptive sparse inference orchestration that dynamically scales compute strictly with real-time signal
-  activity — maintaining exact numerical parity while collapsing idle rack energy and cooling demand.
-  </p>
-  </div>
-  <div class="v-footer">
-  <div class="v-tags">
-  <span class="v-tag">Activity-Scaled Compute</span>
-  <span class="v-tag">Exact Parity</span>
-  </div>
-  <div class="v-actions">
-  <a class="v-demo-link" href="verticals/sparseflux/">NDA Demo ↗</a>
-  <button class="v-action" type="button" data-select-vertical="SparseFlux — Hybrid Sparse AI">Request Brief →</button>
-  </div>
-  </div>
-  </article>
-  <!-- 07: KineticVeto -->
-  <article class="v-card" data-category="autonomy">
-  <div>
-  <div class="v-top">
-  <div class="v-meta">
-  <span class="v-idx">07</span>
-  <span class="v-sector">Autonomous Robotics</span>
-  </div>
-  <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-  <rect x="4" y="4" width="6" height="6" rx="1"/>
-  <rect x="14" y="14" width="6" height="6" rx="1"/>
-  <path d="M10 7h4a3 3 0 013 3v4M14 17h-4a3 3 0 01-3-3v-4" stroke-linecap="round"/>
-  </svg>
-  </div>
-  <h3>KineticVeto</h3>
-  <p class="v-desc">
-  High-density multi-agent spatial deconfliction and deterministic motion-boundary supervision for warehouse
-  and industrial AMR fleets — operating strictly as an efficiency layer alongside certified safety PLCs.
-  </p>
-  </div>
-  <div class="v-footer">
-  <div class="v-tags">
-  <span class="v-tag">Fleet Deconfliction</span>
-  <span class="v-tag">Advisory Coordination</span>
-  </div>
-  <div class="v-actions">
-  <a class="v-demo-link" href="verticals/kineticveto/">NDA Demo ↗</a>
-  <button class="v-action" type="button" data-select-vertical="KineticVeto — Autonomous Robotics">Request Brief →</button>
-  </div>
-  </div>
-  </article>
-  <!-- 08: FlowDeconflict -->
-  <article class="v-card" data-category="autonomy">
-  <div>
-  <div class="v-top">
-  <div class="v-meta">
-  <span class="v-idx">08</span>
-  <span class="v-sector">Mobility &amp; Logistics</span>
-  </div>
-  <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-  <circle cx="5" cy="18" r="2"/>
-  <circle cx="19" cy="6" r="2"/>
-  <path d="M7 18h5a4 4 0 004-4v-4a4 4 0 014-4h-1" stroke-linecap="round"/>
-  <path d="M5 16V8a2 2 0 012-2h6" stroke-linecap="round"/>
-  </svg>
-  </div>
-  <h3>FlowDeconflict</h3>
-  <p class="v-desc">
-  Corridor-wide signal, gate, and autonomous-lane deconfliction for private container ports, freight hubs,
-  and urban corridors — preventing spillback cascades alongside certified physical traffic controllers.
-  </p>
-  </div>
-  <div class="v-footer">
-  <div class="v-tags">
-  <span class="v-tag">Zero Spillback Cascades</span>
-  <span class="v-tag">Port &amp; Corridor Ready</span>
-  </div>
-  <div class="v-actions">
-  <a class="v-demo-link" href="verticals/flowdeconflict/">NDA Demo ↗</a>
-  <button class="v-action" type="button" data-select-vertical="FlowDeconflict — Mobility &amp; Logistics">Request Brief →</button>
-  </div>
-  </div>
-  </article>
-  <!-- 09: GridGuard -->
-  <article class="v-card" data-category="energy">
-  <div>
-  <div class="v-top">
-  <div class="v-meta">
-  <span class="v-idx">09</span>
-  <span class="v-sector">Utility Substations</span>
-  </div>
-  <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-  <path d="M12 2v20M5 7h14M7 12h10M4 17h16" stroke-linecap="round"/>
-  </svg>
-  </div>
-  <h3>GridGuard</h3>
-  <p class="v-desc">
-  Deterministic wide-area supervisory coordination and fault-isolation support for modern power substations,
-  delivering resilient low-heat intelligence engineered to complement certified primary protection relays.
-  </p>
-  </div>
-  <div class="v-footer">
-  <div class="v-tags">
-  <span class="v-tag">Supervisory Coordination</span>
-  <span class="v-tag">Low-Heat Enclosure</span>
-  </div>
-  <div class="v-actions">
-  <a class="v-demo-link" href="verticals/gridguard/">NDA Demo ↗</a>
-  <button class="v-action" type="button" data-select-vertical="GridGuard — Utility Substations">Request Brief →</button>
-  </div>
-  </div>
-  </article>
-  <!-- 10: SliceCancel -->
-  <article class="v-card" data-category="security">
-  <div>
-  <div class="v-top">
-  <div class="v-meta">
-  <span class="v-idx">10</span>
-  <span class="v-sector">5G / 6G Telecom RAN</span>
-  </div>
-  <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-  <circle cx="12" cy="12" r="2"/>
-  <path d="M8.5 8.5a5 5 0 017 0M15.5 15.5a5 5 0 01-7 0M5.5 5.5a9.2 9.2 0 0113 0M18.5 18.5a9.2 9.2 0 01-13 0" stroke-linecap="round"/>
-  </svg>
-  </div>
-  <h3>SliceCancel</h3>
-  <p class="v-desc">
-  Sub-millisecond cross-cell interference mitigation and dynamic resource-slice protection for ultra-reliable
-  low-latency wireless networks — preserving strict SLA slices while reducing baseband thermal load.
-  </p>
-  </div>
-  <div class="v-footer">
-  <div class="v-tags">
-  <span class="v-tag">Cross-Cell ICIC</span>
-  <span class="v-tag">URLLC SLA Protection</span>
-  </div>
-  <div class="v-actions">
-  <a class="v-demo-link" href="verticals/slicecancel/">NDA Demo ↗</a>
-  <button class="v-action" type="button" data-select-vertical="SliceCancel — 5G / 6G Telecom RAN">Request Brief →</button>
-  </div>
-  </div>
-  </article>
-  <!-- 11: CausalFabric -->
-  <article class="v-card" data-category="ai">
-  <div>
-  <div class="v-top">
-  <div class="v-meta">
-  <span class="v-idx">11</span>
-  <span class="v-sector">AI Cluster Fabrics</span>
-  </div>
-  <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-  <rect x="3" y="4" width="6" height="6" rx="1"/>
-  <rect x="15" y="4" width="6" height="6" rx="1"/>
-  <rect x="9" y="14" width="6" height="6" rx="1"/>
-  <path d="M9 7h6M6 10l5 4M18 10l-5 4" stroke-linecap="round"/>
-  </svg>
-  </div>
-  <h3>CausalFabric</h3>
-  <p class="v-desc">
-  Deterministic, credit-paced commodity Ethernet fabric delivering direct-to-accelerator memory placement,
-  sub-millisecond tail resilience, and zero-pause incast immunity without proprietary interconnect lock-in.
-  </p>
-  </div>
-  <div class="v-footer">
-  <div class="v-tags">
-  <span class="v-tag">Commodity Ethernet</span>
-  <span class="v-tag">Zero-Pause Fabric</span>
-  </div>
-  <div class="v-actions">
-  <a class="v-demo-link" href="verticals/causalfabric/">NDA Demo ↗</a>
-  <button class="v-action" type="button" data-select-vertical="CausalFabric — AI Cluster Fabrics">Request Brief →</button>
-  </div>
-  </div>
-  </article>
-  <!-- 12: AgentGuard -->
-  <article class="v-card" data-category="security">
-  <div>
-  <div class="v-top">
-  <div class="v-meta">
-  <span class="v-idx">12</span>
-  <span class="v-sector">Agentic AI Security</span>
-  </div>
-  <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-  <path d="M12 3l8 3.5V12c0 4.6-3.2 8-8 9.2-4.8-1.2-8-4.6-8-9.2V6.5L12 3z" stroke-linejoin="round"/>
-  <path d="M9 12h6M12 9v6" stroke-linecap="round"/>
-  </svg>
-  </div>
-  <h3>AgentGuard</h3>
-  <p class="v-desc">
-  Deterministic tool-execution gateway and wire-level safety veto for autonomous multi-agent swarms —
-  preempting hijacked actions, enforcing strict capability attenuation, and producing tamper-evident audit chains.
-  </p>
-  </div>
-  <div class="v-footer">
-  <div class="v-tags">
-  <span class="v-tag">Pre-Commit Veto</span>
-  <span class="v-tag">Tamper-Evident Audit</span>
-  </div>
-  <div class="v-actions">
-  <a class="v-demo-link" href="verticals/agentguard/">NDA Demo ↗</a>
-  <button class="v-action" type="button" data-select-vertical="AgentGuard — Agentic AI Security">Request Brief →</button>
-  </div>
-  </div>
-  </article>
-  <!-- 13: TensorLink -->
-  <article class="v-card" data-category="ai">
-  <div>
-  <div class="v-top">
-  <div class="v-meta">
-  <span class="v-idx">13</span>
-  <span class="v-sector">Multi-Agent Inference</span>
-  </div>
-  <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-  <circle cx="6" cy="12" r="3"/>
-  <circle cx="18" cy="12" r="3"/>
-  <path d="M9 12h6M13 9l3 3-3 3" stroke-linecap="round" stroke-linejoin="round"/>
-  </svg>
-  </div>
-  <h3>TensorLink</h3>
-  <p class="v-desc">
-  Zero-copy pass-by-reference working-memory transport for distributed multi-agent inference clusters —
-  eliminating bloated serialization copies and host memory bottlenecks when reasoning agents share large context caches.
-  </p>
-  </div>
-  <div class="v-footer">
-  <div class="v-tags">
-  <span class="v-tag">Pass-by-Reference</span>
-  <span class="v-tag">Zero Context Bloat</span>
-  </div>
-  <div class="v-actions">
-  <a class="v-demo-link" href="verticals/tensorlink/">NDA Demo ↗</a>
-  <button class="v-action" type="button" data-select-vertical="TensorLink — Multi-Agent Inference">Request Brief →</button>
-  </div>
-  </div>
-  </article>
-  <!-- 14: QuantumWire -->
-  <article class="v-card" data-category="security">
-  <div>
-  <div class="v-top">
-  <div class="v-meta">
-  <span class="v-idx">14</span>
-  <span class="v-sector">Post-Quantum Transport</span>
-  </div>
-  <svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-  <rect x="5" y="11" width="14" height="9" rx="2"/>
-  <path d="M8 11V8a4 4 0 018 0v3" stroke-linecap="round"/>
-  </svg>
-  </div>
-  <h3>QuantumWire</h3>
-  <p class="v-desc">
-  Quantum-resistant, sub-millisecond authenticated transport engineered for regulated financial networks,
-  critical infrastructure, and sovereign clouds — combining single-packet post-quantum setup with tamper-proof ordering.
-  </p>
-  </div>
-  <div class="v-footer">
-  <div class="v-tags">
-  <span class="v-tag">Post-Quantum Ready</span>
-  <span class="v-tag">Single-Packet Setup</span>
-  </div>
-  <div class="v-actions">
-  <a class="v-demo-link" href="verticals/quantumwire/">NDA Demo ↗</a>
-  <button class="v-action" type="button" data-select-vertical="QuantumWire — Post-Quantum Transport">Request Brief →</button>
-  </div>
-  </div>
-  </article>
-  </div>
-  </div>
-  </section>
-  <!-- Section 3: Power & Thermal Imperative -->
-  <section class="section" id="efficiency" aria-labelledby="efficiency-heading">
-  <div class="container">
-  <div class="efficiency-panel">
-  <div>
-  <p class="section-kicker">03 / Power &amp; Thermal Advantage</p>
-  <h2 id="efficiency-heading">Built for the Watt-and-Heat Ceiling.</h2>
-  <p>
-  Across datacenters, edge PoPs, trading colocation cages, and industrial control shelters, physical power
-  delivery and heat rejection have become the hard limit to scale. By eliminating wasteful continuous polling
-  and redundant coordination overhead, alphasort materially compresses both active electricity draw and cooling load.
-  </p>
-  <p class="efficiency-note">
-  Representative facility-level power and heat reduction envelopes across legacy multi-node incumbent baselines
-  (including host chassis and facility cooling overhead). Site-specific sizing and audited verification packs
-  are provided exclusively under mutual NDA.
-  </p>
-  <div class="est-box" role="region" aria-label="Representative facility savings estimator">
-  <div class="est-head">
-  <span class="est-kicker">Interactive Outcome Preview</span>
-  <div class="est-pills" role="group" aria-label="Deployment site scale">
-  <button class="est-btn" type="button" data-est-sites="1" aria-pressed="false">1 Site</button>
-  <button class="est-btn is-active" type="button" data-est-sites="5" aria-pressed="true">5 Sites</button>
-  <button class="est-btn" type="button" data-est-sites="20" aria-pressed="false">20 Sites</button>
-  <button class="est-btn" type="button" data-est-sites="50" aria-pressed="false">50 Sites</button>
-  </div>
-  </div>
-  <div class="est-metrics" aria-live="polite">
-  <div class="est-tile"><strong id="estMwh">185–310 MWh/yr</strong><span>Est. Electricity Cut</span></div>
-  <div class="est-tile"><strong id="estBtu">72K–120K BTU/hr</strong><span>Thermal Load Relief</span></div>
-  <div class="est-tile"><strong id="estCo2">71–120 tCO₂e/yr</strong><span>Annual Carbon Offset</span></div>
-  </div>
-  </div>
-  </div>
-  <div class="eff-bars" aria-label="Representative facility power and heat reduction envelopes">
-  <div>
-  <div class="eff-row-head">
-  <span class="eff-row-name">Edge Security &amp; Real-Time Settlement Pods</span>
-  <span class="eff-row-val">Up to 88%–93% cut</span>
-  </div>
-  <div class="eff-track"><div class="eff-fill eff-w-90"></div></div>
-  </div>
-  <div>
-  <div class="eff-row-head">
-  <span class="eff-row-name">Mobility Corridors &amp; Autonomous Fleet Control</span>
-  <span class="eff-row-val">Up to 72%–82% cut</span>
-  </div>
-  <div class="eff-track"><div class="eff-fill eff-w-82"></div></div>
-  </div>
-  <div>
-  <div class="eff-row-head">
-  <span class="eff-row-name">AI-Factory Microgrid &amp; Telecom Baseband Shelves</span>
-  <span class="eff-row-val">Up to 63%–73% cut</span>
-  </div>
-  <div class="eff-track"><div class="eff-fill eff-w-74"></div></div>
-  </div>
-  <div>
-  <div class="eff-row-head">
-  <span class="eff-row-name">Adaptive Edge AI &amp; Electronic Trading Infrastructure</span>
-  <span class="eff-row-val">Up to 50%–64% cut</span>
-  </div>
-  <div class="eff-track"><div class="eff-fill eff-w-62"></div></div>
-  </div>
-  </div>
-  </div>
-  </div>
-  </section>
-  <!-- Section 4: Private Briefing Intake -->
-  <section class="section" id="briefing" aria-labelledby="briefing-heading">
-  <div class="container">
-  <div class="eval-track" aria-label="Three-phase enterprise evaluation pathway">
-  <div class="eval-step">
-  <span class="eval-num">PHASE 01 · DAY 1</span>
-  <h3>Mutual NDA &amp; Encrypted Sandbox</h3>
-  <p>Authenticate into scoped WebAssembly simulators, empirical verification packs, and site-sizing models locally in your browser.</p>
-  </div>
-  <div class="eval-step">
-  <span class="eval-num">PHASE 02 · 14–90 DAYS</span>
-  <h3>Zero-Disruption Shadow Replay</h3>
-  <p>Mirror live or historical production telemetry out-of-band to quantify defect elimination, tail-latency compression, and power savings.</p>
-  </div>
-  <div class="eval-step">
-  <span class="eval-num">PHASE 03 · PRODUCTION</span>
-  <h3>Sovereign Deployment + Safety Boundary</h3>
-  <p>Deploy on-premises or air-gapped strictly alongside existing customer-certified physical relays, TAPs, and regulatory interlocks.</p>
-  </div>
-  </div>
-  </div>
-  <div class="container briefing-grid">
-  <div class="briefing-copy">
-  <p class="section-kicker">04 / Private Engagement</p>
-  <h2 id="briefing-heading">Request an NDA Briefing.</h2>
-  <p>
-  alphasort is currently operating in stealth. We engage selectively with enterprise design partners for
-  zero-disruption shadow-mode evaluations, institutional deep-tech investors, and senior systems engineers.
-  </p>
-  <div class="channel-list">
-  <a class="channel-card" href="mailto:hello@alphasort.com?subject=%5Balphasort%20NDA%20Briefing%5D%20Enterprise%20Inquiry">
-  <div>
-  <span class="channel-label">Enterprise Pilots &amp; Design Partners</span>
-  <span class="channel-email">hello@alphasort.com</span>
-  </div>
-  <span class="channel-arrow" aria-hidden="true">→</span>
-  </a>
-  <a class="channel-card" href="mailto:founders@alphasort.com?subject=%5Balphasort%20NDA%20Briefing%5D%20Investor%20%2F%20Executive%20Inquiry">
-  <div>
-  <span class="channel-label">Institutional Investors &amp; Founding Talent</span>
-  <span class="channel-email">founders@alphasort.com</span>
-  </div>
-  <span class="channel-arrow" aria-hidden="true">→</span>
-  </a>
-  </div>
-  <div class="nda-note">
-  <strong>Confidentiality &amp; Deployment Standard:</strong> All technical disclosures, empirical performance
-  verifications, and architectural walkthroughs require a mutual NDA. In safety-critical and regulated sectors,
-  alphasort operates strictly as a deterministic coordination and efficiency layer alongside customer-certified
-  physical safety interlocks.
-  </div>
-  </div>
-  <form class="briefing-form" id="briefingForm" novalidate>
-  <div class="form-grid">
-  <div class="field">
-  <label for="briefingName">Full Name</label>
-  <input id="briefingName" name="name" type="text" autocomplete="name" required placeholder="Alex Rivera" />
-  </div>
-  <div class="field">
-  <label for="briefingOrg">Organization</label>
-  <input id="briefingOrg" name="organization" type="text" autocomplete="organization" required placeholder="Enterprise / Fund" />
-  </div>
-  <div class="field">
-  <label for="briefingEmail">Work Email</label>
-  <input id="briefingEmail" name="email" type="email" autocomplete="email" required placeholder="alex@company.com" />
-  </div>
-  <div class="field">
-  <label for="briefingType">Engagement Track</label>
-  <select id="briefingType" name="inquiryType">
-  <option value="Enterprise Pilot / Design Partner">Enterprise Pilot / Design Partner</option>
-  <option value="Investor Briefing">Investor Briefing</option>
-  <option value="Engineering &amp; Research Careers">Engineering &amp; Research Careers</option>
-  <option value="Strategic Partnership">Strategic Partnership</option>
-  </select>
-  </div>
-  <div class="field field-full">
-  <label for="briefingVertical">Primary Vertical of Interest</label>
-  <select id="briefingVertical" name="vertical">
-  <option value="Multi-Vertical / Platform Overview">Multi-Vertical / Platform Overview</option>
-  <option value="ZeroGhost — Capital Markets">01 · ZeroGhost — Capital Markets</option>
-  <option value="VetoWall — Network Security">02 · VetoWall — Network Security</option>
-  <option value="ClearCausal — Payments &amp; Settlement">03 · ClearCausal — Payments &amp; Settlement</option>
-  <option value="VoltMesh — AI-Factory Power">04 · VoltMesh — AI-Factory Power</option>
-  <option value="NeuroPulse — Adaptive Edge AI">05 · NeuroPulse — Adaptive Edge AI</option>
-  <option value="SparseFlux — Hybrid Sparse AI">06 · SparseFlux — Hybrid Sparse AI</option>
-  <option value="KineticVeto — Autonomous Robotics">07 · KineticVeto — Autonomous Robotics</option>
-  <option value="FlowDeconflict — Mobility &amp; Logistics">08 · FlowDeconflict — Mobility &amp; Logistics</option>
-  <option value="GridGuard — Utility Substations">09 · GridGuard — Utility Substations</option>
-  <option value="SliceCancel — 5G / 6G Telecom RAN">10 · SliceCancel — 5G / 6G Telecom RAN</option>
-  <option value="CausalFabric — AI Cluster Fabrics">11 · CausalFabric — AI Cluster Fabrics</option>
-  <option value="AgentGuard — Agentic AI Security">12 · AgentGuard — Agentic AI Security</option>
-  <option value="TensorLink — Multi-Agent Inference">13 · TensorLink — Multi-Agent Inference</option>
-  <option value="QuantumWire — Post-Quantum Transport">14 · QuantumWire — Post-Quantum Transport</option>
-  </select>
-  </div>
-  <div class="field field-full">
-  <label for="briefingNotes">Brief Context (Optional — Do Not Include Confidential Data)</label>
-  <textarea id="briefingNotes" name="notes" rows="3" placeholder="Share your target latency, throughput, or facility power/thermal challenge..."></textarea>
-  </div>
-  </div>
-  <div class="form-actions">
-  <button class="btn btn-primary" type="submit">Prepare NDA Briefing Request</button>
-  <button class="btn btn-secondary" id="copyBriefBtn" type="button">Copy Request</button>
-  </div>
-  <div class="form-status" id="formStatus" role="status" aria-live="polite" hidden></div>
-  </form>
-  </div>
-  </section>
-  </main>
-  <footer class="site-footer">
-  <div class="container">
-  <div class="footer-grid">
-  <div class="footer-brand-col">
-  <a class="brand" href="#top" aria-label="alphasort back to top">
-  <img class="brand-mark" src="assets/img/logo-mark.svg" alt="alphasort electric neuromorphic mark" width="28" height="28" />
-  <span class="brand-name">alphasort</span>
-  </a>
-  <p class="footer-tagline">Deterministic, event-driven coordination infrastructure engineered for microsecond certainty and radical facility power relief across fourteen critical industries.</p>
-  </div>
-  <div class="footer-col">
-  <span class="footer-col-title">Platform</span>
-  <a href="#thesis">Core Mandate</a>
-  <a href="#verticals">Fourteen Verticals</a>
-  <a href="#efficiency">Power &amp; Thermal</a>
-  <a href="#briefing">Evaluation Pathway</a>
-  </div>
-  <div class="footer-col">
-  <span class="footer-col-title">Governance &amp; Access</span>
-  <a href="verticals/">Executive NDA Data Room</a>
-  <a href="#briefing">Request Mutual NDA</a>
-  <a href="mailto:hello@alphasort.com">hello@alphasort.com</a>
-  <a href="mailto:founders@alphasort.com">founders@alphasort.com</a>
-  </div>
-  </div>
-  <div class="footer-legal">
-  <span>© 2026 alphasort. All rights reserved. Operating in stealth.</span>
-  <span>Zero third-party scripts · Zero tracking cookies · Strict CSP · Client-side AES-256-GCM NDA Vaults</span>
-  </div>
-  </div>
-  </footer>
-  <!-- Collapsible Field Effects & Theme Instrument Widget -->
-  <aside class="fx-widget" aria-label="Visual field and theme controls">
-  <div class="fx-panel" id="fxPanel" hidden>
-  <div class="fx-head">
-  <span class="fx-title">Field Controls</span>
-  <button class="fx-close" id="fxCloseBtn" type="button" aria-label="Close field controls">×</button>
-  </div>
-  <div class="fx-theme-row" role="group" aria-label="Color theme">
-  <button class="fx-seg-btn is-active" id="themeDarkBtn" type="button" data-set-theme="dark" aria-pressed="true">Dark</button>
-  <button class="fx-seg-btn" id="themeLightBtn" type="button" data-set-theme="light" aria-pressed="false">Light</button>
-  </div>
-  <div class="fx-slider-group">
-  <div class="fx-control">
-  <div class="fx-control-head">
-  <label for="fxSpeedSlider">Bolt Speed</label>
-  <span class="fx-val" id="fxSpeedVal">0.7×</span>
-  </div>
-  <input id="fxSpeedSlider" type="range" min="0.2" max="2.2" step="0.05" value="0.70" />
-  </div>
-  <div class="fx-control">
-  <div class="fx-control-head">
-  <label for="fxHystSlider">Mouse Hysteresis</label>
-  <span class="fx-val" id="fxHystVal">68%</span>
-  </div>
-  <input id="fxHystSlider" type="range" min="0" max="100" step="2" value="68" />
-  </div>
-  <div class="fx-control">
-  <div class="fx-control-head">
-  <label for="fxBrightSlider">Backdrop Brightness</label>
-  <span class="fx-val" id="fxBrightVal">48%</span>
-  </div>
-  <input id="fxBrightSlider" type="range" min="0" max="100" step="2" value="48" />
-  </div>
-  </div>
-  <div class="fx-foot">
-  <button class="fx-mini-btn" id="fxPauseBtn" type="button" aria-pressed="false">Pause Field</button>
-  <button class="fx-mini-btn" id="fxResetBtn" type="button">Reset</button>
-  </div>
-  </div>
-  <button class="fx-toggle" id="fxToggleBtn" type="button" aria-expanded="false" aria-controls="fxPanel" aria-label="Open visual field and theme controls">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-  <path d="M4 7h16M4 17h16" stroke-linecap="round"/>
-  <circle cx="9" cy="7" r="2.2" fill="currentColor"/>
-  <circle cx="15" cy="17" r="2.2" fill="currentColor"/>
-  </svg>
-  <span>Field</span>
-  </button>
-  </aside>
-<script src="js/config.js?v=3.3.0" defer></script>
-<script src="js/app.js?v=3.3.0" defer></script>
+<canvas class="bg-canvas" id="bgCanvas" aria-hidden="true"></canvas>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+<progress class="scroll-progress" id="scrollProgress" value="0" max="1000" aria-hidden="true"></progress>
+<div class="container header-inner">
+<a class="brand" href="#top" aria-label="alphasort home">
+<img class="brand-mark" src="assets/img/logo-mark.svg" alt="alphasort electric neuromorphic mark" width="32" height="32" />
+<span class="brand-name">alphasort</span>
+<span class="brand-tag">Stealth</span>
+</a>
+<nav class="nav-links" id="navLinks" aria-label="Primary navigation">
+<a href="#platform">Platform</a>
+<a href="#verticals">Verticals</a>
+<a href="#sandbox">Sandbox</a>
+<a href="verification/">Verification</a>
+<a href="verticals/">NDA Data Room</a>
+</nav>
+<div class="header-actions">
+<button class="icon-btn" id="themeToggleBtn" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Toggle Dark / Light Mode">
+<svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+<svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+</button>
+<a class="btn btn-primary btn-sm" href="#briefing">Request Briefing</a>
+<button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-controls="navLinks" aria-expanded="false">☰</button>
+</div>
+</div>
+</header>
+<main id="main">
+<section class="hero" aria-labelledby="hero-heading">
+<div class="container hero-inner">
+<div class="eyebrow"><span class="status-dot" aria-hidden="true"></span><span>Pre-Commercial Stealth · Private Briefings Under Mutual NDA</span></div>
+<h1 id="hero-heading">Deterministic Infrastructure for <span class="hero-accent">Critical Real-Time Systems.</span></h1>
+<p class="hero-sub">alphasort builds proprietary, event-driven coordination systems engineered for microsecond certainty, zero-conflict execution, and dramatic facility power and heat reduction across four product families and fourteen high-consequence industries.</p>
+<div class="hero-cta">
+<a class="btn btn-primary" href="#briefing">Request Private Briefing</a>
+<a class="btn btn-secondary" href="#verticals">Explore Fourteen Verticals</a>
+<a class="btn btn-secondary" href="verification/">Verification Center</a>
+</div>
+<div class="metrics-strip" role="list" aria-label="Platform outcome overview">
+<div class="metric-cell" role="listitem"><div class="metric-val">4 / 14</div><div class="metric-label">Product families spanning 14 critical verticals</div></div>
+<div class="metric-cell" role="listitem"><div class="metric-val">Sub-ms</div><div class="metric-label">Bench-measured coordination latency (CLM-001)</div></div>
+<div class="metric-cell" role="listitem"><div class="metric-val">44%–93%</div><div class="metric-label">Modeled facility power &amp; heat cut envelope (CLM-003)*</div></div>
+<div class="metric-cell" role="listitem"><div class="metric-val">Zero</div><div class="metric-label">Causal race leaks within bounded horizon (CLM-002)</div></div>
+</div>
+<p class="hero-footnote">*Pre-commercial stealth (pre-revenue, 0 paying customers). Every quantitative figure is classified by evidence tier (Measured Bench, Simulation, Mathematical Guarantee, Modeled Estimate, Engineering Target) in the <a href="verification/">Verification Center</a>.</p>
+<div class="trust-ribbon" role="list" aria-label="Enterprise governance and deployment posture">
+<span class="trust-item" role="listitem">Shadow-Mode First · Zero Disruption</span>
+<span class="trust-item" role="listitem">Air-Gapped &amp; On-Premises Sovereign</span>
+<span class="trust-item" role="listitem">Client-Side AES-256-GCM NDA Vaults</span>
+<span class="trust-item" role="listitem">Certified Safety-Interlock Boundary</span>
+<span class="trust-item" role="listitem">Zero Trackers · Strict CSP</span>
+</div>
+</div>
+</section>
+<section class="section" id="thesis" aria-labelledby="thesis-heading">
+<div class="container">
+<div class="section-header">
+<p class="section-kicker">01 / Core Mandate</p>
+<h2 id="thesis-heading">What breaks at microsecond scale — and why legacy stacks hit a wall.</h2>
+<p>Modern trading venues, edge networks, payment rails, AI clusters, power grids, and autonomous fleets are governed by brittle polling loops, race-prone concurrency, and unsustainable megawatt heat loads. We solve the coordination layer.</p>
+</div>
+<div class="lens-bar" role="region" aria-label="Executive stakeholder perspective">
+<div class="lens-pills" role="tablist" aria-label="Select executive role">
+<button class="lens-btn is-active" type="button" role="tab" aria-selected="true" data-lens="cto">CTO / Chief Architect</button>
+<button class="lens-btn" type="button" role="tab" aria-selected="false" data-lens="ciso">CISO / Risk Officer</button>
+<button class="lens-btn" type="button" role="tab" aria-selected="false" data-lens="cfo">CFO / Infrastructure</button>
+<button class="lens-btn" type="button" role="tab" aria-selected="false" data-lens="investor">Institutional Investor</button>
+</div>
+<div class="lens-panel" id="lensPanel" aria-live="polite">
+<div class="lens-copy">
+<strong id="lensHeadline">Deterministic sub-millisecond coordination without global locks or host-copy overhead.</strong>
+<p id="lensBody">Drop-in shadow-mode replay validates exact ordering and tail-latency elimination against production traffic before any live cutover.</p>
+</div>
+<a class="btn btn-secondary btn-sm" id="lensCta" href="#platform">Inspect Platform Architecture →</a>
+</div>
+</div>
+<div class="thesis-grid">
+<article class="thesis-card"><div class="thesis-num">01 · DETERMINISM</div><h3>Conflict-Free Under Peak Load</h3><p>Eliminates ordering races, tail-latency jitter cascades, and silent inconsistency in distributed real-time control planes — delivering mathematically auditable execution without brittle global locks.</p></article>
+<article class="thesis-card"><div class="thesis-num">02 · EFFICIENCY</div><h3>Event-Driven Power &amp; Thermal Relief</h3><p>Inspired by neuromorphic sparsity, compute fires strictly on meaningful state transitions rather than burning continuous watts on idle polling — slashing electricity draw, heat rejection, and cooling load.</p></article>
+<article class="thesis-card"><div class="thesis-num">03 · ASSURANCE</div><h3>Built Alongside Certified Safety</h3><p>Architected from day one for zero-disruption shadow-mode evaluation and production deployment strictly alongside customer-certified physical safety interlocks, hardware relays, and regulatory boundaries.</p></article>
+</div>
+</div>
+</section>
+<section class="section" id="platform" aria-labelledby="platform-heading">
+<div class="container">
+<div class="section-header">
+<p class="section-kicker">02 / Platform Architecture</p>
+<h2 id="platform-heading">One Shared Deterministic Core. Four Product Families. Hard Safety Boundaries.</h2>
+<p>Rather than building fourteen disconnected point tools, alphasort separates domain-agnostic causal coordination from industry adapters — while preserving hard customer-owned physical safety interlocks at the perimeter.</p>
+</div>
+<div class="arch-stack" aria-label="Three-layer public platform architecture">
+<article class="arch-layer arch-layer-core">
+<div class="arch-tag">Layer 01 · Shared Core</div>
+<div>
+<h3>Event-Driven Deterministic Coordination Foundation</h3>
+<p>Provides bounded-horizon causal ordering, equal-timestamp safety/cancel preemption, credit-paced transport, and sparse state-transition activation without stop-the-world global locks. Proprietary silicon mappings and protocol internals are disclosed strictly under mutual NDA.</p>
+<div class="arch-pills"><span class="v-tag">Bounded Causal Horizon</span><span class="v-tag">Pre-Commit Veto Precedence</span><span class="v-tag">Event-Driven Sparsity</span><span class="v-tag">Tamper-Evident Audit</span></div>
+</div>
+</article>
+<article class="arch-layer">
+<div class="arch-tag">Layer 02 · 4 Families</div>
+<div>
+<h3>Domain-Native Product Families &amp; Fourteen Verticals</h3>
+<p>Clean-room operational adapters bind the shared coordination core to FIX/ISO-20022 feeds, optical SPAN taps, commodity Ethernet fabrics, JSON-RPC 2.0 tool gateways, synchrophasors, O-RAN schedulers, and robotics fleet controllers.</p>
+<div class="arch-pills"><span class="v-tag">01 · Financial &amp; Markets (2)</span><span class="v-tag">02 · Security &amp; Governance (3)</span><span class="v-tag">03 · AI Fabrics &amp; Compute (4)</span><span class="v-tag">04 · Energy &amp; Autonomy (5)</span></div>
+</div>
+</article>
+<article class="arch-layer arch-layer-safety">
+<div class="arch-tag">Layer 03 · Perimeter</div>
+<div>
+<h3>Customer-Certified Physical Safety &amp; Compliance Interlock</h3>
+<p>In every regulated or physical domain, alphasort runs in passive shadow replay first and operates in production strictly alongside existing exchange kill-switches, optical fail-open TAPs, FIPS 140-3 HSMs, ANSI protection relays, and SIL-3 safety PLCs.</p>
+<div class="arch-pills"><span class="v-tag">100% Customer Safety Authority</span><span class="v-tag">14–90 Day Shadow Replay</span><span class="v-tag">On-Premises / Air-Gapped</span></div>
+</div>
+</article>
+</div>
+<a class="btn btn-secondary btn-sm" href="verification/">Inspect Claim-Provenance Registry &amp; Threat Model →</a>
+</div>
+</section>
+<section class="section" id="verticals" aria-labelledby="verticals-heading">
+<div class="container">
+<div class="section-header">
+<p class="section-kicker">03 / Portfolio by Product Family</p>
+<h2 id="verticals-heading">Fourteen Verticals. Four Coherent Product Families.</h2>
+<p>Select a product family or industry filter below. Every vertical page includes a public pre-NDA technical overview, maturity designation, linked claim provenance, and an encrypted mutual-NDA WebAssembly walkthrough.</p>
+</div>
+<div class="family-grid" role="group" aria-label="Filter by product family">
+<button class="family-card" type="button" data-family-select="markets" aria-pressed="false"><span class="family-kicker">Family 01 · 2 Verticals</span><span class="family-name">Financial &amp; Market Infrastructure</span><span class="family-desc">Pre-trade cancel-before-fill ordering &amp; atomic multi-rail settlement.</span></button>
+<button class="family-card" type="button" data-family-select="security" aria-pressed="false"><span class="family-kicker">Family 02 · 3 Verticals</span><span class="family-name">Security, Transport &amp; Governance</span><span class="family-desc">Inline egress veto, agentic tool guardrails &amp; single-MTU PQC links.</span></button>
+<button class="family-card" type="button" data-family-select="compute" aria-pressed="false"><span class="family-kicker">Family 03 · 4 Verticals</span><span class="family-name">AI Fabrics &amp; Sparse Compute</span><span class="family-desc">Zero-pause Ethernet fabrics, zero-copy tensor handoff &amp; sparse AI.</span></button>
+<button class="family-card" type="button" data-family-select="physical" aria-pressed="false"><span class="family-kicker">Family 04 · 5 Verticals</span><span class="family-name">Energy, Telecom &amp; Autonomy</span><span class="family-desc">Microgrid stability, substation RAS, 5G/6G slices &amp; fleet arbitration.</span></button>
+</div>
+<div class="filter-bar">
+<div class="filter-pills" role="group" aria-label="Filter verticals by industry">
+<button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">All 14</button>
+<button class="filter-btn" type="button" data-filter="finance" aria-pressed="false">Finance &amp; Markets</button>
+<button class="filter-btn" type="button" data-filter="security" aria-pressed="false">Security &amp; Comms</button>
+<button class="filter-btn" type="button" data-filter="energy" aria-pressed="false">Energy &amp; Grid</button>
+<button class="filter-btn" type="button" data-filter="ai" aria-pressed="false">AI &amp; Compute</button>
+<button class="filter-btn" type="button" data-filter="autonomy" aria-pressed="false">Autonomy &amp; Mobility</button>
+</div>
+<div class="filter-tools">
+<label class="sr-only" for="verticalSearch">Search fourteen verticals</label>
+<input class="filter-search" id="verticalSearch" type="search" autocomplete="off" placeholder="Search verticals (press /)" />
+<div class="filter-count" id="verticalCount" aria-live="polite">Showing 14 of 14 verticals</div>
+</div>
+</div>
+<div class="verticals-grid" id="verticalsGrid">
+<article class="v-card" data-category="finance" data-family="markets"><div><div class="v-top"><div class="v-meta"><span class="v-idx">01</span><span class="v-sector">Capital Markets</span></div><svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M17 7h4v4"/></svg></div><h3>ZeroGhost</h3><div class="v-mat-row"><span class="v-maturity">Bench-Validated · Shadow-Pilot Ready</span><a class="v-claim-link" href="verification/#CLM-002">CLM-001 · CLM-002</a></div><p class="v-desc">Deterministic pre-trade risk, cancel-before-fill priority, and order-book race elimination for high-speed electronic trading venues — without bespoke hardware engineering overhead.</p></div><div class="v-footer"><div class="v-tags"><span class="v-tag">Cancel-Before-Fill</span><span class="v-tag">Shadow-Mode Ready</span></div><div class="v-actions"><a class="v-demo-link" href="verticals/zeroghost/">Brief &amp; NDA Demo ↗</a><button class="v-action" type="button" data-select-vertical="ZeroGhost — Capital Markets">Request →</button></div></div></article>
+<article class="v-card" data-category="security" data-family="security"><div><div class="v-top"><div class="v-meta"><span class="v-idx">02</span><span class="v-sector">Network Security</span></div><svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/></svg></div><h3>VetoWall</h3><div class="v-mat-row"><span class="v-maturity">Bench-Validated · Shadow-Pilot Ready</span><a class="v-claim-link" href="verification/#CLM-002">CLM-001 · CLM-003</a></div><p class="v-desc">Surgical edge-PoP anomaly detection and deterministic traffic veto suppressing volumetric and exfiltration threats with zero collateral drops and dramatic rack heat savings.</p></div><div class="v-footer"><div class="v-tags"><span class="v-tag">Zero Collateral Drops</span><span class="v-tag">Fail-Open Edge Tap</span></div><div class="v-actions"><a class="v-demo-link" href="verticals/vetowall/">Brief &amp; NDA Demo ↗</a><button class="v-action" type="button" data-select-vertical="VetoWall — Network Security">Request →</button></div></div></article>
+<article class="v-card" data-category="finance" data-family="markets"><div><div class="v-top"><div class="v-meta"><span class="v-idx">03</span><span class="v-sector">Payments &amp; Settlement</span></div><svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></div><h3>ClearCausal</h3><div class="v-mat-row"><span class="v-maturity">Bench-Validated · Shadow-Pilot Ready</span><a class="v-claim-link" href="verification/#CLM-002">CLM-002 · CLM-003</a></div><p class="v-desc">Atomic multi-rail settlement coordination and real-time double-spend prevention for instant payment processors and multi-region ledgers with tamper-evident audit finality.</p></div><div class="v-footer"><div class="v-tags"><span class="v-tag">Atomic Settlement</span><span class="v-tag">Auditable Ledger</span></div><div class="v-actions"><a class="v-demo-link" href="verticals/clearcausal/">Brief &amp; NDA Demo ↗</a><button class="v-action" type="button" data-select-vertical="ClearCausal — Payments &amp; Settlement">Request →</button></div></div></article>
+<article class="v-card" data-category="energy" data-family="physical"><div><div class="v-top"><div class="v-meta"><span class="v-idx">04</span><span class="v-sector">AI-Factory Power</span></div><svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M13 2L4.5 13.5H12L11 22l8.5-11.5H12L13 2z"/></svg></div><h3>VoltMesh</h3><div class="v-mat-row"><span class="v-maturity">Bench-Validated · Shadow-Pilot Ready</span><a class="v-claim-link" href="verification/#CLM-009">CLM-001 · CLM-009</a></div><p class="v-desc">Deterministic power-bus coordination, prioritized multi-megawatt load shedding, and behind-the-meter microgrid supervision alongside certified switchgear interlocks.</p></div><div class="v-footer"><div class="v-tags"><span class="v-tag">Microgrid Stability</span><span class="v-tag">Shelter Heat Cut</span></div><div class="v-actions"><a class="v-demo-link" href="verticals/voltmesh/">Brief &amp; NDA Demo ↗</a><button class="v-action" type="button" data-select-vertical="VoltMesh — AI-Factory Power">Request →</button></div></div></article>
+<article class="v-card" data-category="ai" data-family="compute"><div><div class="v-top"><div class="v-meta"><span class="v-idx">05</span><span class="v-sector">Adaptive Edge AI</span></div><svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8.1 11L15.9 7M8.1 13l7.8 4"/></svg></div><h3>NeuroPulse</h3><div class="v-mat-row"><span class="v-maturity">Bench-Validated · SDK Track</span><a class="v-claim-link" href="verification/#CLM-009">CLM-003 · CLM-009</a></div><p class="v-desc">Event-driven neuromorphic compute runtime for sparse, ultra-low-power edge inference and continuous telemetry adaptation at a fraction of conventional accelerator power.</p></div><div class="v-footer"><div class="v-tags"><span class="v-tag">Event-Driven AI</span><span class="v-tag">Low-Watt Edge</span></div><div class="v-actions"><a class="v-demo-link" href="verticals/neuropulse/">Brief &amp; NDA Demo ↗</a><button class="v-action" type="button" data-select-vertical="NeuroPulse — Adaptive Edge AI">Request →</button></div></div></article>
+<article class="v-card" data-category="ai" data-family="compute"><div><div class="v-top"><div class="v-meta"><span class="v-idx">06</span><span class="v-sector">Hybrid Sparse AI</span></div><svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 12h4l2.5-6 3 12 2.5-6H20"/></svg></div><h3>SparseFlux</h3><div class="v-mat-row"><span class="v-maturity">Bench-Validated · SDK Track</span><a class="v-claim-link" href="verification/#CLM-009">CLM-003 · CLM-009</a></div><p class="v-desc">Deterministic sparse routing and barrier-overhead elimination for mixture-of-experts and hybrid sparse AI architectures constrained by datacenter watt ceilings.</p></div><div class="v-footer"><div class="v-tags"><span class="v-tag">Sparse Routing</span><span class="v-tag">Exact Parity</span></div><div class="v-actions"><a class="v-demo-link" href="verticals/sparseflux/">Brief &amp; NDA Demo ↗</a><button class="v-action" type="button" data-select-vertical="SparseFlux — Hybrid Sparse AI">Request →</button></div></div></article>
+<article class="v-card" data-category="autonomy" data-family="physical"><div><div class="v-top"><div class="v-meta"><span class="v-idx">07</span><span class="v-sector">Autonomous Robotics</span></div><svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/><path d="M10 7h4a3 3 0 013 3v4M14 17h-4a3 3 0 01-3-3v-4"/></svg></div><h3>KineticVeto</h3><div class="v-mat-row"><span class="v-maturity">Bench-Validated · Advisory Track</span><a class="v-claim-link" href="verification/#CLM-010">CLM-001 · CLM-010</a></div><p class="v-desc">High-density multi-agent spatial deconfliction and forward-invariant motion supervision for industrial AMR fleets — operating strictly alongside certified SIL-3 safety PLCs.</p></div><div class="v-footer"><div class="v-tags"><span class="v-tag">Fleet Arbitration</span><span class="v-tag">Safety Interlock</span></div><div class="v-actions"><a class="v-demo-link" href="verticals/kineticveto/">Brief &amp; NDA Demo ↗</a><button class="v-action" type="button" data-select-vertical="KineticVeto — Autonomous Robotics">Request →</button></div></div></article>
+<article class="v-card" data-category="autonomy" data-family="physical"><div><div class="v-top"><div class="v-meta"><span class="v-idx">08</span><span class="v-sector">Mobility &amp; Logistics</span></div><svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h5a4 4 0 004-4v-4a4 4 0 014-4h-1"/></svg></div><h3>FlowDeconflict</h3><div class="v-mat-row"><span class="v-maturity">Bench-Validated · Corridor Track</span><a class="v-claim-link" href="verification/#CLM-001">CLM-001 · CLM-003</a></div><p class="v-desc">Corridor-wide signal, gate, and terminal deconfliction for private container ports and rail hubs — preventing spillback cascades alongside certified physical interlocks.</p></div><div class="v-footer"><div class="v-tags"><span class="v-tag">Zero Gridlock</span><span class="v-tag">Port &amp; Corridor</span></div><div class="v-actions"><a class="v-demo-link" href="verticals/flowdeconflict/">Brief &amp; NDA Demo ↗</a><button class="v-action" type="button" data-select-vertical="FlowDeconflict — Mobility &amp; Logistics">Request →</button></div></div></article>
+<article class="v-card" data-category="energy" data-family="physical"><div><div class="v-top"><div class="v-meta"><span class="v-idx">09</span><span class="v-sector">Utility Substations</span></div><svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 2v20M5 7h14M7 12h10M4 17h16"/></svg></div><h3>GridGuard</h3><div class="v-mat-row"><span class="v-maturity">Bench-Validated · Pre-Cert Track</span><a class="v-claim-link" href="verification/#CLM-014">CLM-002 · CLM-014</a></div><p class="v-desc">Sub-cycle remedial-action coordination and fault-isolation arbitration engineered to protect transmission substations alongside certified primary protection relays.</p></div><div class="v-footer"><div class="v-tags"><span class="v-tag">Substation RAS</span><span class="v-tag">Relay Boundary</span></div><div class="v-actions"><a class="v-demo-link" href="verticals/gridguard/">Brief &amp; NDA Demo ↗</a><button class="v-action" type="button" data-select-vertical="GridGuard — Utility Substations">Request →</button></div></div></article>
+<article class="v-card" data-category="security" data-family="physical"><div><div class="v-top"><div class="v-meta"><span class="v-idx">10</span><span class="v-sector">5G / 6G Telecom RAN</span></div><svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 017 0M15.5 15.5a5 5 0 01-7 0"/></svg></div><h3>SliceCancel</h3><div class="v-mat-row"><span class="v-maturity">Bench-Validated · O-RAN Track</span><a class="v-claim-link" href="verification/#CLM-014">CLM-001 · CLM-014</a></div><p class="v-desc">Sub-millisecond cross-cell interference mitigation and dynamic radio-slice protection for URLLC wireless networks while reducing baseband thermal load.</p></div><div class="v-footer"><div class="v-tags"><span class="v-tag">URLLC Assurance</span><span class="v-tag">Baseband Power</span></div><div class="v-actions"><a class="v-demo-link" href="verticals/slicecancel/">Brief &amp; NDA Demo ↗</a><button class="v-action" type="button" data-select-vertical="SliceCancel — 5G / 6G Telecom RAN">Request →</button></div></div></article>
+<article class="v-card" data-category="ai" data-family="compute"><div><div class="v-top"><div class="v-meta"><span class="v-idx">11</span><span class="v-sector">AI Cluster Fabrics</span></div><svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="4" width="6" height="6" rx="1"/><rect x="15" y="4" width="6" height="6" rx="1"/><rect x="9" y="14" width="6" height="6" rx="1"/><path d="M9 7h6M6 10l5 4M18 10l-5 4"/></svg></div><h3>CausalFabric</h3><div class="v-mat-row"><span class="v-maturity">Hardware-Bench Validated</span><a class="v-claim-link" href="verification/#CLM-004">CLM-004 · CLM-005</a></div><p class="v-desc">Credit-paced commodity Ethernet fabric delivering direct-to-accelerator zero-copy landing, sub-22 KB 128:1 incast queues, and 0-RTT erasure recovery without proprietary lock-in.</p></div><div class="v-footer"><div class="v-tags"><span class="v-tag">Direct-P2P Ethernet</span><span class="v-tag">Zero Pause Storms</span></div><div class="v-actions"><a class="v-demo-link" href="verticals/causalfabric/">Brief &amp; NDA Demo ↗</a><button class="v-action" type="button" data-select-vertical="CausalFabric — AI Cluster Fabrics">Request →</button></div></div></article>
+<article class="v-card" data-category="security" data-family="security"><div><div class="v-top"><div class="v-meta"><span class="v-idx">12</span><span class="v-sector">Agentic AI Security</span></div><svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 3l8 3.5V12c0 4.6-3.2 8-8 9.2-4.8-1.2-8-4.6-8-9.2V6.5L12 3z"/><path d="M9 12h6M12 9v6"/></svg></div><h3>AgentGuard</h3><div class="v-mat-row"><span class="v-maturity">Hardware-Bench Validated · Software-First</span><a class="v-claim-link" href="verification/#CLM-006">CLM-006 · CLM-012</a></div><p class="v-desc">Wire-level causal guardrail preemption for autonomous AI tool execution — neutralizing prompt-injection races (0/24 bench leaks), confused-deputy escalation, and spend overflows.</p></div><div class="v-footer"><div class="v-tags"><span class="v-tag">Zero Rogue Commits</span><span class="v-tag">Cryptographic Audit</span></div><div class="v-actions"><a class="v-demo-link" href="verticals/agentguard/">Brief &amp; NDA Demo ↗</a><button class="v-action" type="button" data-select-vertical="AgentGuard — Agentic AI Security">Request →</button></div></div></article>
+<article class="v-card" data-category="ai" data-family="compute"><div><div class="v-top"><div class="v-meta"><span class="v-idx">13</span><span class="v-sector">Multi-Agent Inference</span></div><svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M9 12h6M13 9l3 3-3 3"/></svg></div><h3>TensorLink</h3><div class="v-mat-row"><span class="v-maturity">Hardware-Bench Validated</span><a class="v-claim-link" href="verification/#CLM-007">CLM-007 · CLM-008</a></div><p class="v-desc">Zero-copy accelerator-memory pass-by-reference transport achieving 1,410× bench wire reduction on 256 KB tensor handoffs with constant-time authenticated digests.</p></div><div class="v-footer"><div class="v-tags"><span class="v-tag">Pass-by-Reference</span><span class="v-tag">Zero Context Bloat</span></div><div class="v-actions"><a class="v-demo-link" href="verticals/tensorlink/">Brief &amp; NDA Demo ↗</a><button class="v-action" type="button" data-select-vertical="TensorLink — Multi-Agent Inference">Request →</button></div></div></article>
+<article class="v-card" data-category="security" data-family="security"><div><div class="v-top"><div class="v-meta"><span class="v-idx">14</span><span class="v-sector">Post-Quantum Transport</span></div><svg class="v-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div><h3>QuantumWire</h3><div class="v-mat-row"><span class="v-maturity">Hardware-Bench Validated</span><a class="v-claim-link" href="verification/#CLM-013">CLM-013 · CLM-014</a></div><p class="v-desc">Single-MTU 1-RTT post-quantum authenticated transport (954 µs bench handshake) with reorder-tolerant rapid key rotation and Byzantine peer quarantine.</p></div><div class="v-footer"><div class="v-tags"><span class="v-tag">Single-MTU PQC</span><span class="v-tag">Byzantine Quarantine</span></div><div class="v-actions"><a class="v-demo-link" href="verticals/quantumwire/">Brief &amp; NDA Demo ↗</a><button class="v-action" type="button" data-select-vertical="QuantumWire — Post-Quantum Transport">Request →</button></div></div></article>
+</div>
+</div>
+</section>
+<section class="section" id="sandbox" aria-labelledby="sandbox-heading">
+<div class="container">
+<div class="section-header">
+<p class="section-kicker">04 / Public Synthetic WebAssembly Demo</p>
+<h2 id="sandbox-heading">Interactive Coordination &amp; Sparsity Sandbox (Non-Proprietary).</h2>
+<p>Runs locally in your browser via a 4.1 KB Rust <code>no_std</code> WebAssembly module using synthetic workloads only. Illustrates why arrival-order async queues leak race conflicts and burn 100% polling cycles compared against bounded-window, event-driven coordination. Zero proprietary algorithms exposed.</p>
+</div>
+<div class="sb-shell">
+<div class="sb-bar">
+<div class="sb-tabs" role="group" aria-label="Synthetic workload selection">
+<button class="est-btn is-active" type="button" data-sb-workload="0" aria-pressed="true">01 · Order/Cancel Skew</button>
+<button class="est-btn" type="button" data-sb-workload="1" aria-pressed="false">02 · Safety-Veto Preemption</button>
+<button class="est-btn" type="button" data-sb-workload="2" aria-pressed="false">03 · Sparse Duty-Cycle</button>
+</div>
+<div class="est-pills">
+<button class="btn btn-primary btn-sm" id="sbInjectBtn" type="button">Inject Conflict Burst</button>
+<button class="btn btn-secondary btn-sm" id="sbPauseBtn" type="button" aria-pressed="false">Pause</button>
+<button class="btn btn-secondary btn-sm" id="sbResetBtn" type="button">Reset</button>
+</div>
+</div>
+<canvas class="sb-canvas" id="sandboxCanvas" aria-label="Non-proprietary synthetic WebAssembly animation comparing arrival-order async queueing against bounded-window event-driven coordination"></canvas>
+<div class="sb-controls">
+<div class="fx-control"><div class="fx-control-head"><label for="sbSkewSlider">Synthetic Arrival Skew</label><span class="fx-val" id="sbSkewVal">62%</span></div><input id="sbSkewSlider" type="range" min="10" max="100" step="2" value="62" /></div>
+<div class="fx-control"><div class="fx-control-head"><label for="sbSparseSlider">Synthetic Event Sparsity</label><span class="fx-val" id="sbSparseVal">78%</span></div><input id="sbSparseSlider" type="range" min="10" max="95" step="1" value="78" /></div>
+<span class="v-tag">Educational Synthetic Model · Local WASM</span>
+</div>
+<div class="sb-kpis" aria-live="polite">
+<div class="est-tile"><strong id="sbKpiBound">0</strong><span>Bounded Race Leaks</span></div>
+<div class="est-tile"><strong id="sbKpiAsync">0</strong><span>Async Race Leaks</span></div>
+<div class="est-tile"><strong id="sbKpiSaves">0</strong><span>Conflicts Held Pre-Commit</span></div>
+<div class="est-tile"><strong id="sbKpiDuty">--</strong><span>Event-Driven vs Polling Duty</span></div>
+</div>
+<p class="sb-cap" id="sbCaption">Synthetic workload 01: Simulates skewed cancel vs. fill arrivals. Unordered queues commit stale fills; bounded horizon holds conflicts for pre-commit resolution.</p>
+</div>
+</div>
+</section>
+<section class="section" id="efficiency" aria-labelledby="efficiency-heading">
+<div class="container">
+<div class="efficiency-panel">
+<div>
+<p class="section-kicker">05 / Power &amp; Thermal Modeling</p>
+<h2 id="efficiency-heading">Built for the Watt-and-Heat Ceiling.</h2>
+<p>Across datacenters, edge PoPs, trading cages, and industrial control shelters, power delivery and heat rejection cap scale. Adjust product family, deployment scale, facility PUE, and electricity tariff below to inspect transparent modeled envelopes and export your scenario.</p>
+<div class="est-box" role="region" aria-label="Transparent power and thermal scenario calculator">
+<div class="est-head">
+<span class="est-kicker">Modeled Scenario Estimator · CLM-003</span>
+<div class="est-pills" role="group" aria-label="Product family baseline">
+<button class="est-btn" type="button" data-est-family="markets" aria-pressed="false">Markets</button>
+<button class="est-btn is-active" type="button" data-est-family="security" aria-pressed="true">Security</button>
+<button class="est-btn" type="button" data-est-family="compute" aria-pressed="false">AI Fabrics</button>
+<button class="est-btn" type="button" data-est-family="physical" aria-pressed="false">Energy/Physical</button>
+</div>
+</div>
+<div class="est-head">
+<span class="est-assump">Quick Site Scale:</span>
+<div class="est-pills" role="group" aria-label="Deployment site scale">
+<button class="est-btn" type="button" data-est-sites="1" aria-pressed="false">1 Site</button>
+<button class="est-btn is-active" type="button" data-est-sites="5" aria-pressed="true">5 Sites</button>
+<button class="est-btn" type="button" data-est-sites="20" aria-pressed="false">20 Sites</button>
+<button class="est-btn" type="button" data-est-sites="50" aria-pressed="false">50 Sites</button>
+</div>
+</div>
+<div class="est-sliders">
+<div class="fx-control"><div class="fx-control-head"><label for="estSitesSlider">Sites</label><span class="fx-val" id="estSitesVal">5 sites</span></div><input id="estSitesSlider" type="range" min="1" max="50" step="1" value="5" /></div>
+<div class="fx-control"><div class="fx-control-head"><label for="estPueSlider">Facility PUE</label><span class="fx-val" id="estPueVal">1.35</span></div><input id="estPueSlider" type="range" min="1.15" max="1.60" step="0.05" value="1.35" /></div>
+<div class="fx-control"><div class="fx-control-head"><label for="estRateSlider">Tariff ($/kWh)</label><span class="fx-val" id="estRateVal">$0.14/kWh</span></div><input id="estRateSlider" type="range" min="0.08" max="0.30" step="0.01" value="0.14" /></div>
+</div>
+<div class="est-metrics est-metrics-4" aria-live="polite">
+<div class="est-tile"><strong id="estMwh">--</strong><span>Est. Electricity Cut</span></div>
+<div class="est-tile"><strong id="estCost">--</strong><span>Est. Utility Relief</span></div>
+<div class="est-tile"><strong id="estBtu">--</strong><span>Thermal Load Relief</span></div>
+<div class="est-tile"><strong id="estCo2">--</strong><span>Annual Carbon Offset</span></div>
+</div>
+<div class="est-foot">
+<span class="est-assump">Assumptions (Modeled Estimate · CLM-003): 8,760 hr/yr continuous load · 0.386 tCO₂e/MWh US grid factor · Representative multi-node rack baseline per family. Site-specific sizing requires NDA audit.</span>
+<div class="est-exp-btns">
+<button class="btn btn-secondary btn-sm" id="estExportMd" type="button">Export .md</button>
+<button class="btn btn-secondary btn-sm" id="estExportJson" type="button">Export .json</button>
+</div>
+</div>
+</div>
+</div>
+<div class="eff-bars" aria-label="Representative facility power and heat reduction envelopes">
+<div><div class="eff-row-head"><span class="eff-row-name">Edge Security &amp; Real-Time Settlement Pods</span><span class="eff-row-val">Up to 88%–93% modeled cut</span></div><div class="eff-track"><div class="eff-fill eff-w-90"></div></div></div>
+<div><div class="eff-row-head"><span class="eff-row-name">Mobility Corridors &amp; Autonomous Fleet Control</span><span class="eff-row-val">Up to 72%–82% modeled cut</span></div><div class="eff-track"><div class="eff-fill eff-w-82"></div></div></div>
+<div><div class="eff-row-head"><span class="eff-row-name">AI-Factory Microgrid &amp; Telecom Baseband Shelves</span><span class="eff-row-val">Up to 63%–73% modeled cut</span></div><div class="eff-track"><div class="eff-fill eff-w-74"></div></div></div>
+<div><div class="eff-row-head"><span class="eff-row-name">Adaptive Edge AI &amp; Electronic Trading Infrastructure</span><span class="eff-row-val">Up to 50%–64% modeled cut</span></div><div class="eff-track"><div class="eff-fill eff-w-62"></div></div></div>
+</div>
+</div>
+</div>
+</section>
+<section class="section" id="briefing" aria-labelledby="briefing-heading">
+<div class="container">
+<div class="eval-track" aria-label="Three-phase enterprise evaluation pathway">
+<div class="eval-step"><span class="eval-num">PHASE 01 · DAY 1</span><h3>Mutual NDA &amp; Encrypted Sandbox</h3><p>Authenticate into scoped WebAssembly simulators, empirical bench logs, and site-sizing models decrypted locally in your browser.</p></div>
+<div class="eval-step"><span class="eval-num">PHASE 02 · 14–90 DAYS</span><h3>Zero-Disruption Shadow Replay</h3><p>Replay offline logs or passively mirror production traffic out-of-band to quantify defect elimination, tail latency, and power draw.</p></div>
+<div class="eval-step"><span class="eval-num">PHASE 03 · PRODUCTION</span><h3>Sovereign Deployment + Safety Boundary</h3><p>Deploy on-premises or air-gapped strictly alongside existing customer-certified physical relays, TAPs, and regulatory interlocks.</p></div>
+</div>
+</div>
+<div class="container briefing-grid">
+<div class="briefing-copy">
+<p class="section-kicker">06 / Private Engagement</p>
+<h2 id="briefing-heading">Request an NDA Briefing or Shadow Pilot.</h2>
+<p>alphasort operates in pre-commercial stealth. We engage selectively with enterprise design partners for zero-disruption shadow-mode evaluations, institutional investors, and research collaborators.</p>
+<div class="channel-list">
+<a class="channel-card" href="mailto:hello@alphasort.com?subject=%5Balphasort%20NDA%20Briefing%5D%20Enterprise%20Inquiry"><div><span class="channel-label">Enterprise Pilots &amp; Design Partners</span><span class="channel-email">hello@alphasort.com</span></div><span class="channel-arrow" aria-hidden="true">→</span></a>
+<a class="channel-card" href="mailto:founders@alphasort.com?subject=%5Balphasort%20NDA%20Briefing%5D%20Investor%20%2F%20Executive%20Inquiry"><div><span class="channel-label">Institutional Investors &amp; Founding Talent</span><span class="channel-email">founders@alphasort.com</span></div><span class="channel-arrow" aria-hidden="true">→</span></a>
+</div>
+<div class="nda-note"><strong>Confidentiality &amp; Disclosure Standard:</strong> Technical walkthroughs and empirical bench logs require a mutual NDA. Public claim classifications and security boundaries are published in the <a href="verification/">Verification Center</a>.</div>
+</div>
+<form class="briefing-form" id="briefingForm" novalidate>
+<div class="form-grid">
+<div class="field"><label for="briefingName">Full Name</label><input id="briefingName" name="name" type="text" autocomplete="name" required placeholder="Alex Rivera" /></div>
+<div class="field"><label for="briefingOrg">Organization</label><input id="briefingOrg" name="organization" type="text" autocomplete="organization" required placeholder="Enterprise / Fund" /></div>
+<div class="field"><label for="briefingEmail">Work Email</label><input id="briefingEmail" name="email" type="email" autocomplete="email" required placeholder="alex@company.com" /></div>
+<div class="field"><label for="briefingType">Engagement Track</label><select id="briefingType" name="inquiryType"><option value="Enterprise Pilot / Design Partner">Enterprise Pilot / Design Partner</option><option value="Investor Briefing">Investor Briefing</option><option value="Engineering &amp; Research Careers">Engineering &amp; Research Careers</option><option value="Strategic Partnership">Strategic Partnership</option></select></div>
+<div class="field"><label for="briefingEvalMode">Evaluation Readiness</label><select id="briefingEvalMode" name="evalMode"><option value="Offline Log Replay (Zero-Touch)">Offline Log Replay (Zero-Touch)</option><option value="Live Passive Shadow Mirroring">Live Passive Shadow Mirroring</option><option value="Institutional Technical Diligence">Institutional Technical Diligence</option><option value="Research Collaboration">Research Collaboration</option></select></div>
+<div class="field"><label for="briefingVertical">Primary Vertical of Interest</label><select id="briefingVertical" name="vertical"><option value="Multi-Vertical / Platform Overview">Multi-Vertical / Platform Overview</option><option value="ZeroGhost — Capital Markets">01 · ZeroGhost — Capital Markets</option><option value="VetoWall — Network Security">02 · VetoWall — Network Security</option><option value="ClearCausal — Payments &amp; Settlement">03 · ClearCausal — Payments &amp; Settlement</option><option value="VoltMesh — AI-Factory Power">04 · VoltMesh — AI-Factory Power</option><option value="NeuroPulse — Adaptive Edge AI">05 · NeuroPulse — Adaptive Edge AI</option><option value="SparseFlux — Hybrid Sparse AI">06 · SparseFlux — Hybrid Sparse AI</option><option value="KineticVeto — Autonomous Robotics">07 · KineticVeto — Autonomous Robotics</option><option value="FlowDeconflict — Mobility &amp; Logistics">08 · FlowDeconflict — Mobility &amp; Logistics</option><option value="GridGuard — Utility Substations">09 · GridGuard — Utility Substations</option><option value="SliceCancel — 5G / 6G Telecom RAN">10 · SliceCancel — 5G / 6G Telecom RAN</option><option value="CausalFabric — AI Cluster Fabrics">11 · CausalFabric — AI Cluster Fabrics</option><option value="AgentGuard — Agentic AI Security">12 · AgentGuard — Agentic AI Security</option><option value="TensorLink — Multi-Agent Inference">13 · TensorLink — Multi-Agent Inference</option><option value="QuantumWire — Post-Quantum Transport">14 · QuantumWire — Post-Quantum Transport</option></select></div>
+<div class="field field-full"><label for="briefingNotes">Brief Context (Optional — Do Not Include Confidential Data)</label><textarea id="briefingNotes" name="notes" rows="3" placeholder="Share your target latency, throughput, shadow-replay timeline, or facility power challenge..."></textarea></div>
+</div>
+<div class="form-actions"><button class="btn btn-primary" type="submit">Prepare NDA Briefing Request</button><button class="btn btn-secondary" id="copyBriefBtn" type="button">Copy Request</button></div>
+<div class="form-status" id="formStatus" role="status" aria-live="polite" hidden></div>
+</form>
+</div>
+</section>
+</main>
+<footer class="site-footer">
+<div class="container">
+<div class="footer-grid">
+<div class="footer-brand-col">
+<a class="brand" href="#top" aria-label="alphasort back to top"><img class="brand-mark" src="assets/img/logo-mark.svg" alt="alphasort electric neuromorphic mark" width="28" height="28" /><span class="brand-name">alphasort</span></a>
+<p class="footer-tagline">Deterministic, event-driven coordination infrastructure engineered for microsecond certainty and facility power relief across four product families and fourteen critical industries.</p>
+</div>
+<div class="footer-col"><span class="footer-col-title">Platform</span><a href="#platform">Platform Architecture</a><a href="#verticals">Fourteen Verticals</a><a href="#sandbox">Public WASM Sandbox</a><a href="#efficiency">Power &amp; Thermal</a></div>
+<div class="footer-col"><span class="footer-col-title">Verification &amp; Access</span><a href="verification/">Verification Center</a><a href="data/verification-registry.json">Claim Registry JSON</a><a href="verticals/">Executive NDA Data Room</a><a href="mailto:hello@alphasort.com">hello@alphasort.com</a></div>
+</div>
+<div class="footer-legal">
+<span>© 2026 alphasort. All rights reserved. Operating in pre-commercial stealth.</span>
+<span>Zero third-party scripts · Zero tracking cookies · Strict CSP · Client-Side AES-256-GCM NDA Vaults</span>
+</div>
+</div>
+</footer>
+<aside class="fx-widget" aria-label="Visual field and theme controls">
+<div class="fx-panel" id="fxPanel" hidden>
+<div class="fx-head"><span class="fx-title">Field Controls</span><button class="fx-close" id="fxCloseBtn" type="button" aria-label="Close field controls">×</button></div>
+<div class="fx-theme-row" role="group" aria-label="Color theme"><button class="fx-seg-btn is-active" id="themeDarkBtn" type="button" data-set-theme="dark" aria-pressed="true">Dark</button><button class="fx-seg-btn" id="themeLightBtn" type="button" data-set-theme="light" aria-pressed="false">Light</button></div>
+<div class="fx-slider-group">
+<div class="fx-control"><div class="fx-control-head"><label for="fxSpeedSlider">Bolt Speed</label><span class="fx-val" id="fxSpeedVal">0.7×</span></div><input id="fxSpeedSlider" type="range" min="0.2" max="2.2" step="0.05" value="0.70" /></div>
+<div class="fx-control"><div class="fx-control-head"><label for="fxHystSlider">Mouse Hysteresis</label><span class="fx-val" id="fxHystVal">68%</span></div><input id="fxHystSlider" type="range" min="0" max="100" step="2" value="68" /></div>
+<div class="fx-control"><div class="fx-control-head"><label for="fxBrightSlider">Backdrop Brightness</label><span class="fx-val" id="fxBrightVal">48%</span></div><input id="fxBrightSlider" type="range" min="0" max="100" step="2" value="48" /></div>
+</div>
+<div class="fx-foot"><button class="fx-mini-btn" id="fxPauseBtn" type="button" aria-pressed="false">Pause Field</button><button class="fx-mini-btn" id="fxResetBtn" type="button">Reset</button></div>
+</div>
+<button class="fx-toggle" id="fxToggleBtn" type="button" aria-expanded="false" aria-controls="fxPanel" aria-label="Open visual field and theme controls">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.2" fill="currentColor"/><circle cx="15" cy="17" r="2.2" fill="currentColor"/></svg><span>Field</span>
+</button>
+</aside>
+<script src="js/config.js?v=3.4.0" defer></script>
+<script src="js/ui-core.js?v=3.4.0" defer></script>
+<script src="js/app.js?v=3.4.0" defer></script>
+<script src="js/sandbox-app.js?v=3.4.0" defer></script>
 </body>
 </html>

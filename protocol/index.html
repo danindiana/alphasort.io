@@ -10,9 +10,9 @@
   <meta name="theme-color" content="#05070b" />
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
-  <link rel="stylesheet" href="../css/fonts.css?v=3.3.0" />
-  <link rel="stylesheet" href="../css/styles.css?v=3.3.0" />
-  <link rel="stylesheet" href="../css/vertical.css?v=3.3.0" />
+  <link rel="stylesheet" href="../css/fonts.css?v=3.4.0" />
+  <link rel="stylesheet" href="../css/styles.css?v=3.4.0" />
+  <link rel="stylesheet" href="../css/vertical.css?v=3.4.0" />
 </head>
 <body id="top" data-vertical="protocol">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -26,10 +26,10 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="../index.html#thesis">Thesis</a>
+        <a href="../index.html#platform">Platform</a>
         <a href="../index.html#verticals">Fourteen Verticals</a>
+        <a href="../verification/">Verification</a>
         <a href="../verticals/index.html">Data Room</a>
-        <a href="../index.html#briefing">Request NDA Token</a>
       </nav>
 
       <div class="header-actions">
@@ -64,12 +64,12 @@
           <h1 id="protoTitle">Protocol &amp; Agentic Harness Vault</h1>
           <p class="v-hero-sub" id="protoSubtitle">
             The interactive WebAssembly protocol engine, live agentic tool-call guardrail harness, wire-header inspector,
-            and empirical verification architecture are sealed behind a zero-knowledge mutual NDA firewall.
+            and empirical verification architecture are sealed inside a client-side AES-256-GCM mutual-NDA vault.
           </p>
         </div>
       </section>
 
-      <!-- Locked Gate: Zero-Knowledge Cryptographic NDA Firewall -->
+      <!-- Locked Gate: Zero-Plaintext Client-Side AES-256-GCM NDA Gate -->
       <section class="nda-gate-section" id="ndaGateSection" aria-labelledby="nda-gate-heading">
         <div class="nda-gate-grid">
           <div class="nda-gate-card">
@@ -100,19 +100,19 @@
 
           <aside class="nda-info-card" aria-labelledby="nda-sec-heading">
             <p class="section-kicker">Zero-Plaintext Protection</p>
-            <h2 id="nda-sec-heading">Cryptographic NDA Firewall</h2>
+            <h2 id="nda-sec-heading">Client-Side AES-256-GCM Vault</h2>
             <ul class="nda-crypto-list">
               <li>
                 <strong>Isolated 256-Bit Vault Key</strong>
-                The protocol showcase and compiled Rust WebAssembly harness are encrypted with an independent AES-256-GCM key bound via AAD.
+                The protocol showcase and compiled Rust WebAssembly harness are encrypted with an independent AES-256-GCM key bound via AAD, exposing zero plaintext to unauthorized visitors.
               </li>
               <li>
                 <strong>PBKDF2-SHA256 Key Wrapping (310,000 Rounds)</strong>
-                Unauthorized, expired, or out-of-scope tokens cannot derive the decryption key or inspect protocol internals.
+                Unauthorized or out-of-scope tokens cannot derive the key. In static mode, expiry checks the client clock and revocation requires slot removal plus key rotation; server-enforced expiry uses our optional HTTPS broker.
               </li>
               <li>
-                <strong>In-Memory WebAssembly Execution &amp; Scrubbing</strong>
-                The live transport simulator and interactive agentic gateway run strictly inside browser RAM and purge on lock.
+                <strong>In-Memory Execution &amp; Threat Model</strong>
+                Temporary buffers are cleared on lock (subject to browser garbage-collection limits), and unlocked views carry NDA-reference watermarking. See the <a href="../verification/">Verification Center</a> for full boundaries.
               </li>
             </ul>
             <p class="nda-note">
@@ -410,8 +410,8 @@
     </div>
   </footer>
 
-  <script src="../js/config.js?v=3.3.0" defer></script>
-  <script src="../js/nda-vault.js?v=3.3.0" defer></script>
-  <script src="../js/protocol-app.js?v=3.3.0" defer></script>
+  <script src="../js/config.js?v=3.4.0" defer></script>
+  <script src="../js/nda-vault.js?v=3.4.0" defer></script>
+  <script src="../js/protocol-app.js?v=3.4.0" defer></script>
 </body>
 </html>

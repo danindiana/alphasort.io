@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-24",
+  "commercial_disclosure": "AlphaSort is currently operating in pre-commercial stealth (pre-revenue, 0 signed LOIs, 0 paying customers). Every quantitative figure published on alphasort.com is explicitly classified below by evidence type, test scope, baseline, and limitations.",
+  "evidence_classes": [
+    {
+      "id": "MEASURED_BENCH",
+      "label": "Measured Bench",
+      "description": "Physically measured on AlphaSort's local laboratory hardware bench under documented configurations (full logs, scripts, and hardware details available under mutual NDA)."
+    },
+    {
+      "id": "SIMULATION",
+      "label": "Simulation",
+      "description": "Produced by deterministic discrete-event or cycle-accurate simulation harnesses using explicit workload parameters and reproducible seeds."
+    },
+    {
+      "id": "MATHEMATICAL_GUARANTEE",
+      "label": "Mathematical Guarantee",
+      "description": "Formal ordering, preemption, or cryptographic invariant holding under explicitly stated timing, failure, and threat-model assumptions."
+    },
+    {
+      "id": "MODELED_ESTIMATE",
+      "label": "Modeled Estimate",
+      "description": "Analytical facility power, thermal, carbon, or 3-year total-cost-of-ownership projection derived from measured component baselines and explicit facility parameters (PUE, electricity tariff, list pricing)."
+    },
+    {
+      "id": "ENGINEERING_TARGET",
+      "label": "Engineering Target",
+      "description": "Multi-rack scaling, next-generation hardware bring-up, or regulatory certification milestone targeted for Seed / Series A design-partner execution."
+    }
+  ],
+  "claims": [
+    {
+      "id": "CLM-001",
+      "metric": "Sub-millisecond deterministic decision coordination",
+      "evidence_class": "MEASURED_BENCH",
+      "family": "markets",
+      "scope": "Measured host-to-accelerator and host-stack coordination round-trip latencies on local laboratory bench; full wire-to-wire production rack latency depends on customer NIC, switch, and topology.",
+      "baseline": "Compared against multi-node polling software stacks and unordered TCP/HTTP request paths.",
+      "limitations": "Laboratory bench results do not substitute for site-specific shadow-mode measurement on customer infrastructure.",
+      "verticals": ["zeroghost", "vetowall", "clearcausal", "voltmesh", "kineticveto", "flowdeconflict", "gridguard", "slicecancel"]
+    },
+    {
+      "id": "CLM-002",
+      "metric": "0% ghost executions / causal race leaks within bounded skew horizon",
+      "evidence_class": "MATHEMATICAL_GUARANTEE",
+      "family": "markets",
+      "scope": "Holds when incoming event streams adhere to bounded synchronization skew and authorized safety peers participate in the causal horizon; verified across 5,000 randomized causal oracle trials and 24/24 live bench race scenarios.",
+      "baseline": "Compared against arrival-order asynchronous queues without equal-timestamp veto preemption.",
+      "limitations": "Cannot prevent conflicts arising outside the monitored causal perimeter or beyond customer physical interlock limits.",
+      "verticals": ["zeroghost", "vetowall", "clearcausal", "gridguard"]
+    },
+    {
+      "id": "CLM-003",
+      "metric": "44%–93% facility power & heat reduction envelope",
+      "evidence_class": "MODELED_ESTIMATE",
+      "family": "physical",
+      "scope": "Representative site-level power and BTU/hr cooling envelope combining measured laboratory power draw, host chassis overhead, and facility PUE against incumbent multi-node server, accelerator, or bespoke hardware baselines.",
+      "baseline": "Legacy 4x–8x server pods, multi-GPU inference nodes, or bespoke hardware appliances per vertical.",
+      "limitations": "Highly dependent on workload sparsity, deployment tier, local PUE, and incumbent baseline; requires site-specific NDA sizing.",
+      "verticals": ["zeroghost", "vetowall", "clearcausal", "voltmesh", "neuropulse", "sparseflux", "kineticveto", "flowdeconflict", "gridguard", "slicecancel"]
+    },
+    {
+      "id": "CLM-004",
+      "metric": "Direct 64-bit peer-to-peer landing with 0 host memory copies and 0 bus AER errors",
+      "evidence_class": "MEASURED_BENCH",
+      "family": "compute",
+      "scope": "Measured on local 10GbE laboratory bench (959.0 Mbps memory target / 814.3 Mbps local core target) with automatic chipset topology safety guard returning EOPNOTSUPP on unsupported downstream bridges.",
+      "baseline": "Compared against naive uncached readback path (72.5× burst improvement) and conventional NIC-to-host-DDR5-to-accelerator copies.",
+      "limitations": "Measured at 10GbE single-host bench scale; 100G/400G multi-rack fabric throughput is an Engineering Target.",
+      "verticals": ["causalfabric", "tensorlink"]
+    },
+    {
+      "id": "CLM-005",
+      "metric": "< 22 KB switch queue depth under 128:1 incast with 0 priority pause frames & 1.23 ms p99.9 under 1% loss",
+      "evidence_class": "SIMULATION",
+      "family": "compute",
+      "scope": "Discrete-event 128:1 incast and packet-loss simulation comparing receiver-credit backpressure + 0-RTT dual-erasure forward recovery against TCP and QUIC baselines.",
+      "baseline": "Simulated against standard congestion control (~3,062 KB TCP / ~2,691 KB QUIC queue; 5.00 ms TCP / 2.35 ms QUIC p99.9).",
+      "limitations": "Multi-rack physical switch validation at 100G/400G is scheduled for Seed design-partner lab bring-up.",
+      "verticals": ["causalfabric"]
+    },
+    {
+      "id": "CLM-006",
+      "metric": "0/24 live prompt-injection rogue tool commits & 100% confused-deputy / replay / budget-race rejection",
+      "evidence_class": "MEASURED_BENCH",
+      "family": "security",
+      "scope": "Physically validated across 24 live race iterations on laboratory hardware bench plus 12/12 gateway self-tests and 7/7 live stdio JSON-RPC 2.0 end-to-end tests.",
+      "baseline": "Compared against unordered Streamable HTTP tool dispatch (24/24 rogue commits executed before async critic completion).",
+      "limitations": "Deterministic execution guardrail; semantic prompt-injection detection accuracy still depends on the configured parallel safety critic.",
+      "verticals": ["agentguard"]
+    },
+    {
+      "id": "CLM-007",
+      "metric": "1,410× wire traffic reduction on 256 KB tensor handoffs (349,642 B → 248 B) with 24/24 verified digests",
+      "evidence_class": "MEASURED_BENCH",
+      "family": "compute",
+      "scope": "Measured on laboratory hardware bench comparing Base64+JSON HTTP payload framing against a 40-byte authenticated pass-by-reference descriptor inside a 248 B wire frame; 1 MB scaling (5,638×) is analytic from fixed descriptor size.",
+      "baseline": "Stock JSON-RPC over HTTP with Base64-encoded binary payloads.",
+      "limitations": "Requires shared peer-to-peer or fabric reachability between producer and consumer nodes; full inference-engine allocator hooks are a Wave 1B engineering milestone.",
+      "verticals": ["tensorlink"]
+    },
+    {
+      "id": "CLM-008",
+      "metric": "100,000+ sanitizer fuzz iterations, 5,000 randomized causal oracles, 51/51 audit findings resolved",
+      "evidence_class": "MEASURED_BENCH",
+      "family": "security",
+      "scope": "Executed in continuous integration with AddressSanitizer + UndefinedBehaviorSanitizer (-Wall -Wextra -Werror) covering frame mutation, truncation, replay, delegation spoofing, and audit-chain rollover.",
+      "baseline": "Internal two-round adversarial security audit rubric.",
+      "limitations": "Internal adversarial audits do not substitute for independent third-party penetration testing or formal certification.",
+      "verticals": ["causalfabric", "agentguard", "tensorlink", "quantumwire"]
+    },
+    {
+      "id": "CLM-009",
+      "metric": "> 90% sparse synchronization-message reduction vs continuous barrier polling",
+      "evidence_class": "SIMULATION",
+      "family": "compute",
+      "scope": "Measured in cycle-accurate interconnect simulation and event-driven workload traces across sparse activation regimes.",
+      "baseline": "Dense all-to-all barrier synchronization at fixed polling intervals.",
+      "limitations": "Actual reduction scales with workload sparsity; dense uniform workloads experience lower control-plane savings.",
+      "verticals": ["neuropulse", "sparseflux", "voltmesh"]
+    },
+    {
+      "id": "CLM-010",
+      "metric": "Forward-invariant safety barrier projection (h(x) >= 0) with 0 simulated deadlocks",
+      "evidence_class": "SIMULATION",
+      "family": "physical",
+      "scope": "Verified across deterministic multi-agent discrete-event simulations with dynamic obstacle intrusions.",
+      "baseline": "Fixed-interval polling trajectory controllers without real-time barrier projection.",
+      "limitations": "Advisory supervision only; physical safety remains enforced by certified SIL-3 PLCs and hardwired E-stops.",
+      "verticals": ["kineticveto"]
+    },
+    {
+      "id": "CLM-011",
+      "metric": "Up to 66% lower 3-year 64-node AI fabric TCO vs proprietary high-speed interconnects",
+      "evidence_class": "MODELED_ESTIMATE",
+      "family": "compute",
+      "scope": "Analytical 3-year TCO model using 2025–2026 published market hardware/switch/optics list pricing comparing commodity Ethernet + AlphaSort software against proprietary fabric stacks.",
+      "baseline": "64-node proprietary lossless cluster fabric benchmarks.",
+      "limitations": "Subject to enterprise vendor discounting, optics selection, and rack power tariffs.",
+      "verticals": ["causalfabric"]
+    },
+    {
+      "id": "CLM-012",
+      "metric": "Up to 62% lower 3-year enterprise agentic guardrail TCO (software-first deployment)",
+      "evidence_class": "MODELED_ESTIMATE",
+      "family": "security",
+      "scope": "3-year TCO model comparing software-first gateway licensing on existing Kubernetes/Linux hosts against dedicated inline GPU guardrail inference clusters.",
+      "baseline": "Inline dedicated GPU safety-judge cluster architecture.",
+      "limitations": "Assumes parallel safety-critic sizing matched to customer tool-call concurrency.",
+      "verticals": ["agentguard"]
+    },
+    {
+      "id": "CLM-013",
+      "metric": "Single-MTU 1-RTT post-quantum handshake (954 µs, 1,192 B) & 14 µs encrypted p99 vs 19 µs cleartext TCP",
+      "evidence_class": "MEASURED_BENCH",
+      "family": "security",
+      "scope": "Measured on local Linux host loopback alongside 300/300 reorder-tolerant rapid session key rotations and constant-time implicit rejection testing.",
+      "baseline": "Unencrypted Linux TCP_NODELAY loopback (19 µs p99) and multi-MTU fragmented post-quantum handshakes.",
+      "limitations": "Wide-area internet RTT adds physical propagation delay; FIPS 140-3 cryptographic module certification is a future milestone.",
+      "verticals": ["quantumwire"]
+    },
+    {
+      "id": "CLM-014",
+      "metric": "100G/400G multi-rack hardware bring-up & regulated industry certifications (NERC CIP / FIPS 140-3 / SIL-3 ecosystem)",
+      "evidence_class": "ENGINEERING_TARGET",
+      "family": "physical",
+      "scope": "Targeted Seed / Series A engineering and customer-qualification milestones built upon currently verified bench prototypes.",
+      "baseline": "Current single-host 10GbE and dual-card laboratory bench baseline.",
+      "limitations": "Not yet completed or certified; disclosed transparently for institutional diligence.",
+      "verticals": ["causalfabric", "gridguard", "slicecancel", "quantumwire"]
+    }
+  ]
+}

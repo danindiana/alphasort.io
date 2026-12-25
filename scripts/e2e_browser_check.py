@@ -70,7 +70,14 @@ def run_e2e() -> int:
             console_errs: list[str] = []
             page_errs: list[str] = []
             failed_reqs: list[str] = []
+            third_party_reqs: list[str] = []
 
+            page.on(
+                "request",
+                lambda req: third_party_reqs.append(req.url)
+                if not req.url.startswith((f"{base}/", "blob:", "data:"))
+                else None,
+            )
             page.on(
                 "console",
                 lambda msg: console_errs.append(f"[{msg.type}] {msg.text}")
@@ -95,12 +102,23 @@ def run_e2e() -> int:
                 if failed_reqs:
                     errors.append(f"{label}: failed requests: {failed_reqs}")
                     failed_reqs.clear()
+                if third_party_reqs:
+                    errors.append(f"{label}: third-party requests forbidden: {third_party_reqs}")
+                    third_party_reqs.clear()
 
-            # 1. Landing page: WASM field canvas, theme toggle, field controls, vertical filters
+            # 1. Landing page: WASM field + synthetic sandbox, theme toggle, product families, calculator
             page.goto(f"{base}/", wait_until="networkidle")
             page.wait_for_timeout(450)
             if not canvas_has_pixels(page, "#bgCanvas"):
                 errors.append("landing: #bgCanvas rendered blank")
+            if not canvas_has_pixels(page, "#sandboxCanvas"):
+                errors.append("landing: #sandboxCanvas rendered blank")
+
+            page.click('button[data-sb-workload="1"]')
+            page.click("#sbInjectBtn")
+            page.wait_for_timeout(200)
+            if page.locator("#sbKpiBound").inner_text().strip() != "0":
+                errors.append("landing: synthetic sandbox bounded race count should stay 0")
 
             page.click("#themeToggleBtn")
             if page.get_attribute("html", "data-theme") != "light":
@@ -119,15 +137,24 @@ def run_e2e() -> int:
                 errors.append("landing: executive role lens failed to switch to CISO view")
             page.click('button[data-lens="cto"]')
 
+            page.click('button[data-family-select="markets"]')
+            fam_cnt = page.locator("#verticalCount").inner_text()
+            if "2 of 14" not in fam_cnt:
+                errors.append(f"landing: unexpected markets family count: {fam_cnt!r}")
+            page.click('button[data-family-select="markets"]')
+
             page.fill("#verticalSearch", "Quantum")
             s_cnt = page.locator("#verticalCount").inner_text()
             if "1 of 14" not in s_cnt:
                 errors.append(f"landing: unexpected vertical search count: {s_cnt!r}")
             page.fill("#verticalSearch", "")
 
+            before_mwh = page.locator("#estMwh").inner_text()
             page.click('button[data-est-sites="20"]')
-            if "740" not in page.locator("#estMwh").inner_text():
-                errors.append("landing: facility outcome estimator failed to update for 20 sites")
+            after_mwh = page.locator("#estMwh").inner_text()
+            if after_mwh == before_mwh or "MWh/yr" not in after_mwh:
+                errors.append(f"landing: facility outcome estimator failed to update ({before_mwh!r} -> {after_mwh!r})")
+            page.click('button[data-est-family="markets"]')
             page.click('button[data-est-sites="5"]')
 
             page.click('button[data-filter="finance"]')
@@ -137,8 +164,26 @@ def run_e2e() -> int:
             page.click('button[data-filter="all"]')
             assert_clean("landing")
 
-            # Mobile viewport overflow check
+            # 1b. Public Verification Center (/verification/)
+            page.goto(f"{base}/verification/", wait_until="networkidle")
+            page.wait_for_selector(".vc-claim-card", timeout=6000)
+            vc_cnt = page.locator(".vc-claim-card").count()
+            if vc_cnt < 14:
+                errors.append(f"verification: expected 14 claim cards, got {vc_cnt}")
+            page.click('button[data-vc-class="MEASURED_BENCH"]')
+            bench_cnt = page.locator(".vc-claim-card").count()
+            if bench_cnt < 1 or bench_cnt >= vc_cnt:
+                errors.append(f"verification: MEASURED_BENCH filter returned unexpected count {bench_cnt}")
+            page.click('button[data-vc-class="ALL"]')
+            assert_clean("verification")
+
+            # Mobile viewport overflow check on landing + verification
             page.set_viewport_size({"width": 390, "height": 844})
+            page.wait_for_timeout(150)
+            v_overflow = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+            if v_overflow > 4:
+                errors.append(f"verification mobile (390px): horizontal overflow of {v_overflow}px")
+            page.goto(f"{base}/", wait_until="networkidle")
             page.wait_for_timeout(150)
             overflow = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
             if overflow > 4:
@@ -164,9 +209,11 @@ def run_e2e() -> int:
                     errors.append(f"{sc_slug}: workbench became visible on bogus token!")
                 assert_clean(f"{sc_slug}-locked")
 
-            # 3. Representative NDA vertical pages locked gate + invalid token rejection
+            # 3. Representative NDA vertical pages: pre-NDA overview visible + locked gate + invalid token rejection
             for slug in ("zeroghost", "vetowall", "neuropulse", "slicecancel", "causalfabric", "agentguard", "tensorlink", "quantumwire"):
                 page.goto(f"{base}/verticals/{slug}/", wait_until="networkidle")
+                if not page.locator(".pre-nda-overview").is_visible():
+                    errors.append(f"{slug}: pre-NDA public technical overview not visible")
                 page.fill("#ndaTokenInput", "AS-NDA-0000-0000-0000-0000-0000-0000")
                 page.click("#ndaUnlockBtn")
                 page.wait_for_selector("#ndaGateStatus.is-error", timeout=8000)

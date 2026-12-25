@@ -10,9 +10,9 @@
   <meta name="theme-color" content="#05070b" />
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
-  <link rel="stylesheet" href="../css/fonts.css?v=3.3.0" />
-  <link rel="stylesheet" href="../css/styles.css?v=3.3.0" />
-  <link rel="stylesheet" href="../css/vertical.css?v=3.3.0" />
+  <link rel="stylesheet" href="../css/fonts.css?v=3.4.0" />
+  <link rel="stylesheet" href="../css/styles.css?v=3.4.0" />
+  <link rel="stylesheet" href="../css/vertical.css?v=3.4.0" />
 </head>
 <body id="top" data-vertical="gateway">
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -26,10 +26,10 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="../index.html#thesis">Thesis</a>
+        <a href="../index.html#platform">Platform</a>
         <a href="../index.html#verticals">Fourteen Verticals</a>
+        <a href="../verification/">Verification</a>
         <a href="../verticals/index.html">Data Room</a>
-        <a href="../index.html#briefing">Request NDA Token</a>
       </nav>
 
       <div class="header-actions">
@@ -63,7 +63,7 @@
           </div>
           <h1 id="protoTitle">Deterministic Tool Gateway Vault</h1>
           <p class="v-hero-sub" id="protoSubtitle">
-            The interactive JSON-RPC 2.0 WebAssembly gateway, zero-copy tensor descriptor inspector, and plug-and-play client integration configs are sealed behind a zero-knowledge mutual NDA firewall.
+            The interactive JSON-RPC 2.0 WebAssembly gateway, zero-copy tensor descriptor inspector, and plug-and-play client integration configs are sealed inside a client-side AES-256-GCM mutual-NDA vault.
           </p>
         </div>
       </section>
@@ -96,15 +96,15 @@
 
           <aside class="nda-info-card" aria-labelledby="nda-sec-heading">
             <p class="section-kicker">Zero-Plaintext Protection</p>
-            <h2 id="nda-sec-heading">Isolated Cryptographic Vault</h2>
+            <h2 id="nda-sec-heading">Client-Side AES-256-GCM Vault</h2>
             <ul class="nda-crypto-list">
               <li>
                 <strong>Independent 256-Bit Vault Key</strong>
                 Encrypted per showcase with AES-256-GCM AAD binding so unauthorized or out-of-scope tokens cannot decrypt gateway internals.
               </li>
               <li>
-                <strong>In-Memory Rust WebAssembly Execution</strong>
-                Live JSON-RPC 2.0 dispatch and descriptor inspection run strictly in browser RAM and purge on session lock.
+                <strong>In-Memory Execution &amp; Boundaries</strong>
+                Live JSON-RPC 2.0 dispatch runs in browser RAM and clears temporary buffers on lock (subject to browser GC limits); static-mode expiry uses the client clock. See the <a href="../verification/">Verification Center</a> for full threat-model documentation.
               </li>
             </ul>
           </aside>
@@ -354,8 +354,8 @@
     </div>
   </footer>
 
-  <script src="../js/config.js?v=3.3.0" defer></script>
-  <script src="../js/nda-vault.js?v=3.3.0" defer></script>
-  <script src="../js/protocol-app.js?v=3.3.0" defer></script>
+  <script src="../js/config.js?v=3.4.0" defer></script>
+  <script src="../js/nda-vault.js?v=3.4.0" defer></script>
+  <script src="../js/protocol-app.js?v=3.4.0" defer></script>
 </body>
 </html>

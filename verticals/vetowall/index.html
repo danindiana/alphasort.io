@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VetoWall (Network Security) — NDA Interactive Walkthrough · alphasort</title>
-  <meta name="description" content="NDA-authorized WebAssembly architecture walkthrough for alphasort VetoWall (Network Security). Access requires a valid mutual NDA token." />
+  <title>VetoWall (Network Security) — Technical Overview &amp; NDA Walkthrough · alphasort</title>
+  <meta name="description" content="Public pre-NDA technical overview and NDA-authorized WebAssembly walkthrough for alphasort VetoWall (Network Security)." />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="referrer" content="no-referrer" />
   <meta name="theme-color" content="#05070b" />
   <link rel="icon" type="image/svg+xml" href="../../assets/img/favicon.svg" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src &#x27;self&#x27;; object-src 'none'; base-uri 'self'; form-action 'self';" />
-  <link rel="stylesheet" href="../../css/fonts.css?v=3.3.0" />
-  <link rel="stylesheet" href="../../css/styles.css?v=3.3.0" />
-  <link rel="stylesheet" href="../../css/vertical.css?v=3.3.0" />
+  <link rel="stylesheet" href="../../css/fonts.css?v=3.4.0" />
+  <link rel="stylesheet" href="../../css/styles.css?v=3.4.0" />
+  <link rel="stylesheet" href="../../css/vertical.css?v=3.4.0" />
 </head>
 <body id="top" data-vertical="vetowall" data-vertical-idx="02">
   <canvas class="bg-canvas" id="bgCanvas" aria-hidden="true"></canvas>
@@ -27,9 +27,9 @@
       </a>
 
       <nav class="nav-links" id="navLinks" aria-label="Primary navigation">
-        <a href="../../index.html#thesis">Thesis</a>
+        <a href="../../index.html#platform">Platform</a>
         <a href="../../index.html#verticals">All 14 Verticals</a>
-        <a href="../../index.html#efficiency">Power &amp; Thermal</a>
+        <a href="../../verification/">Verification</a>
         <a href="../../index.html#briefing">Request NDA Token</a>
       </nav>
 
@@ -63,18 +63,65 @@
         <div class="v-hero-copy">
           <div class="v-hero-badges">
             <span class="v-pill v-pill-accent">Vertical 02 / 14 · Network Security</span>
+            <span class="v-pill">Security, Transport &amp; Agentic Governance</span>
             <span class="v-pill v-pill-lock" id="ndaStatusPill">NDA Token Required</span>
           </div>
           <h1 id="v-heading">VetoWall</h1>
-          <p class="v-hero-sub">Surgical edge-PoP anomaly detection and deterministic traffic veto that suppresses volumetric and application-layer threats with zero collateral drops to legitimate VIP traffic and dramatic rack heat savings.</p>
+          <p class="v-hero-sub">Inline wire-speed threat preemption and deterministic security inspection that eliminates egress race windows while collapsing datacenter security rack footprint and heat loads.</p>
         </div>
         <div class="v-tags" aria-label="Vertical highlights">
-          <span class="v-tag">Zero Collateral Drops</span>
-          <span class="v-tag">Fail-Open Edge Tap</span>
+          <span class="v-tag">Zero-Leak Preemption</span>
+          <span class="v-tag">Edge Efficiency</span>
         </div>
       </section>
 
-      <!-- Locked State: Zero-Knowledge Cryptographic NDA Gate -->
+      <!-- Public Pre-NDA Technical Overview (Non-Confidential) -->
+      <section class="pre-nda-overview" aria-labelledby="pre-nda-heading">
+        <div class="pre-nda-head">
+          <div>
+            <p class="section-kicker">Public Pre-NDA Technical Brief</p>
+            <h2 id="pre-nda-heading">Operational Scope, Safety Boundary &amp; Evaluation Track</h2>
+          </div>
+          <span class="v-pill v-pill-accent">Bench-Validated · Shadow-Pilot Ready</span>
+        </div>
+
+        <div class="pre-nda-grid">
+          <article class="pre-nda-item">
+            <h3>01 · Operational Problem</h3>
+            <p>Conventional multi-core intrusion detection racks drop packets or fall behind under burst traffic, allowing exfiltration or lateral-movement frames to exit before inspection finishes.</p>
+          </article>
+          <article class="pre-nda-item">
+            <h3>02 · Coordination Approach</h3>
+            <p>Coordinates stateful inspection signals with pre-egress veto precedence so high-confidence block decisions preempt egress frames deterministically while suppressing idle polling power.</p>
+          </article>
+          <article class="pre-nda-item">
+            <h3>03 · Integration Architecture</h3>
+            <p>Connects via passive optical SPAN/TAP mirroring during shadow evaluation and pairs with hardware optical fail-open bypass switches in inline staging.</p>
+          </article>
+          <article class="pre-nda-item">
+            <h3>04 · Certified Safety Interlock</h3>
+            <p>Hardware optical fail-open TAP retains 100% physical link-continuity authority; SIEM/SOAR retains enterprise policy governance.</p>
+          </article>
+          <article class="pre-nda-item">
+            <h3>05 · Evaluation Methodology</h3>
+            <p>Passive SPAN traffic replay measuring false-negative race elimination, tail latency, and rack power draw.</p>
+          </article>
+          <article class="pre-nda-item">
+            <h3>06 · Disclosure Boundary</h3>
+            <p>Pre-commercial stealth posture. Full hardware mappings, empirical bench logs, site-sizing models, and interactive Rust WebAssembly simulations unlock below under mutual NDA.</p>
+          </article>
+        </div>
+
+        <div class="pre-nda-claims">
+          <div class="pre-nda-claim-pills">
+            <span class="vc-links-lbl">Linked Verification Claims:</span>
+            <a class="v-switch-pill" href="../../verification/#CLM-001">CLM-001</a> <a class="v-switch-pill" href="../../verification/#CLM-002">CLM-002</a> <a class="v-switch-pill" href="../../verification/#CLM-003">CLM-003</a>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="../../verification/">Open Verification Center →</a>
+        </div>
+      </section>
+
+      <!-- Locked State: Zero-Plaintext Client-Side AES-256-GCM NDA Gate -->
       <section class="nda-gate-section" id="ndaGateSection" aria-labelledby="nda-gate-heading">
         <div class="nda-gate-grid">
           <div class="nda-gate-card">
@@ -117,19 +164,19 @@
 
           <aside class="nda-info-card" aria-labelledby="nda-sec-heading">
             <p class="section-kicker">Proprietary Protection Architecture</p>
-            <h2 id="nda-sec-heading">Zero-Plaintext Cryptographic Vault</h2>
+            <h2 id="nda-sec-heading">Zero-Plaintext Client-Side AES-256-GCM Vault</h2>
             <ul class="nda-crypto-list">
               <li>
                 <strong>AES-256-GCM Authenticated Ciphertext</strong>
-                Both the compiled WebAssembly simulation binary and briefing architecture are encrypted per vertical with unique 256-bit keys bound via AAD.
+                Compiled WebAssembly binaries and briefing architecture are encrypted per vertical with unique 256-bit keys bound via AAD, exposing zero plaintext to unauthorized visitors or crawlers.
               </li>
               <li>
                 <strong>PBKDF2-SHA256 Key Wrapping (310,000 Rounds)</strong>
-                Each NDA token derives a non-extractable Web Crypto key in-browser. Unrecognized, expired, or out-of-scope tokens cannot decrypt the vault.
+                Tokens derive non-extractable Web Crypto keys locally. In static hosting mode, expiry checks the client clock and immediate revocation requires slot removal plus key rotation; server-enforced expiry uses our optional HTTPS broker.
               </li>
               <li>
-                <strong>In-Memory WASM Instantiation &amp; Scrubbing</strong>
-                Decrypted WebAssembly bytes are instantiated directly in memory, watermarked with your NDA reference, and zeroed on session lock.
+                <strong>In-Memory Instantiation &amp; Forensic Watermarking</strong>
+                Temporary decryption buffers are cleared on lock (subject to browser garbage-collection limits), and unlocked briefings carry NDA-reference watermarking. See the <a href="../../verification/">Verification Center</a> for full threat-model documentation.
               </li>
             </ul>
             <p class="nda-note">
@@ -507,19 +554,20 @@
         </a>
         <div class="footer-links">
           <a href="../../index.html#verticals">All 14 Verticals</a>
+          <a href="../../verification/">Verification Center</a>
           <a href="../../index.html#briefing">Request Briefing</a>
           <a href="mailto:hello@alphasort.com">hello@alphasort.com</a>
         </div>
       </div>
       <div class="footer-legal">
-        <span>© 2026 alphasort. Confidential — Authorized Mutual NDA Access Only.</span>
-        <span>AES-256-GCM Vault · In-Browser Rust WebAssembly · Zero Third-Party Scripts</span>
+        <span>© 2026 alphasort. Public pre-NDA overview; confidential simulation requires mutual NDA.</span>
+        <span>Client-Side AES-256-GCM Vault · In-Browser Rust WebAssembly · Zero Third-Party Scripts</span>
       </div>
     </div>
   </footer>
 
-  <script src="../../js/config.js?v=3.3.0" defer></script>
-  <script src="../../js/nda-vault.js?v=3.3.0" defer></script>
-  <script src="../../js/vertical-app.js?v=3.3.0" defer></script>
+  <script src="../../js/config.js?v=3.4.0" defer></script>
+  <script src="../../js/nda-vault.js?v=3.4.0" defer></script>
+  <script src="../../js/vertical-app.js?v=3.4.0" defer></script>
 </body>
 </html>
