@@ -22,7 +22,7 @@ main,.site-footer{position:relative;z-index:1;}
 .brand-mark{width:32px;height:32px;flex-shrink:0;}
 .brand-name{font-size:1.25rem;font-weight:600;color:var(--text-primary);letter-spacing:-0.03em;}
 .brand-tag{margin-left:4px;padding:2px 8px;border-radius:var(--radius-pill);border:1px solid rgba(0,229,255,0.28);background:rgba(0,229,255,0.07);font-family:var(--font-mono);font-size:0.68rem;font-weight:500;letter-spacing:0.1em;color:var(--accent-sky);text-transform:uppercase;}
-.nav-links{display:flex;align-items:center;gap:32px;}
+.nav-links{display:flex;align-items:center;gap:24px;}
 .nav-links a{font-size:0.92rem;font-weight:500;color:var(--text-secondary);transition:color 0.16s ease;}
 .nav-links a:hover,.nav-links a:focus-visible{color:var(--text-primary);}
 .header-actions{display:flex;align-items:center;gap:12px;}
