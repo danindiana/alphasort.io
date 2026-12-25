@@ -377,6 +377,37 @@
     const hexHead = el("div", "doc-nav-group-title", "Live 64-Byte Wire Header + 40-Byte Tensor Ref (Direct WASM Memory)");
     const hexPre = el("pre", "doc-sandbox-hex", "--");
 
+    const ctrlRow = el("div", "doc-sandbox-controls");
+    const chainBadge = el("span", "doc-pill doc-pill-unlocked", "AUDIT CHAIN VALID");
+    const ctrlBtns = el("div", "doc-watermark-actions");
+    const tamperBtn = el("button", "doc-btn doc-btn-coral doc-btn-sm", "⚡ Bit-Flip Tamper");
+    tamperBtn.type = "button";
+    const verifyBtn = el("button", "doc-btn doc-btn-secondary doc-btn-sm", "Verify Chain");
+    verifyBtn.type = "button";
+    ctrlBtns.appendChild(tamperBtn);
+    ctrlBtns.appendChild(verifyBtn);
+    ctrlRow.appendChild(chainBadge);
+    ctrlRow.appendChild(ctrlBtns);
+
+    const syncAuditBadge = () => {
+      if (!wasm) return;
+      const st = new Uint32Array(wasm.memory.buffer, wasm.mcp_state_ptr(), wasm.mcp_state_len());
+      const valid = st[14] === 1;
+      chainBadge.textContent = valid ? `AUDIT CHAIN VALID (${st[13]} entries)` : "TAMPER DETECTED IN AUDIT CHAIN!";
+      chainBadge.className = valid ? "doc-pill doc-pill-unlocked" : "doc-pill doc-pill-coral";
+    };
+
+    tamperBtn.addEventListener("click", () => {
+      if (!wasm) return;
+      wasm.mcp_tamper_audit(0);
+      syncAuditBadge();
+    });
+    verifyBtn.addEventListener("click", () => {
+      if (!wasm) return;
+      wasm.mcp_verify_audit_chain();
+      syncAuditBadge();
+    });
+
     const runPreset = (pr, btnRef) => {
       if (!wasm) return;
       wasm.mcp_reset();
@@ -429,6 +460,7 @@
       const t40 = new Uint8Array(mem.buffer, wasm.tensor_ref40_ptr(), wasm.tensor_ref40_len());
       hexPre.textContent = `# 64B Wire Header\n${formatHexDump(h64)}\n\n# 40B Zero-Copy Tensor Ref\n${formatHexDump(t40)}`;
       noteEl.textContent = pr.note || "";
+      syncAuditBadge();
 
       Array.from(presetRow.children).forEach((c) => c.classList.toggle("is-active", c === btnRef));
     };
@@ -448,6 +480,7 @@
     box.appendChild(grid);
     box.appendChild(hexHead);
     box.appendChild(hexPre);
+    box.appendChild(ctrlRow);
     return box;
   };
 
@@ -566,6 +599,123 @@
     if (t === "byte_map") {
       return renderByteMap(blk);
     }
+    if (t === "accordion") {
+      const grp = el("div", "doc-accordion-group");
+      (blk.items || []).forEach((it, idx) => {
+        const det = el("details", "doc-accordion");
+        if (it.open || (blk.open_first && idx === 0)) det.open = true;
+        const sum = el("summary", "doc-accordion-summary");
+        sum.appendChild(el("span", "", it.title || "Details"));
+        if (it.tag) sum.appendChild(el("span", "doc-accordion-meta", it.tag));
+        det.appendChild(sum);
+        const body = el("div", "doc-accordion-body");
+        if (it.body) {
+          const p = el("p", "doc-p");
+          appendRichText(p, it.body);
+          body.appendChild(p);
+        }
+        (it.blocks || []).forEach((sub) => body.appendChild(renderBlock(sub, navigateToPage)));
+        det.appendChild(body);
+        grp.appendChild(det);
+      });
+      return grp;
+    }
+    if (t === "param_list") {
+      const box = el("div", "doc-param-list");
+      (blk.items || []).forEach((it) => {
+        const row = el("div", "doc-param-item");
+        const head = el("div", "doc-param-head");
+        head.appendChild(el("span", "doc-param-name", it.name || ""));
+        if (it.type) head.appendChild(el("span", "doc-param-type", it.type));
+        if (it.required) head.appendChild(el("span", "doc-param-req", "required"));
+        if (it.default) head.appendChild(el("span", "doc-param-def", `default: ${it.default}`));
+        row.appendChild(head);
+        if (it.desc) {
+          const p = el("p", "doc-param-desc");
+          appendRichText(p, it.desc);
+          row.appendChild(p);
+        }
+        box.appendChild(row);
+      });
+      return box;
+    }
+    if (t === "filter_table") {
+      const box = el("div", "doc-filter-box");
+      const toolbar = el("div", "doc-filter-toolbar");
+      const pillWrap = el("div", "doc-filter-pills");
+      const inp = el("input", "doc-filter-input");
+      inp.type = "search";
+      inp.placeholder = blk.placeholder || "Filter rows...";
+      inp.setAttribute("aria-label", blk.placeholder || "Filter table rows");
+      toolbar.appendChild(pillWrap);
+      toolbar.appendChild(inp);
+      box.appendChild(toolbar);
+
+      const countEl = el("div", "doc-filter-count", "");
+      box.appendChild(countEl);
+
+      const wrap = el("div", "doc-table-wrap");
+      const table = el("table", "doc-table");
+      const thead = document.createElement("thead");
+      const trH = document.createElement("tr");
+      (blk.headers || []).forEach((h) => {
+        const th = document.createElement("th");
+        appendRichText(th, h);
+        trH.appendChild(th);
+      });
+      thead.appendChild(trH);
+      table.appendChild(thead);
+      const tbody = document.createElement("tbody");
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      box.appendChild(wrap);
+
+      const allRows = blk.rows || [];
+      const filters = blk.filters || [{ id: "all", label: "All" }];
+      let activeCat = "all";
+
+      const renderRows = () => {
+        clear(tbody);
+        const q = inp.value.trim().toLowerCase();
+        const filtered = allRows.filter((r) => {
+          const catOk = activeCat === "all" || (Array.isArray(r.cats) ? r.cats.includes(activeCat) : r.cat === activeCat);
+          if (!catOk) return false;
+          if (!q) return true;
+          return (r.cells || []).join(" ").toLowerCase().includes(q);
+        });
+        countEl.textContent = `Showing ${filtered.length} of ${allRows.length} entries`;
+        filtered.forEach((r) => {
+          const tr = document.createElement("tr");
+          (r.cells || []).forEach((cell) => {
+            const td = document.createElement("td");
+            appendRichText(td, cell);
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+      };
+
+      filters.forEach((f) => {
+        const b = el("button", f.id === "all" ? "doc-preset-btn is-active" : "doc-preset-btn", f.label);
+        b.type = "button";
+        b.addEventListener("click", () => {
+          activeCat = f.id;
+          Array.from(pillWrap.children).forEach((c) => c.classList.toggle("is-active", c === b));
+          renderRows();
+        });
+        pillWrap.appendChild(b);
+      });
+
+      inp.addEventListener("input", renderRows);
+      renderRows();
+      return box;
+    }
+    if (t === "diagram_ascii") {
+      const box = el("div", "doc-ascii-box");
+      if (blk.title) box.appendChild(el("div", "doc-ascii-head", blk.title));
+      box.appendChild(el("pre", "doc-ascii-pre", blk.art || ""));
+      return box;
+    }
     if (t === "live_wire_sandbox") {
       return renderLiveWireSandbox(currentBriefing, currentWasm);
     }
@@ -589,7 +739,7 @@
     }
     if (t === "visual_gallery") {
       const vis = (currentBriefing && currentBriefing.visuals) || {};
-      const items = blk.kind === "charts" ? (vis.charts || []) : (vis.diagrams || []);
+      const items = vis[blk.kind] || [];
       const grid = el("div", "doc-gallery-grid");
       items.forEach((item) => {
         const url = visualUrlMap.get(item.id);
@@ -625,7 +775,7 @@
 
     // Hydrate decrypted visuals into in-memory Blob URLs
     const vis = briefing.visuals || {};
-    [...(vis.diagrams || []), ...(vis.charts || [])].forEach((item) => {
+    [...(vis.diagrams || []), ...(vis.tt_damned_diagrams || []), ...(vis.charts || [])].forEach((item) => {
       if (item && item.id && item.b64) {
         visualUrlMap.set(item.id, b64ToBlobUrl(item.b64, item.mime || "image/png"));
         visualMetaMap.set(item.id, item);
@@ -819,11 +969,14 @@
       }
 
       if (sectionAnchor) {
+        try { window.history.replaceState(null, "", `#page=${encodeURIComponent(pg.id)}&sec=${encodeURIComponent(sectionAnchor)}`); } catch (_e) { /* ignore */ }
         const target = document.getElementById(`sec-${sectionAnchor}`);
         if (target) {
           target.scrollIntoView({ behavior: "smooth" });
           return;
         }
+      } else {
+        try { window.history.replaceState(null, "", `#page=${encodeURIComponent(pg.id)}`); } catch (_e) { /* ignore */ }
       }
       window.scrollTo({ top: 0, behavior: "auto" });
     };
@@ -860,7 +1013,12 @@
       });
       (pg.sections || []).forEach((sec) => {
         const bodyText = (sec.blocks || [])
-          .map((b) => [b.text, b.body, b.title, ...(b.items || []).map((i) => `${i.lead || ""} ${i.title || ""} ${i.body || ""} ${i.desc || ""}`)].join(" "))
+          .map((b) => {
+            const parts = [b.text, b.body, b.title];
+            (b.items || []).forEach((i) => parts.push(i.lead || "", i.title || "", i.name || "", i.body || "", i.desc || ""));
+            (b.rows || []).forEach((r) => parts.push(Array.isArray(r) ? r.join(" ") : (r.cells || []).join(" ")));
+            return parts.join(" ");
+          })
           .join(" ");
         searchIndex.push({
           pageId: pg.id,
@@ -886,6 +1044,7 @@
         searchResults.appendChild(el("p", "doc-p", `No documentation matches for "${query}".`));
         return;
       }
+      searchResults.appendChild(el("div", "doc-search-count", `${matches.length} matching topic${matches.length === 1 ? "" : "s"} across ${pages.length} encrypted pages`));
       matches.forEach((it) => {
         const btn = el("button", "doc-search-item");
         btn.type = "button";
@@ -965,8 +1124,18 @@
 
     if (printBtn) printBtn.onclick = () => window.print();
 
-    // Land on default overview page
-    navigateToPage((tabs[0] && tabs[0].defaultPage) || (pages[0] && pages[0].id));
+    // Land on deep-linked #page=... if present, else default overview page
+    let initPage = (tabs[0] && tabs[0].defaultPage) || (pages[0] && pages[0].id);
+    let initSec = "";
+    const h = window.location.hash || "";
+    const pm = h.match(/(?:^#|&)page=([^&]+)/i);
+    if (pm) {
+      const candidate = decodeURIComponent(pm[1]);
+      if (pageById.has(candidate)) initPage = candidate;
+    }
+    const sm = h.match(/(?:^#|&)sec=([^&]+)/i);
+    if (sm) initSec = decodeURIComponent(sm[1]);
+    navigateToPage(initPage, initSec);
   };
 
   const attemptUnlock = async (rawToken, isAuto) => {

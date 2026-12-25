@@ -1513,6 +1513,246 @@ html[data-theme="light"] .doc-code-tab.is-active {
   overflow-x: auto;
 }
 
+.doc-sandbox-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--doc-border);
+}
+
+.doc-sandbox-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.78rem;
+  color: var(--doc-text-secondary);
+}
+
+.doc-sandbox-toggles label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+/* Mintlify Accordions */
+.doc-accordion-group {
+  margin: 18px 0;
+  display: grid;
+  gap: 8px;
+}
+
+.doc-accordion {
+  border-radius: var(--doc-radius-md);
+  border: 1px solid var(--doc-border);
+  background: var(--doc-bg-surface);
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.doc-accordion[open] {
+  border-color: var(--doc-border-focus);
+}
+
+.doc-accordion-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--doc-text-main);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.doc-accordion-summary::-webkit-details-marker {
+  display: none;
+}
+
+.doc-accordion-summary:hover {
+  background: var(--doc-bg-subtle);
+}
+
+.doc-accordion-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--doc-font-mono);
+  font-size: 0.7rem;
+  color: var(--doc-lavender);
+  flex-shrink: 0;
+}
+
+.doc-accordion-body {
+  padding: 0 16px 15px;
+  border-top: 1px solid var(--doc-border);
+  padding-top: 12px;
+  font-size: 0.88rem;
+  color: var(--doc-text-secondary);
+}
+
+/* Mintlify ParamField / ResponseField Cards */
+.doc-param-list {
+  margin: 16px 0;
+  border-radius: var(--doc-radius-md);
+  border: 1px solid var(--doc-border);
+  background: var(--doc-bg-surface);
+  overflow: hidden;
+}
+
+.doc-param-item {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--doc-border);
+}
+
+.doc-param-item:last-child {
+  border-bottom: none;
+}
+
+.doc-param-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.doc-param-name {
+  font-family: var(--doc-font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--doc-lavender-light);
+}
+
+.doc-param-type {
+  padding: 1px 7px;
+  border-radius: 4px;
+  border: 1px solid var(--doc-border-strong);
+  background: var(--doc-bg-subtle);
+  font-family: var(--doc-font-mono);
+  font-size: 0.7rem;
+  color: var(--doc-teal);
+}
+
+.doc-param-req {
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: rgba(240, 79, 94, 0.14);
+  border: 1px solid rgba(240, 79, 94, 0.4);
+  font-family: var(--doc-font-mono);
+  font-size: 0.67rem;
+  font-weight: 600;
+  color: var(--doc-coral);
+  text-transform: uppercase;
+}
+
+.doc-param-def {
+  font-family: var(--doc-font-mono);
+  font-size: 0.7rem;
+  color: var(--doc-text-muted);
+}
+
+.doc-param-desc {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--doc-text-secondary);
+  line-height: 1.55;
+}
+
+/* Filterable Interactive Spec Table */
+.doc-filter-box {
+  margin: 18px 0;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.doc-filter-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.doc-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.doc-filter-input {
+  width: 240px;
+  max-width: 100%;
+  padding: 7px 12px;
+  border-radius: var(--doc-radius-pill);
+  border: 1px solid var(--doc-border-strong);
+  background: var(--doc-bg-input);
+  color: var(--doc-text-main);
+  font-family: var(--doc-font-mono);
+  font-size: 0.76rem;
+}
+
+.doc-filter-input:focus {
+  outline: none;
+  border-color: var(--doc-border-focus);
+  box-shadow: 0 0 0 3px rgba(142, 91, 166, 0.2);
+}
+
+.doc-filter-count {
+  font-family: var(--doc-font-mono);
+  font-size: 0.72rem;
+  color: var(--doc-text-muted);
+  margin-bottom: 8px;
+}
+
+/* Styled Inline ASCII Topology / Sequence Diagrams */
+.doc-ascii-box {
+  margin: 18px 0;
+  max-width: 100%;
+  min-width: 0;
+  border-radius: var(--doc-radius-md);
+  border: 1px solid var(--doc-border-strong);
+  background: var(--doc-bg-code);
+  overflow: hidden;
+}
+
+.doc-ascii-head {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--doc-border);
+  background: var(--doc-bg-subtle);
+  font-family: var(--doc-font-mono);
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--doc-lavender);
+}
+
+.doc-ascii-pre {
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+  font-family: var(--doc-font-mono);
+  font-size: 0.76rem;
+  line-height: 1.48;
+  color: var(--doc-lavender-light);
+}
+
+.doc-search-count {
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--doc-border);
+  font-family: var(--doc-font-mono);
+  font-size: 0.7rem;
+  color: var(--doc-text-muted);
+  background: var(--doc-bg-base);
+}
+
 /* Inline Figures & Visual Gallery */
 .doc-figure {
   margin: 20px 0;

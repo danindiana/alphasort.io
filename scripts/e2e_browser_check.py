@@ -269,11 +269,23 @@ def run_e2e() -> int:
                 page.click("#ndaUnlockBtn")
                 page.wait_for_selector("#ndaWorkbench:not([hidden])", timeout=15000)
                 page.wait_for_timeout(350)
-                if page.locator("#docTopTabs .doc-top-tab").count() != 5:
-                    errors.append("mcp-docs-unlocked: expected 5 top documentation tabs")
+                if page.locator("#docTopTabs .doc-top-tab").count() != 7:
+                    errors.append("mcp-docs-unlocked: expected 7 top documentation tabs")
                 page.click('button[data-doc-tab="spec"]')
                 page.wait_for_selector(".bm-cell", timeout=4000)
                 page.locator(".bm-cell").nth(2).click()
+                page.click('button[data-doc-tab="verticals"]')
+                page.wait_for_selector(".doc-filter-input", timeout=4000)
+                page.fill(".doc-filter-input", "ZeroGhost")
+                if "Showing 1 of 20" not in page.locator(".doc-filter-count").inner_text():
+                    errors.append("mcp-docs-unlocked: vertical filter_table search failed")
+                page.fill(".doc-filter-input", "")
+                page.click('button[data-doc-tab="deploy"]')
+                page.locator(".doc-nav-btn", has_text="33-Docket IP Fortress").click()
+                page.wait_for_selector(".doc-filter-input", timeout=4000)
+                page.fill(".doc-filter-input", "AS-PAT-031")
+                if "Showing 1 of 33" not in page.locator(".doc-filter-count").inner_text():
+                    errors.append("mcp-docs-unlocked: patent filter_table search failed")
                 page.click("#docSearchTrigger")
                 page.fill("#docSearchInput", "FIPS")
                 page.wait_for_selector(".doc-search-item", timeout=4000)
