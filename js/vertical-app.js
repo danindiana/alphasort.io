@@ -1735,6 +1735,710 @@
       paintSizing();
     }
 
+    // === Bespoke Mechanism-of-Action Interactive WASM Lab (14 Domain-Native Renderers) ===
+    const labCfg = briefing.lab || null;
+    const hasLabWasm = Boolean(labCfg && typeof wasm.lab_metrics_ptr === "function" && typeof wasm.lab_grid_ptr === "function");
+    const labCanvas = document.getElementById("labCanvas");
+    const labCtx = labCanvas ? labCanvas.getContext("2d") : null;
+    let labW = 960;
+    let labH = 360;
+    const fitLabCanvas = () => {
+      if (!labCanvas || !labCtx) return;
+      const rect = labCanvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      labW = Math.max(320, Math.floor(rect.width || 960));
+      labH = Math.max(300, Math.floor(rect.height || 360));
+      labCanvas.width = Math.floor(labW * dpr);
+      labCanvas.height = Math.floor(labH * dpr);
+      labCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    let labMOff = 0;
+    let labGOff = 0;
+    const labKpiEls = [];
+    if (hasLabWasm) {
+      labMOff = wasm.lab_metrics_ptr() >>> 2;
+      labGOff = wasm.lab_grid_ptr() >>> 2;
+      fitLabCanvas();
+
+      const setLabTxt = (id, v) => { const n = document.getElementById(id); if (n && v) n.textContent = v; };
+      setLabTxt("labKicker", labCfg.kicker);
+      setLabTxt("labTitle", labCfg.title);
+      setLabTxt("labSummary", labCfg.summary);
+
+      const labActBox = document.getElementById("labActions");
+      if (labActBox) {
+        clearChildren(labActBox);
+        (labCfg.actions || []).forEach((ac) => {
+          const b = el("button", "ctrl-btn ctrl-btn-inject", ac.label);
+          b.type = "button";
+          b.onclick = () => {
+            wasm.lab_action(ac.id);
+            if (simPaused) {
+              wasm.step(0.016);
+              if (repaintSimOnce) repaintSimOnce();
+            }
+          };
+          labActBox.appendChild(b);
+        });
+      }
+
+      const labSlBox = document.getElementById("labSliders");
+      if (labSlBox) {
+        clearChildren(labSlBox);
+        (labCfg.sliders || []).forEach((sl) => {
+          const wrap = el("div", "ctrl-slider-row");
+          const head = el("div", "ctrl-slider-head");
+          const lbl = el("label", "", sl.label);
+          const inpId = `labSlider_${sl.id}`;
+          lbl.htmlFor = inpId;
+          const vSp = el("span", "ctrl-slider-val", `${sl.default}${sl.unit || ""}`);
+          head.appendChild(lbl);
+          head.appendChild(vSp);
+          const inp = document.createElement("input");
+          inp.type = "range";
+          inp.id = inpId;
+          inp.min = "5";
+          inp.max = "100";
+          inp.step = "1";
+          inp.value = String(sl.default);
+          inp.oninput = () => {
+            const pct = Number(inp.value);
+            vSp.textContent = `${pct}${sl.unit || ""}`;
+            wasm.lab_set_param(sl.id, pct / 100);
+          };
+          wrap.appendChild(head);
+          wrap.appendChild(inp);
+          labSlBox.appendChild(wrap);
+        });
+      }
+
+      const labResetBtn = document.getElementById("labResetBtn");
+      if (labResetBtn) {
+        labResetBtn.onclick = () => {
+          wasm.lab_reset((Date.now() ^ (briefing.web_index * 3571)) >>> 0);
+          if (repaintSimOnce) repaintSimOnce();
+        };
+      }
+
+      const labKpiBox = document.getElementById("labKpis");
+      if (labKpiBox) {
+        clearChildren(labKpiBox);
+        (labCfg.kpis || []).forEach((kp) => {
+          const tile = el("div", "econ-tile");
+          const valEl = el("div", "econ-tile-val", "--");
+          const subEl = el("div", "econ-tile-lbl", kp.label);
+          tile.appendChild(valEl);
+          tile.appendChild(subEl);
+          labKpiBox.appendChild(tile);
+          labKpiEls.push({ kp, valEl, subEl });
+        });
+      }
+    }
+
+    const paintBespokeLab = (f32, isLight) => {
+      if (!hasLabWasm || !labCtx) return;
+      const c = labCtx;
+      const W = labW;
+      const H = labH;
+      const rMode = labCfg.renderer || "orderbook";
+      const bg = isLight ? "#f4f7fc" : "#040811";
+      const gridCol = isLight ? "rgba(15,23,42,0.08)" : "rgba(148,163,184,0.10)";
+      const txtCol = isLight ? "#1e293b" : "#cbd5e1";
+      const mutedCol = isLight ? "#64748b" : "#94a3b8";
+      const cyan = isLight ? "#0284c7" : "#00e5ff";
+      const green = isLight ? "#059669" : "#34d399";
+      const red = isLight ? "#dc2626" : "#f87171";
+      const amber = isLight ? "#d97706" : "#fbbf24";
+      const purple = isLight ? "#7c3aed" : "#a855f7";
+
+      c.clearRect(0, 0, W, H);
+      c.fillStyle = bg;
+      c.fillRect(0, 0, W, H);
+      c.font = "600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+
+      if (rMode === "orderbook") {
+        // 01: ZeroGhost L2 Order Book (left) + Ghost PnL Bleed Trace (right)
+        const midX = W * 0.52;
+        c.fillStyle = cyan;
+        c.fillText("L2 BID / ASK DEPTH (12 LEVELS · ±150 NS HOLD GUARD)", 16, 22);
+        c.fillStyle = red;
+        c.fillText("CUMULATIVE GHOST-FILL PNL BLEED ($K · LEGACY VS GUARD)", midX + 14, 22);
+        for (let i = 0; i < 12; i += 1) {
+          const o = labGOff + i * 4;
+          const price = f32[o];
+          const bid = f32[o + 1];
+          const ask = f32[o + 2];
+          const cPend = f32[o + 3];
+          const y = 36 + i * ((H - 52) / 12);
+          const barH = Math.max(10, (H - 52) / 12 - 5);
+          const qty = bid > 0 ? bid : ask;
+          const bw = Math.min(midX - 135, (qty / 420) * (midX - 135));
+          c.fillStyle = cPend > 0.2 ? amber : bid > 0 ? "rgba(16,185,129,0.55)" : "rgba(239,68,68,0.55)";
+          c.fillRect(88, y, bw, barH);
+          c.fillStyle = txtCol;
+          c.fillText(price.toFixed(2), 18, y + barH - 2);
+          c.fillStyle = mutedCol;
+          c.fillText(`${Math.round(qty)}`, 94 + bw, y + barH - 2);
+          if (cPend > 0.2) {
+            c.fillStyle = amber;
+            c.fillText("CANCEL PRIORITY", midX - 118, y + barH - 2);
+          }
+        }
+        // Right pane: 64-pt cumulative ghost PnL trace
+        const gx = midX + 14;
+        const gw = W - gx - 18;
+        const gy = 40;
+        const gh = H - 64;
+        c.strokeStyle = gridCol;
+        c.strokeRect(gx, gy, gw, gh);
+        let maxPnl = 100;
+        for (let i = 0; i < 64; i += 1) maxPnl = Math.max(maxPnl, f32[labGOff + 144 + i]);
+        c.strokeStyle = red;
+        c.lineWidth = 2.2;
+        c.beginPath();
+        for (let i = 0; i < 64; i += 1) {
+          const px = gx + (i / 63) * gw;
+          const py = gy + gh - (f32[labGOff + 144 + i] / maxPnl) * (gh - 16);
+          if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.stroke();
+        // ZeroGhost flat $0 line
+        c.strokeStyle = green;
+        c.lineWidth = 2.5;
+        c.beginPath();
+        c.moveTo(gx, gy + gh - 4);
+        c.lineTo(gx + gw, gy + gh - 4);
+        c.stroke();
+        c.fillStyle = green;
+        c.fillText("PROTECTED: $0.0K GHOST BLEED", gx + 10, gy + gh - 12);
+      } else if (rMode === "waterfall") {
+        // 02: VetoWall Wire-Speed Egress Packet Waterfall
+        const gateX = W * 0.68;
+        c.fillStyle = cyan;
+        c.fillText("LIVE WIRE-SPEED EGRESS PACKET WATERFALL (BENIGN TLS VS EXFIL / C2)", 16, 22);
+        for (let r = 0; r < 6; r += 1) {
+          const ly = 44 + r * ((H - 68) / 6);
+          c.strokeStyle = gridCol;
+          c.beginPath(); c.moveTo(16, ly + 12); c.lineTo(W - 16, ly + 12); c.stroke();
+        }
+        c.strokeStyle = cyan;
+        c.lineWidth = 2;
+        c.beginPath(); c.moveTo(gateX, 34); c.lineTo(gateX, H - 20); c.stroke();
+        c.fillStyle = cyan;
+        c.fillText("PRE-EGRESS VETO + OPTICAL TAP", gateX - 88, H - 6);
+        for (let i = 0; i < 20; i += 1) {
+          const o = labGOff + i * 8;
+          if (f32[o + 7] < 0.5) continue;
+          const px = 20 + f32[o] * (W - 44);
+          const py = 36 + f32[o + 1] * (H - 72);
+          const kind = Math.round(f32[o + 2]);
+          const asSt = Math.round(f32[o + 4]);
+          const isMal = kind > 0;
+          c.fillStyle = !isMal ? green : asSt === 1 ? amber : red;
+          c.beginPath();
+          c.roundRect(px - 22, py - 9, 44, 18, 4);
+          c.fill();
+          c.fillStyle = "#040811";
+          c.fillText(!isMal ? "TLS" : asSt === 1 ? "VETO" : kind === 2 ? "EXFIL" : "C2", px - 15, py + 3);
+        }
+      } else if (rMode === "matrix") {
+        // 03: ClearCausal 4x4 Multi-Bank DvP Clearing Matrix
+        const banks = ["FEDWIRE", "CLS FX", "CHIPS", "CCP"];
+        c.fillStyle = cyan;
+        c.fillText("4×4 ATOMIC MULTI-VENUE DvP CLEARING MATRIX (GROSS → 86% NETTED)", 16, 22);
+        const cellW = Math.min(165, (W - 160) / 4);
+        const cellH = (H - 90) / 4;
+        const ox = 110;
+        const oy = 56;
+        for (let r = 0; r < 4; r += 1) {
+          c.fillStyle = mutedCol;
+          c.fillText(banks[r], 20, oy + r * cellH + cellH * 0.55);
+          c.fillText(banks[r], ox + r * cellW + 18, 44);
+          for (let col = 0; col < 4; col += 1) {
+            const idx = r * 4 + col;
+            const o = labGOff + idx * 6;
+            const x = ox + col * cellW;
+            const y = oy + r * cellH;
+            const gross = f32[o];
+            const net = f32[o + 1];
+            const risk = f32[o + 2];
+            c.fillStyle = r === col ? gridCol : risk > 0.5 ? "rgba(245,158,11,0.22)" : "rgba(0,229,255,0.10)";
+            c.strokeStyle = risk > 0.5 ? amber : gridCol;
+            c.lineWidth = 1.2;
+            c.fillRect(x + 3, y + 3, cellW - 6, cellH - 6);
+            c.strokeRect(x + 3, y + 3, cellW - 6, cellH - 6);
+            if (r !== col) {
+              c.fillStyle = txtCol;
+              c.fillText(`G:$${gross.toFixed(0)}M`, x + 10, y + 22);
+              c.fillStyle = risk > 0.5 ? amber : green;
+              c.fillText(risk > 0.5 ? "ATOMIC ROLLBACK" : `NET:$${net.toFixed(1)}M`, x + 10, y + 39);
+            }
+          }
+        }
+      } else if (rMode === "waveform") {
+        // 04: VoltMesh 60.00 Hz Dual Frequency Oscillograph + 8 Feeder Voltage Bars
+        const splitX = W * 0.62;
+        c.fillStyle = cyan;
+        c.fillText("60.00 HZ MICROGRID FREQUENCY (RED=LEGACY PLC · CYAN=EVENT DISPATCH)", 16, 22);
+        c.fillStyle = green;
+        c.fillText("8 DER FEEDER Vpu", splitX + 16, 22);
+        const gx = 16;
+        const gy = 38;
+        const gw = splitX - 28;
+        const gh = H - 56;
+        c.strokeStyle = gridCol;
+        c.strokeRect(gx, gy, gw, gh);
+        const midY = gy + gh * 0.5;
+        c.strokeStyle = amber;
+        c.setLineDash([4, 4]);
+        c.beginPath();
+        c.moveTo(gx, midY - gh * 0.34); c.lineTo(gx + gw, midY - gh * 0.34);
+        c.moveTo(gx, midY + gh * 0.34); c.lineTo(gx + gw, midY + gh * 0.34);
+        c.stroke();
+        c.setLineDash([]);
+        // Legacy trace (0..64)
+        c.strokeStyle = red;
+        c.lineWidth = 2;
+        c.beginPath();
+        for (let i = 0; i < 64; i += 1) {
+          const px = gx + (i / 63) * gw;
+          const py = midY - (f32[labGOff + i] / 0.8) * (gh * 0.44);
+          if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.stroke();
+        // VoltMesh trace (64..128)
+        c.strokeStyle = cyan;
+        c.lineWidth = 2.4;
+        c.beginPath();
+        for (let i = 0; i < 64; i += 1) {
+          const px = gx + (i / 63) * gw;
+          const py = midY - (f32[labGOff + 64 + i] / 0.8) * (gh * 0.44);
+          if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.stroke();
+        // Right: 8 DER feeder bars
+        const bx0 = splitX + 16;
+        const bw = (W - bx0 - 20) / 8;
+        for (let i = 0; i < 8; i += 1) {
+          const o = labGOff + 128 + i * 8;
+          const vLeg = f32[o + 3];
+          const vAs = f32[o + 4];
+          const x = bx0 + i * bw;
+          const hL = Math.max(12, ((vLeg - 0.85) / 0.30) * (gh - 24));
+          const hA = Math.max(12, ((vAs - 0.85) / 0.30) * (gh - 24));
+          c.fillStyle = "rgba(248,113,113,0.45)";
+          c.fillRect(x + 2, gy + gh - hL, bw * 0.4, hL);
+          c.fillStyle = green;
+          c.fillRect(x + bw * 0.46, gy + gh - hA, bw * 0.4, hA);
+          c.fillStyle = mutedCol;
+          c.fillText(`F${i + 1}`, x + 4, gy + gh + 12);
+        }
+      } else if (rMode === "raster") {
+        // 05: NeuroPulse 32 LIF Membrane Potentials + Scrolling Spike Raster
+        const splitX = W * 0.46;
+        c.fillStyle = cyan;
+        c.fillText("32 LIF NEURON MEMBRANE POTENTIALS (SPARSE THRESHOLD)", 16, 22);
+        c.fillStyle = green;
+        c.fillText("EVENT-DRIVEN SPIKE RASTER (ONLY ACTIVE CROSSINGS COMPUTE)", splitX + 14, 22);
+        const bw = (splitX - 32) / 32;
+        const baseY = H - 28;
+        const maxH = H - 68;
+        for (let i = 0; i < 32; i += 1) {
+          const o = labGOff + i * 4;
+          const v = f32[o];
+          const spk = f32[o + 1];
+          const x = 16 + i * bw;
+          c.fillStyle = "rgba(248,113,113,0.14)";
+          c.fillRect(x + 1, baseY - maxH, Math.max(2, bw - 2), maxH);
+          const bh = Math.min(maxH, v * maxH);
+          c.fillStyle = spk > 0.2 ? amber : cyan;
+          c.fillRect(x + 1, baseY - bh, Math.max(2, bw - 2), bh);
+        }
+        // Raster right
+        const rx = splitX + 14;
+        const rw = W - rx - 16;
+        c.strokeStyle = gridCol;
+        c.strokeRect(rx, 36, rw, H - 56);
+        for (let i = 0; i < 32; i += 1) {
+          const ro = labGOff + 128 + i * 4;
+          if (f32[ro + 3] < 0.5) continue;
+          const px = rx + f32[ro] * (rw - 12) + 6;
+          const py = 44 + (f32[ro + 1] / 32) * (H - 72);
+          c.fillStyle = f32[ro + 2] > 0.5 ? amber : green;
+          c.beginPath();
+          c.arc(px, py, 4.2, 0, Math.PI * 2);
+          c.fill();
+        }
+      } else if (rMode === "heatmap") {
+        // 06: SparseFlux 8-Expert MoE Load & Token-Drop Eliminator
+        c.fillStyle = cyan;
+        c.fillText("8-EXPERT MoE ROUTING LOAD (RED=LEGACY OVERFLOW/DROPS · CYAN=CAUSAL ZERO-DROP)", 16, 22);
+        const ox = 28;
+        const oy = 42;
+        const gw = W - 56;
+        const gh = H - 78;
+        const capY = oy + gh * 0.42; // 1.0 capacity ceiling
+        c.strokeStyle = amber;
+        c.setLineDash([5, 4]);
+        c.beginPath(); c.moveTo(ox, capY); c.lineTo(ox + gw, capY); c.stroke();
+        c.setLineDash([]);
+        c.fillStyle = amber;
+        c.fillText("EXPERT CAPACITY CEILING (1.0× — ABOVE = TOKEN DROPS)", ox + 6, capY - 6);
+        const colW = gw / 8;
+        for (let i = 0; i < 8; i += 1) {
+          const o = labGOff + i * 12;
+          const leg = f32[o];
+          const asL = f32[o + 1];
+          const x = ox + i * colW + 10;
+          const w = colW * 0.34;
+          const hLeg = Math.min(gh, (leg / 1.85) * gh);
+          const hAs = Math.min(gh, (asL / 1.85) * gh);
+          c.fillStyle = leg > 1.0 ? red : "rgba(248,113,113,0.5)";
+          c.fillRect(x, oy + gh - hLeg, w, hLeg);
+          c.fillStyle = cyan;
+          c.fillRect(x + w + 6, oy + gh - hAs, w, hAs);
+          c.fillStyle = txtCol;
+          c.fillText(`EXP ${i}`, x + 4, oy + gh + 16);
+        }
+      } else if (rMode === "arena") {
+        // 07: KineticVeto 2D Autonomous Fleet CBF Safety-Barrier Arena
+        c.fillStyle = cyan;
+        c.fillText("2D AUTONOMOUS FLEET CBF SAFETY ARENA (RED=UNGUARDED · CYAN=CBF h(x)≥0 HALO)", 16, 22);
+        const ax = 24;
+        const ay = 34;
+        const aw = W - 48;
+        const ah = H - 48;
+        c.strokeStyle = gridCol;
+        c.strokeRect(ax, ay, aw, ah);
+        // Obstacles
+        for (let j = 0; j < 4; j += 1) {
+          const oo = labGOff + 96 + j * 8;
+          const ox = ax + f32[oo] * aw;
+          const oy = ay + f32[oo + 1] * ah;
+          const rad = f32[oo + 4] * Math.min(aw, ah);
+          c.fillStyle = f32[oo + 5] > 0.2 ? "rgba(245,158,11,0.45)" : "rgba(239,68,68,0.28)";
+          c.strokeStyle = amber;
+          c.lineWidth = 1.6;
+          c.beginPath(); c.arc(ox, oy, rad, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.fillStyle = amber;
+          c.fillText("OBS", ox - 10, oy + 3);
+        }
+        // 6 robots (Legacy ghost + CBF-protected)
+        for (let i = 0; i < 6; i += 1) {
+          const o = labGOff + i * 12;
+          const lx = ax + f32[o] * aw;
+          const ly = ay + f32[o + 1] * ah;
+          const rx = ax + f32[o + 2] * aw;
+          const ry = ay + f32[o + 3] * ah;
+          const breach = f32[o + 7] > 0.5;
+          const rSafe = f32[o + 8] * Math.min(aw, ah);
+          // Legacy ghost
+          c.fillStyle = breach ? red : "rgba(248,113,113,0.45)";
+          c.beginPath(); c.arc(lx, ly, 7, 0, Math.PI * 2); c.fill();
+          // CBF halo
+          c.strokeStyle = "rgba(0,229,255,0.45)";
+          c.lineWidth = 1.3;
+          c.beginPath(); c.arc(rx, ry, rSafe, 0, Math.PI * 2); c.stroke();
+          // Protected robot
+          c.fillStyle = cyan;
+          c.beginPath(); c.arc(rx, ry, 8.5, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#040811";
+          c.fillText(`R${i + 1}`, rx - 6, ry + 3);
+        }
+      } else if (rMode === "corridor") {
+        // 08: FlowDeconflict Top-Down 4-Way Intersection / Port Corridor
+        const half = W * 0.5;
+        const drawRoad = (ox, w, title, col, isAs) => {
+          c.fillStyle = col;
+          c.fillText(title, ox + 12, 22);
+          const cx = ox + w * 0.5;
+          const cy = H * 0.54;
+          const rw = 64;
+          c.fillStyle = isLight ? "rgba(15,23,42,0.08)" : "rgba(148,163,184,0.12)";
+          c.fillRect(ox + 16, cy - rw * 0.5, w - 32, rw);
+          c.fillRect(cx - rw * 0.5, 34, rw, H - 48);
+          c.strokeStyle = isAs ? cyan : red;
+          c.strokeRect(cx - rw * 0.5, cy - rw * 0.5, rw, rw);
+          for (let i = 0; i < 16; i += 1) {
+            const o = labGOff + i * 8;
+            const vx = ox + 16 + (isAs ? f32[o + 2] : f32[o]) * (w - 32);
+            const vy = 34 + (isAs ? f32[o + 3] : f32[o + 1]) * (H - 48);
+            const emerg = f32[o + 5] > 0.5;
+            const stall = !isAs && f32[o + 6] > 0.5;
+            c.fillStyle = emerg ? amber : stall ? red : isAs ? cyan : "#94a3b8";
+            c.beginPath(); c.roundRect(vx - 7, vy - 5, 14, 10, 3); c.fill();
+          }
+        };
+        drawRoad(0, half - 4, "LEGACY FIXED-CYCLE SIGNAL (QUEUE SPILL & STALLS)", red, false);
+        drawRoad(half + 4, half - 4, "CAUSAL CONFLICT-ZONE SLOT RESERVATION (ZERO GRIDLOCK)", cyan, true);
+      } else if (rMode === "oscillograph") {
+        // 09: GridGuard 3-Phase Fault Oscillograph + 6 Substation Breakers
+        const splitY = H * 0.58;
+        c.fillStyle = cyan;
+        c.fillText("LIVE 3-PHASE CURRENT OSCILLOGRAPH (Ia / Ib / Ic) & 6-LINE SUBSTATION BREAKERS", 16, 22);
+        const colors = [cyan, amber, purple];
+        const midY = 34 + (splitY - 40) * 0.5;
+        for (let ph = 0; ph < 3; ph += 1) {
+          c.strokeStyle = colors[ph];
+          c.lineWidth = 1.8;
+          c.beginPath();
+          for (let i = 0; i < 64; i += 1) {
+            const px = 20 + (i / 63) * (W - 40);
+            const py = midY - f32[labGOff + i * 3 + ph] * ((splitY - 60) * 0.17);
+            if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+          }
+          c.stroke();
+        }
+        // 6 Breaker status cards
+        const bw = (W - 40) / 6;
+        for (let i = 0; i < 6; i += 1) {
+          const o = labGOff + 192 + i * 8;
+          const x = 20 + i * bw;
+          const faulted = f32[o] > 0.5;
+          const legTrip = f32[o + 1] > 0.5;
+          const asTrip = f32[o + 2] > 0.5;
+          const falseTrip = f32[o + 6] > 0.5;
+          c.fillStyle = faulted ? "rgba(245,158,11,0.18)" : falseTrip ? "rgba(239,68,68,0.16)" : "rgba(16,185,129,0.10)";
+          c.strokeStyle = faulted ? amber : falseTrip ? red : green;
+          c.fillRect(x + 4, splitY + 8, bw - 8, H - splitY - 22);
+          c.strokeRect(x + 4, splitY + 8, bw - 8, H - splitY - 22);
+          c.fillStyle = txtCol;
+          c.fillText(`LINE ${i + 1}`, x + 12, splitY + 28);
+          c.fillStyle = legTrip ? red : mutedCol;
+          c.fillText(`LEG: ${falseTrip ? "FALSE TRIP" : legTrip ? "OPEN" : "CLOSED"}`, x + 12, splitY + 48);
+          c.fillStyle = asTrip ? amber : green;
+          c.fillText(`GRD: ${asTrip ? "ISOLATED" : "ONLINE"}`, x + 12, splitY + 68);
+        }
+      } else if (rMode === "prb_grid") {
+        // 10: SliceCancel 12x8 Time-Frequency O-RAN PRB Waterfall
+        const half = W * 0.5;
+        const drawPrb = (ox, w, baseIdx, title, col) => {
+          c.fillStyle = col;
+          c.fillText(title, ox + 14, 22);
+          const cw2 = (w - 32) / 12;
+          const ch2 = (H - 54) / 8;
+          for (let colI = 0; colI < 12; colI += 1) {
+            for (let rowI = 0; rowI < 8; rowI += 1) {
+              const v = Math.round(f32[labGOff + baseIdx + colI * 8 + rowI]);
+              const x = ox + 16 + colI * cw2;
+              const y = 34 + rowI * ch2;
+              c.fillStyle = v === 3 ? red : v === 2 ? cyan : v === 1 ? "rgba(124,58,237,0.45)" : gridCol;
+              c.fillRect(x + 1.5, y + 1.5, cw2 - 3, ch2 - 3);
+            }
+          }
+        };
+        drawPrb(0, half - 4, 0, "LEGACY SCHEDULER (RED = URLLC SLA COLLISION)", red);
+        drawPrb(half + 4, half - 4, 96, "CAUSAL PREEMPTION (CYAN = ZERO-MISS URLLC)", cyan);
+      } else if (rMode === "fec_queue") {
+        // 11: CausalFabric 128:1 Switch Queue Oscillograph + 6-Slot Erasure Block
+        const splitX = W * 0.56;
+        c.fillStyle = cyan;
+        c.fillText("128:1 INCAST SWITCH QUEUE (RED >1.8MB VS CYAN <22KB · 0 PFC)", 16, 22);
+        c.fillStyle = green;
+        c.fillText("0-RTT 4+2 ERASURE RECOVERY BLOCK", splitX + 14, 22);
+        const gx = 16;
+        const gy = 38;
+        const gw = splitX - 28;
+        const gh = H - 56;
+        c.strokeStyle = gridCol;
+        c.strokeRect(gx, gy, gw, gh);
+        c.strokeStyle = red;
+        c.lineWidth = 2;
+        c.beginPath();
+        for (let i = 0; i < 64; i += 1) {
+          const px = gx + (i / 63) * gw;
+          const py = gy + gh - Math.min(1, f32[labGOff + i] / 2400) * (gh - 12);
+          if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.stroke();
+        c.strokeStyle = cyan;
+        c.lineWidth = 2.6;
+        c.beginPath();
+        for (let i = 0; i < 64; i += 1) {
+          const px = gx + (i / 63) * gw;
+          const py = gy + gh - Math.min(1, f32[labGOff + 64 + i] / 2400) * (gh - 12) - 4;
+          if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+        }
+        c.stroke();
+        // Right: 6-slot erasure matrix
+        const bx = splitX + 14;
+        const bw = (W - bx - 18) / 2;
+        const bh = (gh - 16) / 3;
+        for (let s = 0; s < 6; s += 1) {
+          const o = labGOff + 128 + s * 8;
+          const isPar = f32[o + 1] > 0.5;
+          const dropped = f32[o + 2] > 0.5;
+          const rec = f32[o + 3] > 0.5;
+          const x = bx + (s % 2) * bw;
+          const y = gy + Math.floor(s / 2) * (bh + 8);
+          c.fillStyle = rec ? "rgba(16,185,129,0.22)" : isPar ? "rgba(168,85,247,0.20)" : "rgba(0,229,255,0.12)";
+          c.strokeStyle = rec ? green : isPar ? purple : cyan;
+          c.fillRect(x + 4, y, bw - 8, bh);
+          c.strokeRect(x + 4, y, bw - 8, bh);
+          c.fillStyle = txtCol;
+          c.fillText(isPar ? `PARITY P${s - 4}` : `DATA D${s}`, x + 12, y + 22);
+          c.fillStyle = rec ? green : dropped ? red : mutedCol;
+          c.fillText(rec ? "DROPPED → 0-RTT OK" : isPar ? "LINEAR PARITY" : "DIRECT P2P OK", x + 12, y + 42);
+        }
+      } else if (rMode === "agent_tree") {
+        // 12: AgentGuard 7-Node Multi-Hop Delegation Tree + Equal-TS Critic Race Bars
+        const splitX = W * 0.50;
+        c.fillStyle = cyan;
+        c.fillText("MULTI-HOP DELEGATION TREE (ATTENUATED CAPS + MAC)", 16, 22);
+        c.fillStyle = amber;
+        c.fillText("LIVE EQUAL-TS CRITIC VS TOOL RACE", splitX + 14, 22);
+        const names = ["ROOT", "PLANNER", "CRITIC", "SQL", "WIRE", "SHELL", "AUDIT"];
+        for (let i = 1; i < 7; i += 1) {
+          const o = labGOff + i * 12;
+          const p = Math.round(f32[o]);
+          if (p >= 0 && p < 7) {
+            const po = labGOff + p * 12;
+            c.strokeStyle = gridCol;
+            c.lineWidth = 1.6;
+            c.beginPath();
+            c.moveTo(16 + f32[po + 5] * (splitX - 32), 36 + f32[po + 6] * (H - 56));
+            c.lineTo(16 + f32[o + 5] * (splitX - 32), 36 + f32[o + 6] * (H - 56));
+            c.stroke();
+          }
+        }
+        for (let i = 0; i < 7; i += 1) {
+          const o = labGOff + i * 12;
+          const nx = 16 + f32[o + 5] * (splitX - 32);
+          const ny = 36 + f32[o + 6] * (H - 56);
+          const st = Math.round(f32[o + 3]);
+          const col = st === 2 ? amber : st === 3 ? red : i === 2 ? green : cyan;
+          c.fillStyle = isLight ? "#ffffff" : "#0b1324";
+          c.strokeStyle = col;
+          c.lineWidth = f32[o + 7] > 0.2 ? 3 : 1.6;
+          c.beginPath(); c.roundRect(nx - 32, ny - 14, 64, 28, 6); c.fill(); c.stroke();
+          c.fillStyle = col;
+          c.fillText(names[i], nx - 20, ny + 4);
+        }
+        // Right: Critic vs Tool race bars
+        const rx = splitX + 14;
+        const rw = W - rx - 20;
+        for (let i = 0; i < 6; i += 1) {
+          const o = labGOff + 96 + i * 8;
+          const y = 44 + i * ((H - 64) / 6);
+          c.fillStyle = gridCol;
+          c.fillRect(rx, y, rw, 22);
+          if (f32[o + 7] > 0.5) {
+            const inj = f32[o + 2] > 0.5 || f32[o + 6] > 0.5;
+            c.fillStyle = inj ? red : green;
+            c.fillRect(rx, y + 2, Math.min(rw, f32[o] * rw), 8);
+            c.fillStyle = amber;
+            c.fillRect(rx, y + 12, Math.min(rw, f32[o + 1] * rw), 8);
+            c.fillStyle = txtCol;
+            c.fillText(f32[o + 4] > 0.5 ? "VETOED PRE-COMMIT" : inj ? "RACING CRITIC..." : "AUTHORIZED", rx + 6, y + 15);
+          }
+        }
+      } else if (rMode === "kv_pipe") {
+        // 13: TensorLink 16-Block Local-Memory Tile Map + Split Wire Pipe
+        const splitX = W * 0.44;
+        c.fillStyle = cyan;
+        c.fillText("16-BLOCK DIRECT ACCELERATOR TILE MAP", 16, 22);
+        c.fillStyle = purple;
+        c.fillText("SPLIT WIRE PIPE: BASE64-JSON VS 40B PASS-BY-REF", splitX + 14, 22);
+        const tw = (splitX - 36) / 4;
+        const th = (H - 64) / 4;
+        for (let i = 0; i < 16; i += 1) {
+          const o = labGOff + i * 8;
+          const x = 16 + (i % 4) * tw;
+          const y = 38 + Math.floor(i / 4) * th;
+          const alloc = f32[o] > 0.5;
+          const flash = f32[o + 6] > 0.2;
+          c.fillStyle = flash ? "rgba(16,185,129,0.35)" : alloc ? "rgba(0,229,255,0.16)" : gridCol;
+          c.strokeStyle = flash ? green : alloc ? cyan : gridCol;
+          c.fillRect(x + 3, y + 3, tw - 6, th - 6);
+          c.strokeRect(x + 3, y + 3, tw - 6, th - 6);
+          c.fillStyle = txtCol;
+          c.fillText(`T${i}`, x + 8, y + 20);
+          if (alloc) {
+            c.fillStyle = green;
+            c.fillText(`${Math.round(f32[o + 2])}KB`, x + 8, y + 38);
+          }
+        }
+        // Right: split pipes
+        const px = splitX + 14;
+        const pw = W - px - 18;
+        c.fillStyle = "rgba(239,68,68,0.12)";
+        c.fillRect(px, 54, pw, 88);
+        c.fillStyle = red;
+        c.fillText("LEGACY HTTP BASE64+JSON: 349,642 B (~240 SEGMENTS)", px + 8, 72);
+        c.fillStyle = "rgba(0,229,255,0.10)";
+        c.fillRect(px, 184, pw, 88);
+        c.fillStyle = cyan;
+        c.fillText("PASS-BY-REF DESCRIPTOR: 248 B (1,410× LESS WIRE)", px + 8, 202);
+        for (let i = 0; i < 10; i += 1) {
+          const o = labGOff + 128 + i * 8;
+          if (f32[o + 7] < 0.5) continue;
+          const lx = px + 8 + f32[o] * (pw - 80);
+          const ax = px + 8 + f32[o + 1] * (pw - 40);
+          c.fillStyle = red;
+          c.fillRect(lx, 90, 68, 32);
+          c.fillStyle = "#040811";
+          c.fillText("349 KB", lx + 12, 110);
+          c.fillStyle = green;
+          c.fillRect(ax, 220, 26, 20);
+        }
+      } else if (rMode === "pqc_ladder") {
+        // 14: QuantumWire Single-MTU Handshake Ladder + 8-Peer BFT Quorum Ring
+        const splitX = W * 0.54;
+        c.fillStyle = cyan;
+        c.fillText("1-RTT SINGLE-MTU (1,192 B) VS MULTI-MTU FRAGMENTED", 16, 22);
+        c.fillStyle = green;
+        c.fillText("8-PEER QUORUM & KEY-EPOCH RING", splitX + 14, 22);
+        const lx = 24;
+        const lw = splitX - 40;
+        c.strokeStyle = red;
+        c.strokeRect(lx, 42, lw, 118);
+        c.fillStyle = red;
+        c.fillText("LEGACY MULTI-MTU HANDSHAKE (2–3 RTT · FRAGMENTS)", lx + 8, 60);
+        c.strokeStyle = cyan;
+        c.strokeRect(lx, 182, lw, 118);
+        c.fillStyle = cyan;
+        c.fillText("SINGLE-MTU 1-RTT HANDSHAKE (954 µs · 0 FRAGS)", lx + 8, 200);
+        for (let i = 0; i < 16; i += 1) {
+          const o = labGOff + i * 8;
+          if (f32[o + 7] < 0.5) continue;
+          const isQw = f32[o + 2] > 0.5;
+          const fx = lx + 10 + f32[o] * (lw - 64);
+          const fy = isQw ? 228 + (i % 3) * 20 : 84 + (i % 3) * 22;
+          c.fillStyle = isQw ? (f32[o + 3] > 2.5 ? amber : green) : red;
+          c.fillRect(fx, fy, isQw ? 44 : 62, 14);
+        }
+        // Right: 8-peer circular quorum ring
+        const cx = splitX + (W - splitX) * 0.5;
+        const cy = H * 0.54;
+        const rad = Math.min((W - splitX) * 0.34, H * 0.32);
+        c.strokeStyle = gridCol;
+        c.beginPath(); c.arc(cx, cy, rad, 0, Math.PI * 2); c.stroke();
+        for (let i = 0; i < 8; i += 1) {
+          const o = labGOff + 128 + i * 8;
+          const ang = f32[o];
+          const quar = f32[o + 1] > 0.5;
+          const px = cx + Math.cos(ang) * rad;
+          const py = cy + Math.sin(ang) * rad;
+          c.fillStyle = quar ? red : green;
+          c.beginPath(); c.arc(px, py, 12, 0, Math.PI * 2); c.fill();
+          c.fillStyle = "#040811";
+          c.fillText(quar ? "Q" : `E${Math.round(f32[o + 3])}`, px - 7, py + 3);
+        }
+      }
+
+      // Update 4 bespoke live KPI tiles
+      labKpiEls.forEach(({ kp, valEl, subEl }) => {
+        const asV = f32[labMOff + kp.as_idx];
+        const legV = f32[labMOff + kp.leg_idx];
+        const d = kp.dec || 0;
+        const fmt = (v) => (d === 0 ? Math.round(v).toLocaleString("en-US") : v.toFixed(d));
+        valEl.textContent = `${kp.prefix || ""}${fmt(asV)}${kp.suffix || ""}`;
+        const legSuf = kp.leg_suffix !== undefined ? kp.leg_suffix : (kp.suffix || "");
+        subEl.textContent = `${kp.label} (Legacy: ${kp.prefix || ""}${fmt(legV)}${legSuf})`;
+      });
+    };
+
     // Watermarked NDA Executive Summary Export (.md) & Print/PDF
     const exportBtn = document.getElementById("exportBriefBtn");
     if (exportBtn) {
@@ -2184,6 +2888,7 @@
       }
 
       updateDomTelemetry(f32);
+      paintBespokeLab(f32, isLight);
       paintSilicon(f32, isLight);
       paintThroughput(f32, isLight);
     };
@@ -2196,6 +2901,7 @@
     // Single unified resize handler cleaned up automatically in stopSimulation()
     activeResizeHandler = () => {
       fitCanvas();
+      if (hasLabWasm) fitLabCanvas();
       if (hasSilWasm) fitSilCanvas();
       if (hasTpWasm) fitTpCanvas();
       if (hasSzWasm) fitSzCanvas();

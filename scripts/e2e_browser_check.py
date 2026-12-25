@@ -178,7 +178,7 @@ def run_e2e() -> int:
                 page.click("#ndaUnlockBtn")
                 page.wait_for_selector("#ndaWorkbench:not([hidden])", timeout=15000)
                 page.wait_for_timeout(600)
-                for cid in ("#simCanvas", "#silCanvas", "#tpCanvas", "#szCanvas"):
+                for cid in ("#labCanvas", "#simCanvas", "#silCanvas", "#tpCanvas", "#szCanvas"):
                     if not canvas_has_pixels(page, cid):
                         errors.append(f"zeroghost-unlocked: canvas {cid} rendered blank")
                 page.click("#lockSessionBtn")
