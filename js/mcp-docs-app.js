@@ -11,7 +11,7 @@
   const pageSlug = (document.body && document.body.getAttribute("data-vertical")) || "mcp-docs";
   const STORAGE_KEY = "alphasort_field_prefs_v1";
 
-  let prefs = { theme: "dark" };
+  let prefs = { theme: "dark", layNotes: true };
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) prefs = { ...prefs, ...JSON.parse(raw) };
@@ -20,6 +20,7 @@
   const rootEl = document.documentElement;
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   const themeToggleBtn = document.getElementById("themeToggleBtn");
+  const layToggleBtn = document.getElementById("layToggleBtn");
 
   const applyTheme = (theme) => {
     prefs.theme = theme === "light" ? "light" : "dark";
@@ -32,9 +33,22 @@
     }
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs)); } catch (_e) { /* ignore */ }
   };
+  const applyLayNotes = (enabled) => {
+    prefs.layNotes = enabled !== false;
+    rootEl.setAttribute("data-lay-notes", prefs.layNotes ? "on" : "off");
+    if (layToggleBtn) {
+      layToggleBtn.textContent = prefs.layNotes ? "Plain English: On" : "Plain English: Off";
+      layToggleBtn.setAttribute("aria-pressed", String(prefs.layNotes));
+    }
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs)); } catch (_e) { /* ignore */ }
+  };
   applyTheme(prefs.theme);
+  applyLayNotes(prefs.layNotes);
   if (themeToggleBtn) {
     themeToggleBtn.addEventListener("click", () => applyTheme(prefs.theme === "light" ? "dark" : "light"));
+  }
+  if (layToggleBtn) {
+    layToggleBtn.addEventListener("click", () => applyLayNotes(!prefs.layNotes));
   }
 
   const el = (tag, cls, text) => {
@@ -195,6 +209,7 @@
   let visualMetaMap = new Map();
   let keydownHandler = null;
   let scrollHandler = null;
+  let hashchangeHandler = null;
   let currentBriefing = null;
   let currentMeta = null;
   let currentWasm = null;
@@ -215,6 +230,10 @@
     if (scrollHandler) {
       window.removeEventListener("scroll", scrollHandler);
       scrollHandler = null;
+    }
+    if (hashchangeHandler) {
+      window.removeEventListener("hashchange", hashchangeHandler);
+      hashchangeHandler = null;
     }
     currentBriefing = null;
     currentMeta = null;
@@ -526,7 +545,8 @@
       const v = blk.variant || "info";
       const box = el("aside", `doc-callout is-${v}`);
       const title = el("div", "doc-callout-title");
-      title.appendChild(el("span", "doc-callout-tag", v));
+      const tagLabel = v === "lay" ? "PLAIN ENGLISH" : v;
+      title.appendChild(el("span", "doc-callout-tag", tagLabel));
       const titleTxt = el("span", "");
       appendRichText(titleTxt, blk.title || "");
       title.appendChild(titleTxt);
@@ -1804,7 +1824,10 @@
             lines.push(`### ${sec.title}`, "");
             (sec.blocks || []).forEach((b) => {
               if (b.type === "p" && b.text) lines.push(b.text, "");
-              if (b.type === "callout") lines.push(`> **${b.title}:** ${b.body}`, "");
+              if (b.type === "callout") {
+                const prefix = b.variant === "lay" ? "Plain English — " : "";
+                lines.push(`> **${prefix}${b.title}:** ${b.body}`, "");
+              }
               if (b.type === "metrics") {
                 (b.items || []).forEach((it) => lines.push(`- **${it.val}** — ${it.lbl}${it.sub ? ` (${it.sub})` : ""}`));
                 lines.push("");
@@ -1853,17 +1876,30 @@
     const safeDecode = (s) => {
       try { return decodeURIComponent(s); } catch (_e) { return ""; }
     };
-    let initPage = (tabs[0] && tabs[0].defaultPage) || (pages[0] && pages[0].id);
-    let initSec = "";
-    const h = window.location.hash || "";
-    const pm = h.match(/(?:^#|&)page=([^&]+)/i);
-    if (pm) {
-      const candidate = safeDecode(pm[1]);
-      if (pageById.has(candidate)) initPage = candidate;
-    }
-    const sm = h.match(/(?:^#|&)sec=([^&]+)/i);
-    if (sm) initSec = safeDecode(sm[1]);
-    navigateToPage(initPage, initSec);
+    const parseHashTarget = () => {
+      const h = window.location.hash || "";
+      let pid = "";
+      let sec = "";
+      const pm = h.match(/(?:^#|&)page=([^&]+)/i);
+      if (pm) {
+        const candidate = safeDecode(pm[1]);
+        if (pageById.has(candidate)) pid = candidate;
+      }
+      const sm = h.match(/(?:^#|&)sec=([^&]+)/i);
+      if (sm) sec = safeDecode(sm[1]);
+      return { pid, sec };
+    };
+    const initial = parseHashTarget();
+    const initPage = initial.pid || (tabs[0] && tabs[0].defaultPage) || (pages[0] && pages[0].id);
+    navigateToPage(initPage, initial.sec);
+
+    hashchangeHandler = () => {
+      const target = parseHashTarget();
+      if (target.pid && (target.pid !== activePageId || target.sec)) {
+        navigateToPage(target.pid, target.sec);
+      }
+    };
+    window.addEventListener("hashchange", hashchangeHandler);
   };
 
   const attemptUnlock = async (rawToken, isAuto) => {

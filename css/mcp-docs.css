@@ -1050,6 +1050,34 @@ html[data-theme="light"] .doc-nav-btn.is-active {
   background: rgba(240, 79, 94, 0.1);
 }
 
+.doc-callout.is-lay {
+  border-color: rgba(56, 189, 248, 0.34);
+  border-left: 3px solid #38bdf8;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.09), rgba(52, 211, 153, 0.06));
+}
+
+.doc-callout.is-lay .doc-callout-tag {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #38bdf8;
+}
+
+html[data-theme="light"] .doc-callout.is-lay {
+  border-color: rgba(2, 132, 199, 0.3);
+  border-left-color: #0284c7;
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(16, 185, 129, 0.06));
+}
+
+html[data-theme="light"] .doc-callout.is-lay .doc-callout-tag {
+  background: rgba(2, 132, 199, 0.12);
+  border-color: rgba(2, 132, 199, 0.35);
+  color: #0369a1;
+}
+
+html[data-lay-notes="off"] .doc-callout.is-lay {
+  display: none;
+}
+
 .doc-callout-title {
   display: flex;
   align-items: center;
@@ -2388,6 +2416,14 @@ html[data-theme="light"] .doc-code-tab.is-active {
   .doc-table tr {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+  .doc-callout.is-lay {
+    border-color: #0284c7 !important;
+    background: #f0f9ff !important;
+  }
+  .doc-callout.is-lay .doc-callout-tag {
+    color: #0369a1 !important;
+    border-color: #0284c7 !important;
   }
   .doc-table th,
   .doc-table td {
