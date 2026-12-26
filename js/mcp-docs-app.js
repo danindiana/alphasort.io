@@ -1393,6 +1393,384 @@
       recalc();
       return box;
     }
+    if (t === "ml_playground") {
+      const cat = blk.catalog || {};
+      const workloads = cat.workloads || [];
+      const sovModes = cat.sovereignty_modes || [];
+      const guards = cat.guards || [];
+      const quants = cat.quants || [];
+      const subprods = cat.subproducts || [];
+      const hwTiers = cat.hw_tiers || {};
+      const conc = cat.concessions || {};
+
+      const box = el("div", "doc-qcalc");
+      const tabBar = el("div", "doc-code-tablist doc-ml-tabs");
+      tabBar.setAttribute("role", "tablist");
+      const tabAdv = el("button", "doc-code-tab is-active", cat.advisor_tab_label || "ML Fit Advisor");
+      tabAdv.type = "button";
+      tabAdv.setAttribute("role", "tab");
+      tabAdv.setAttribute("aria-selected", "true");
+      const tabSim = el("button", "doc-code-tab", cat.sim_tab_label || "Precision & Causal Simulator");
+      tabSim.type = "button";
+      tabSim.setAttribute("role", "tab");
+      tabSim.setAttribute("aria-selected", "false");
+      tabBar.appendChild(tabAdv);
+      tabBar.appendChild(tabSim);
+
+      // ---- Panel 1: ML Workload Fit Advisor ----
+      const panelAdv = el("div", "doc-ml-panel");
+      const advGrid = el("div", "doc-qcalc-controls");
+      const mkField = (label, ctrl) => {
+        const f = el("label", "doc-qcalc-field");
+        f.appendChild(el("span", "doc-qcalc-lbl", label));
+        f.appendChild(ctrl);
+        return f;
+      };
+
+      const wlSel = el("select", "doc-qcalc-input");
+      workloads.forEach((w) => {
+        const opt = document.createElement("option");
+        opt.value = w.id;
+        opt.textContent = w.label;
+        wlSel.appendChild(opt);
+      });
+      if (cat.default_workload) wlSel.value = cat.default_workload;
+
+      const spInp = el("input", "doc-qcalc-input");
+      spInp.type = "number";
+      spInp.min = "1";
+      spInp.max = "99";
+      spInp.step = "1";
+      spInp.value = "92";
+
+      const sovSel = el("select", "doc-qcalc-input");
+      sovModes.forEach((s) => {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = s.label;
+        sovSel.appendChild(opt);
+      });
+
+      const strInp = el("input", "doc-qcalc-input");
+      strInp.type = "number";
+      strInp.min = "1";
+      strInp.max = "512";
+      strInp.step = "1";
+      strInp.value = "8";
+
+      advGrid.appendChild(mkField("ML Workload Pattern", wlSel));
+      advGrid.appendChild(mkField("Event / Feature Sparsity (%)", spInp));
+      advGrid.appendChild(mkField("Data Sovereignty", sovSel));
+      advGrid.appendChild(mkField("Concurrent Sensor Streams", strInp));
+
+      const chkRow = el("div", "doc-ml-checks");
+      const mkChk = (labelText) => {
+        const wrap = el("label", "doc-ml-check");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        wrap.appendChild(cb);
+        wrap.appendChild(el("span", "", labelText));
+        return { wrap, cb };
+      };
+      const chkDeep = mkChk(cat.deep_check_label || "Requires full from-scratch deep backprop pretraining");
+      const chkBat = mkChk(cat.battery_check_label || "Requires sub-milliwatt battery / implantable ASIC (<10 mW)");
+      chkRow.appendChild(chkDeep.wrap);
+      chkRow.appendChild(chkBat.wrap);
+
+      const advActions = el("div", "doc-qcalc-actions");
+      const copyMlBtn = el("button", "doc-btn doc-btn-secondary doc-btn-sm", "Copy ML Sizing Brief");
+      copyMlBtn.type = "button";
+      advActions.appendChild(copyMlBtn);
+
+      const advKpis = el("div", "doc-metrics-grid doc-qcalc-kpis");
+      const advWarns = el("div", "doc-qcalc-warns");
+      const advTblWrap = el("div", "doc-table-wrap");
+      const advTbl = el("table", "doc-table");
+      const advThead = document.createElement("thead");
+      const advHr = document.createElement("tr");
+      ["Assessment Dimension", "Recommendation & Verified Proof"].forEach((h) => advHr.appendChild(el("th", "", h)));
+      advThead.appendChild(advHr);
+      advTbl.appendChild(advThead);
+      const advTbody = document.createElement("tbody");
+      advTbl.appendChild(advTbody);
+      advTblWrap.appendChild(advTbl);
+
+      let lastMlBrief = "";
+      const recalcAdv = () => {
+        const w = workloads.find((x) => x.id === wlSel.value) || workloads[0];
+        if (!w) return;
+        const sparsity = Math.max(1, Math.min(99, parseFloat(spInp.value) || 92));
+        const streams = Math.max(1, Math.min(512, parseInt(strInp.value, 10) || 8));
+        const sov = sovSel.value;
+        const needDeep = chkDeep.cb.checked;
+        const needBat = chkBat.cb.checked;
+        const activeFrac = Math.max(0.01, (100 - sparsity) / 100);
+        const sparseSpeedup = Math.min(562.5, 1 / activeFrac);
+
+        let verdict = w.verdict || "STRONG_FIT";
+        const warns = [];
+        if (needDeep) {
+          verdict = "HONEST CONCESSION";
+          if (conc.bptt) warns.push(`HONEST CONCESSION: ${conc.bptt}`);
+        } else if (needBat) {
+          verdict = "HONEST CONCESSION";
+          if (conc.sub_mw) warns.push(`HONEST CONCESSION: ${conc.sub_mw}`);
+        } else if (sparsity < 80 && w.id === "event_vision_dvs") {
+          verdict = "HYBRID_FIT";
+          if (conc.dense_rgb) warns.push(`BOUNDARY CHECK: ${conc.dense_rgb}`);
+        }
+        if (w.boundary) warns.push(`DEPLOY BOUNDARY: ${w.boundary}`);
+
+        let hwRec = hwTiers.alphabox || "Edge Appliance";
+        if (sov === "hipaa_clinical" || sov === "airgapped" || w.sku === "AS-V01.1" || w.sku === "AS-V01.2") {
+          hwRec = streams > 24 ? (hwTiers.loudbox || "Multi-Stream Rack") : (hwTiers.quietbox || "Whisper-Quiet Deskside");
+        } else if (streams > 16 || w.sku === "AS-V01.3") {
+          hwRec = hwTiers.loudbox || "Multi-Stream Rack";
+        }
+
+        lastMlBrief = [
+          `ML Workload Sizing Brief — ${w.label}`,
+          `Fit Verdict: ${verdict} | Recommended SKU: ${w.sku} (${w.sku_name})`,
+          `Sparsity: ${sparsity.toFixed(0)}% (${sparseSpeedup.toFixed(1)}x sparse compute factor) | Streams: ${streams} | Sovereignty: ${sov}`,
+          `Hardware Tier: ${hwRec} | Facility Heat Delta: ${w.heat_cut || "-50%"}`,
+          `Pattern: ${w.pattern}`,
+          `Proof: ${w.proof}`,
+        ].join("\n");
+
+        clear(advKpis);
+        [
+          [verdict, "Fit Verdict", `${w.sku} · ${w.sku_name}`],
+          [`${sparseSpeedup.toFixed(1)}×`, "Sparse Activity Factor", `${sparsity.toFixed(0)}% event sparsity (${streams} streams)`],
+          [w.heat_cut || "-50.5%", "Site Heat Cut vs GPU", "Includes host chassis & cooling PUE"],
+          [w.sku, "Recommended SKU", hwRec.split("(")[0].trim()],
+        ].forEach(([val, lbl, sub]) => {
+          const card = el("div", "doc-metric-card");
+          card.appendChild(el("div", "doc-metric-val", val));
+          card.appendChild(el("div", "doc-metric-lbl", lbl));
+          card.appendChild(el("div", "doc-metric-sub", sub));
+          advKpis.appendChild(card);
+        });
+
+        clear(advWarns);
+        warns.forEach((msg) => advWarns.appendChild(el("div", "doc-qcalc-warn", msg)));
+
+        clear(advTbody);
+        [
+          ["Recommended Architecture Pattern", w.pattern],
+          ["Hardware Tier & Acoustics", hwRec],
+          ["Verified Benchmark Proof", w.proof],
+          ["Data Sovereignty Mode", (sovModes.find((s) => s.id === sov) || {}).label || sov],
+        ].forEach(([k, val]) => {
+          const tr = document.createElement("tr");
+          tr.appendChild(el("td", "", k));
+          tr.appendChild(el("td", "", val));
+          advTbody.appendChild(tr);
+        });
+      };
+
+      copyMlBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(lastMlBrief);
+          copyMlBtn.textContent = "ML Brief Copied ✓";
+          window.setTimeout(() => { copyMlBtn.textContent = "Copy ML Sizing Brief"; }, 1600);
+        } catch (_e) {
+          copyMlBtn.textContent = "Copy Unavailable";
+        }
+      });
+
+      [wlSel, spInp, sovSel, strInp, chkDeep.cb, chkBat.cb].forEach((c) => {
+        c.addEventListener("change", recalcAdv);
+        c.addEventListener("input", recalcAdv);
+      });
+
+      panelAdv.appendChild(advGrid);
+      panelAdv.appendChild(chkRow);
+      panelAdv.appendChild(advActions);
+      panelAdv.appendChild(advKpis);
+      panelAdv.appendChild(advWarns);
+      panelAdv.appendChild(advTblWrap);
+
+      // ---- Panel 2: IEEE-754 Precision & Causal Update Simulator ----
+      const panelSim = el("div", "doc-ml-panel");
+      panelSim.hidden = true;
+      const simGrid = el("div", "doc-qcalc-controls");
+
+      const guardSel = el("select", "doc-qcalc-input");
+      guards.forEach((g) => {
+        const opt = document.createElement("option");
+        opt.value = g.id;
+        opt.textContent = g.label;
+        guardSel.appendChild(opt);
+      });
+
+      const quantSel = el("select", "doc-qcalc-input");
+      quants.forEach((q) => {
+        const opt = document.createElement("option");
+        opt.value = q.id;
+        opt.textContent = q.label;
+        quantSel.appendChild(opt);
+      });
+
+      const lrSel = el("select", "doc-qcalc-input");
+      [["0.00001", "1e-5 (Ultra-Fine Continual)"], ["0.0001", "1e-4 (Standard Edge Drift)"], ["0.001", "1e-3 (Rapid Adaptation)"], ["0.01", "1e-2 (Coarse Step)"]].forEach(([val, lbl]) => {
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = lbl;
+        lrSel.appendChild(opt);
+      });
+      lrSel.value = "0.0001";
+
+      const stepsInp = el("input", "doc-qcalc-input");
+      stepsInp.type = "number";
+      stepsInp.min = "200";
+      stepsInp.max = "5000";
+      stepsInp.step = "200";
+      stepsInp.value = "2000";
+
+      const subSel = el("select", "doc-qcalc-input");
+      subprods.forEach((sp) => {
+        const opt = document.createElement("option");
+        opt.value = sp.id;
+        opt.textContent = sp.label;
+        subSel.appendChild(opt);
+      });
+
+      simGrid.appendChild(mkField("Causal Guard Policy", guardSel));
+      simGrid.appendChild(mkField("Weight Accumulation Mode", quantSel));
+      simGrid.appendChild(mkField("Learning Rate (eta)", lrSel));
+      simGrid.appendChild(mkField("Update Steps (200–5,000)", stepsInp));
+      simGrid.appendChild(mkField("Turnkey Veto Verification", subSel));
+
+      const simKpis = el("div", "doc-metrics-grid doc-qcalc-kpis");
+      const simWarns = el("div", "doc-qcalc-warns");
+      const simTblWrap = el("div", "doc-table-wrap");
+      const simTbl = el("table", "doc-table");
+      const simThead = document.createElement("thead");
+      const simHr = document.createElement("tr");
+      ["Simulation Output", "Measured Value"].forEach((h) => simHr.appendChild(el("th", "", h)));
+      simThead.appendChild(simHr);
+      simTbl.appendChild(simThead);
+      const simTbody = document.createElement("tbody");
+      simTbl.appendChild(simTbody);
+      simTblWrap.appendChild(simTbl);
+
+      const f32Arr = new Float32Array(1);
+      const u32Arr = new Uint32Array(f32Arr.buffer);
+      const toNarrowRtn = (x) => {
+        f32Arr[0] = x;
+        let u = u32Arr[0];
+        const lsb = (u >>> 16) & 1;
+        u = (u + 0x7fff + lsb) >>> 0;
+        u32Arr[0] = (u & 0xffff0000) >>> 0;
+        return f32Arr[0];
+      };
+      const runSim = () => {
+        const g = guards.find((x) => x.id === guardSel.value) || guards[0];
+        const q = quants.find((x) => x.id === quantSel.value) || quants[0];
+        const sp = subprods.find((x) => x.id === subSel.value) || subprods[0];
+        if (!g || !q) return;
+
+        const lr = parseFloat(lrSel.value) || 0.0001;
+        const steps = Math.max(200, Math.min(5000, parseInt(stepsInp.value, 10) || 2000));
+        const baseStep = Math.fround(lr * 0.5);
+        const leakFrac = (g.leak_pct || 0) / 100.0;
+
+        let refW = 1.0;
+        let simW = 1.0;
+        let rng = 0x9e3779b9;
+        for (let i = 0; i < steps; i++) {
+          refW = Math.fround(refW + baseStep);
+          const corrupted = leakFrac > 0 && ((i * 37) % 1000) < leakFrac * 1000;
+          const signedStep = corrupted ? Math.fround(-baseStep) : baseStep;
+          if (q.id === "narrow_rtn") {
+            simW = toNarrowRtn(simW + signedStep);
+          } else if (q.id === "narrow_sr") {
+            rng ^= rng << 13;
+            rng ^= rng >>> 17;
+            rng ^= rng << 5;
+            f32Arr[0] = simW + signedStep;
+            const u = (u32Arr[0] + (rng & 0xffff)) >>> 0;
+            u32Arr[0] = (u & 0xffff0000) >>> 0;
+            simW = f32Arr[0];
+          } else {
+            simW = Math.fround(simW + signedStep);
+          }
+        }
+
+        const refDelta = refW - 1.0;
+        const simDelta = simW - 1.0;
+        const relErrPct = refDelta > 1e-12 ? (Math.abs(simDelta - refDelta) / refDelta) * 100.0 : 0.0;
+        const stalled = q.id === "narrow_rtn" && Math.abs(simDelta) < 1e-9;
+        const readoutVal = toNarrowRtn(simW);
+
+        clear(simKpis);
+        [
+          [stalled ? "0.0000 (STALLED)" : `+${simDelta.toFixed(4)}`, "Simulated Weight Delta", `Exact reference: +${refDelta.toFixed(4)}`],
+          [`${relErrPct.toFixed(2)}%`, "Relative Error vs Wide Ref", q.id === "wide_master" && leakFrac === 0 ? "Bit-exact master accumulation" : "Quantization / straggler drift"],
+          [`${(g.acc_pct || 0).toFixed(1)}%`, "Online Continual Accuracy", `${(g.leak_pct || 0).toFixed(1)}% straggler leak · ${(g.fp_pct || 0).toFixed(1)}% FP`],
+          [leakFrac === 0 ? "0 LEAKS (SAFE)" : "RACE LEAK", "Equal-TS Veto Check", sp ? sp.label.split("(")[0].trim() : "Veto Check"],
+        ].forEach(([val, lbl, sub]) => {
+          const card = el("div", "doc-metric-card");
+          card.appendChild(el("div", "doc-metric-val", val));
+          card.appendChild(el("div", "doc-metric-lbl", lbl));
+          card.appendChild(el("div", "doc-metric-sub", sub));
+          simKpis.appendChild(card);
+        });
+
+        clear(simWarns);
+        if (stalled) {
+          simWarns.appendChild(el("div", "doc-qcalc-warn", `PRECISION STAGNATION DETECTED: At eta=${lr}, naive narrow round-to-nearest rounds every update back to 1.0000 (0.0000 weight delta over ${steps} steps). Switch to Wide Master Accumulation to restore 0.00% drift.`));
+        }
+        if (g.warn) {
+          simWarns.appendChild(el("div", "doc-qcalc-warn", `CAUSAL GUARD ALERT: ${g.warn}`));
+        }
+        if (sp) {
+          simWarns.appendChild(el("div", "doc-qcalc-warn", `TURNKEY VETO RESULT (${sp.label}): ${leakFrac === 0 ? sp.veto_msg : sp.leak_msg}`));
+        }
+
+        clear(simTbody);
+        [
+          ["Weight Before → After (Master / Quantized Readout)", `1.0000 → ${simW.toFixed(5)} (readout ${readoutVal.toFixed(4)})`],
+          ["Exact FP32 Reference Final Weight", `${refW.toFixed(5)} (+${refDelta.toFixed(5)} over ${steps} steps)`],
+          ["Causal Guard Policy", g.label],
+          ["Weight Accumulation Mode", q.label],
+        ].forEach(([k, val]) => {
+          const tr = document.createElement("tr");
+          tr.appendChild(el("td", "", k));
+          tr.appendChild(el("td", "", val));
+          simTbody.appendChild(tr);
+        });
+      };
+
+      [guardSel, quantSel, lrSel, stepsInp, subSel].forEach((c) => {
+        c.addEventListener("change", runSim);
+        c.addEventListener("input", runSim);
+      });
+
+      panelSim.appendChild(simGrid);
+      panelSim.appendChild(simKpis);
+      panelSim.appendChild(simWarns);
+      panelSim.appendChild(simTblWrap);
+
+      const setTab = (mode) => {
+        const isAdv = mode === "adv";
+        tabAdv.classList.toggle("is-active", isAdv);
+        tabAdv.setAttribute("aria-selected", String(isAdv));
+        tabSim.classList.toggle("is-active", !isAdv);
+        tabSim.setAttribute("aria-selected", String(!isAdv));
+        panelAdv.hidden = !isAdv;
+        panelSim.hidden = isAdv;
+        if (isAdv) recalcAdv(); else runSim();
+      };
+      tabAdv.addEventListener("click", () => setTab("adv"));
+      tabSim.addEventListener("click", () => setTab("sim"));
+
+      box.appendChild(tabBar);
+      box.appendChild(panelAdv);
+      box.appendChild(panelSim);
+      recalcAdv();
+      return box;
+    }
     if (t === "figure") {
       const url = visualUrlMap.get(blk.visual_id);
       const vMeta = visualMetaMap.get(blk.visual_id);

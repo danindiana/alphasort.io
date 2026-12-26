@@ -2371,6 +2371,31 @@ html[data-theme="light"] .doc-code-tab.is-active {
   color: var(--doc-text-main);
 }
 
+.doc-ml-tabs {
+  margin: -18px -18px 16px;
+  border-radius: var(--doc-radius-md) var(--doc-radius-md) 0 0;
+}
+
+.doc-ml-panel[hidden] {
+  display: none;
+}
+
+.doc-ml-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.doc-ml-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  color: var(--doc-text-secondary);
+  cursor: pointer;
+}
+
 @media (max-width: 720px) {
   .doc-qcalc-controls {
     grid-template-columns: 1fr;

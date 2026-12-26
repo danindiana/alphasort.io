@@ -1905,21 +1905,31 @@
             c.fillText("CANCEL PRIORITY", midX - 118, y + barH - 2);
           }
         }
-        // Right pane: 64-pt cumulative ghost PnL trace
-        const gx = midX + 14;
+        // Right pane: 64-pt cumulative ghost PnL trace with Y-axis ticks & gridlines
+        const gx = midX + 52;
         const gw = W - gx - 18;
         const gy = 40;
         const gh = H - 64;
-        c.strokeStyle = gridCol;
-        c.strokeRect(gx, gy, gw, gh);
+        c.fillStyle = isLight ? "rgba(15,23,42,0.03)" : "rgba(5,10,18,0.55)";
+        c.fillRect(gx, gy, gw, gh);
         let maxPnl = 100;
         for (let i = 0; i < 64; i += 1) maxPnl = Math.max(maxPnl, f32[labGOff + 144 + i]);
+        c.font = "500 9px 'JetBrains Mono', monospace";
+        [0, 0.5, 1.0].forEach((f) => {
+          const ly = gy + gh - f * (gh - 16) - 4;
+          c.strokeStyle = isLight ? "rgba(15,23,42,0.08)" : "rgba(148,163,184,0.12)";
+          c.beginPath(); c.moveTo(gx, ly); c.lineTo(gx + gw, ly); c.stroke();
+          c.fillStyle = mutedCol;
+          c.fillText(`$${Math.round(f * maxPnl)}K`, midX + 12, ly + 3);
+        });
+        c.strokeStyle = gridCol;
+        c.strokeRect(gx, gy, gw, gh);
         c.strokeStyle = red;
         c.lineWidth = 2.2;
         c.beginPath();
         for (let i = 0; i < 64; i += 1) {
           const px = gx + (i / 63) * gw;
-          const py = gy + gh - (f32[labGOff + 144 + i] / maxPnl) * (gh - 16);
+          const py = gy + gh - (f32[labGOff + 144 + i] / maxPnl) * (gh - 16) - 4;
           if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
         }
         c.stroke();
@@ -1930,6 +1940,7 @@
         c.moveTo(gx, gy + gh - 4);
         c.lineTo(gx + gw, gy + gh - 4);
         c.stroke();
+        c.font = "600 10px 'JetBrains Mono', monospace";
         c.fillStyle = green;
         c.fillText("PROTECTED: $0.0K GHOST BLEED", gx + 10, gy + gh - 12);
       } else if (rMode === "waterfall") {
@@ -1962,18 +1973,18 @@
           c.fillText(!isMal ? "TLS" : asSt === 1 ? "VETO" : kind === 2 ? "EXFIL" : "C2", px - 15, py + 3);
         }
       } else if (rMode === "matrix") {
-        // 03: ClearCausal 4x4 Multi-Bank DvP Clearing Matrix
+        // 03: ClearCausal 4x4 Multi-Bank DvP Clearing Matrix (full-width balanced layout)
         const banks = ["FEDWIRE", "CLS FX", "CHIPS", "CCP"];
         c.fillStyle = cyan;
         c.fillText("4×4 ATOMIC MULTI-VENUE DvP CLEARING MATRIX (GROSS → 86% NETTED)", 16, 22);
-        const cellW = Math.min(165, (W - 160) / 4);
-        const cellH = (H - 90) / 4;
-        const ox = 110;
+        const ox = 104;
         const oy = 56;
+        const cellW = Math.max(120, (W - ox - 20) / 4);
+        const cellH = (H - 84) / 4;
         for (let r = 0; r < 4; r += 1) {
           c.fillStyle = mutedCol;
-          c.fillText(banks[r], 20, oy + r * cellH + cellH * 0.55);
-          c.fillText(banks[r], ox + r * cellW + 18, 44);
+          c.fillText(banks[r], 18, oy + r * cellH + cellH * 0.55);
+          c.fillText(banks[r], ox + r * cellW + 14, 44);
           for (let col = 0; col < 4; col += 1) {
             const idx = r * 4 + col;
             const o = labGOff + idx * 6;
@@ -2002,13 +2013,19 @@
         c.fillText("60.00 HZ MICROGRID FREQUENCY (RED=LEGACY PLC · CYAN=EVENT DISPATCH)", 16, 22);
         c.fillStyle = green;
         c.fillText("8 DER FEEDER Vpu", splitX + 16, 22);
-        const gx = 16;
+        const gx = 52;
         const gy = 38;
-        const gw = splitX - 28;
+        const gw = splitX - gx - 12;
         const gh = H - 56;
         c.strokeStyle = gridCol;
         c.strokeRect(gx, gy, gw, gh);
         const midY = gy + gh * 0.5;
+        c.font = "500 9px 'JetBrains Mono', monospace";
+        c.fillStyle = amber;
+        c.fillText("60.5Hz", 10, midY - gh * 0.34 + 3);
+        c.fillText("59.5Hz", 10, midY + gh * 0.34 + 3);
+        c.fillStyle = mutedCol;
+        c.fillText("60.0Hz", 10, midY + 3);
         c.strokeStyle = amber;
         c.setLineDash([4, 4]);
         c.beginPath();
@@ -2282,12 +2299,6 @@
         const gw = W - 56;
         const gh = H - 78;
         const capY = oy + gh * 0.42; // 1.0 capacity ceiling
-        c.strokeStyle = amber;
-        c.setLineDash([5, 4]);
-        c.beginPath(); c.moveTo(ox, capY); c.lineTo(ox + gw, capY); c.stroke();
-        c.setLineDash([]);
-        c.fillStyle = amber;
-        c.fillText("EXPERT CAPACITY CEILING (1.0× — ABOVE = TOKEN DROPS)", ox + 6, capY - 6);
         const colW = gw / 8;
         for (let i = 0; i < 8; i += 1) {
           const o = labGOff + i * 12;
@@ -2304,6 +2315,20 @@
           c.fillStyle = txtCol;
           c.fillText(`EXP ${i}`, x + 4, oy + gh + 16);
         }
+        // Draw ceiling dashed line & crisp pill badge ABOVE bars so no bar ever overlaps text
+        c.strokeStyle = amber;
+        c.lineWidth = 1.4;
+        c.setLineDash([5, 4]);
+        c.beginPath(); c.moveTo(ox, capY); c.lineTo(ox + gw, capY); c.stroke();
+        c.setLineDash([]);
+        c.lineWidth = 1;
+        const capLbl = "EXPERT CAPACITY CEILING (1.0× — ABOVE = TOKEN DROPS)";
+        c.font = "600 10px 'JetBrains Mono', monospace";
+        const capW = c.measureText(capLbl).width + 14;
+        c.fillStyle = isLight ? "rgba(255,255,255,0.92)" : "rgba(8,14,26,0.92)";
+        c.fillRect(ox + gw - capW - 4, capY - 21, capW, 17);
+        c.fillStyle = amber;
+        c.fillText(capLbl, ox + gw - capW + 3, capY - 9);
       } else if (rMode === "arena") {
         // 07: KineticVeto 2D Autonomous Fleet CBF Safety-Barrier Arena
         c.fillStyle = cyan;
@@ -2440,10 +2465,20 @@
         c.fillText("128:1 INCAST SWITCH QUEUE (RED >1.8MB VS CYAN <22KB · 0 PFC)", 16, 22);
         c.fillStyle = green;
         c.fillText("0-RTT 4+2 ERASURE RECOVERY BLOCK", splitX + 14, 22);
-        const gx = 16;
+        const gx = 54;
         const gy = 38;
-        const gw = splitX - 28;
+        const gw = splitX - gx - 12;
         const gh = H - 56;
+        c.fillStyle = isLight ? "rgba(15,23,42,0.03)" : "rgba(5,10,18,0.5)";
+        c.fillRect(gx, gy, gw, gh);
+        c.font = "500 9px 'JetBrains Mono', monospace";
+        [{ v: 2000, lbl: "2.0MB" }, { v: 1000, lbl: "1.0MB" }, { v: 22, lbl: "22KB" }].forEach((tk) => {
+          const ly = gy + gh - Math.min(1, tk.v / 2400) * (gh - 12) - 4;
+          c.strokeStyle = isLight ? "rgba(15,23,42,0.08)" : "rgba(148,163,184,0.11)";
+          c.beginPath(); c.moveTo(gx, ly); c.lineTo(gx + gw, ly); c.stroke();
+          c.fillStyle = tk.v === 22 ? cyan : mutedCol;
+          c.fillText(tk.lbl, 12, ly + 3);
+        });
         c.strokeStyle = gridCol;
         c.strokeRect(gx, gy, gw, gh);
         c.strokeStyle = red;
@@ -2514,26 +2549,42 @@
           c.fillStyle = isLight ? "#ffffff" : "#0b1324";
           c.strokeStyle = col;
           c.lineWidth = f32[o + 7] > 0.2 ? 3 : 1.6;
-          drawBox(nx - 32, ny - 14, 64, 28, 6); c.fill(); c.stroke();
+          drawBox(nx - 34, ny - 14, 68, 28, 6); c.fill(); c.stroke();
           c.fillStyle = col;
-          c.fillText(names[i], nx - 20, ny + 4);
+          const nw = c.measureText(names[i]).width;
+          c.fillText(names[i], nx - nw * 0.5, ny + 4);
         }
-        // Right: Critic vs Tool race bars
+        // Right: Critic vs Tool race bars (clean label row ABOVE dual progress bars — zero text overlap!)
         const rx = splitX + 14;
         const rw = W - rx - 20;
+        const rowStep = (H - 58) / 6;
         for (let i = 0; i < 6; i += 1) {
           const o = labGOff + 96 + i * 8;
-          const y = 44 + i * ((H - 64) / 6);
-          c.fillStyle = gridCol;
-          c.fillRect(rx, y, rw, 22);
+          const y = 40 + i * rowStep;
+          c.fillStyle = isLight ? "rgba(15,23,42,0.04)" : "rgba(15,23,42,0.55)";
+          c.fillRect(rx, y, rw, rowStep - 8);
+          c.strokeStyle = gridCol;
+          c.strokeRect(rx, y, rw, rowStep - 8);
           if (f32[o + 7] > 0.5) {
             const inj = f32[o + 2] > 0.5 || f32[o + 6] > 0.5;
+            const vetoed = f32[o + 4] > 0.5;
+            const lbl = vetoed ? "VETOED PRE-COMMIT" : inj ? "RACING CRITIC..." : "AUTHORIZED";
+            c.font = "600 9.5px 'JetBrains Mono', monospace";
+            c.fillStyle = vetoed ? amber : inj ? red : green;
+            c.fillText(`CALL #${i + 1} · ${lbl}`, rx + 8, y + 13);
+            const barW = rw - 16;
+            const barY = y + 19;
+            c.fillStyle = isLight ? "rgba(15,23,42,0.08)" : "rgba(148,163,184,0.12)";
+            c.fillRect(rx + 8, barY, barW, 6);
+            c.fillRect(rx + 8, barY + 9, barW, 6);
             c.fillStyle = inj ? red : green;
-            c.fillRect(rx, y + 2, Math.min(rw, f32[o] * rw), 8);
+            c.fillRect(rx + 8, barY, Math.min(barW, f32[o] * barW), 6);
             c.fillStyle = amber;
-            c.fillRect(rx, y + 12, Math.min(rw, f32[o + 1] * rw), 8);
-            c.fillStyle = txtCol;
-            c.fillText(f32[o + 4] > 0.5 ? "VETOED PRE-COMMIT" : inj ? "RACING CRITIC..." : "AUTHORIZED", rx + 6, y + 15);
+            c.fillRect(rx + 8, barY + 9, Math.min(barW, f32[o + 1] * barW), 6);
+          } else {
+            c.font = "500 9px 'JetBrains Mono', monospace";
+            c.fillStyle = mutedCol;
+            c.fillText(`SLOT #${i + 1} · IDLE`, rx + 8, y + 14);
           }
         }
       } else if (rMode === "kv_pipe") {
@@ -2562,28 +2613,44 @@
             c.fillText(`${Math.round(f32[o + 2])}KB`, x + 8, y + 38);
           }
         }
-        // Right: split pipes
+        // Right: split pipes (clean non-overlapping packet lanes!)
         const px = splitX + 14;
         const pw = W - px - 18;
         c.fillStyle = "rgba(239,68,68,0.12)";
-        c.fillRect(px, 54, pw, 88);
+        c.fillRect(px, 48, pw, 108);
+        c.strokeStyle = "rgba(239,68,68,0.38)";
+        c.strokeRect(px, 48, pw, 108);
         c.fillStyle = red;
-        c.fillText("LEGACY HTTP BASE64+JSON: 349,642 B (~240 SEGMENTS)", px + 8, 72);
+        c.fillText("LEGACY HTTP BASE64+JSON: 349,642 B (~240 SEGMENTS)", px + 10, 68);
+
         c.fillStyle = "rgba(0,229,255,0.10)";
-        c.fillRect(px, 184, pw, 88);
+        c.fillRect(px, 184, pw, 108);
+        c.strokeStyle = "rgba(0,229,255,0.38)";
+        c.strokeRect(px, 184, pw, 108);
         c.fillStyle = cyan;
-        c.fillText("PASS-BY-REF DESCRIPTOR: 248 B (1,410× LESS WIRE)", px + 8, 202);
+        c.fillText("PASS-BY-REF DESCRIPTOR: 248 B (1,410× LESS WIRE)", px + 10, 204);
+
+        c.font = "600 9px 'JetBrains Mono', monospace";
         for (let i = 0; i < 10; i += 1) {
           const o = labGOff + 128 + i * 8;
           if (f32[o + 7] < 0.5) continue;
-          const lx = px + 8 + f32[o] * (pw - 80);
-          const ax = px + 8 + f32[o + 1] * (pw - 40);
+          const lane = i % 3;
+          const p0 = Math.max(0, Math.min(1, f32[o]));
+          const p1 = Math.max(0, Math.min(1, f32[o + 1]));
+          const lx = px + 10 + p0 * (pw - 86);
+          const ly = 80 + lane * 24;
+          const ax = px + 10 + p1 * (pw - 52);
+          const ay = 216 + lane * 24;
+          // Staggered 3-lane red legacy JSON blocks (zero text smearing!)
           c.fillStyle = red;
-          c.fillRect(lx, 90, 68, 32);
+          drawBox(lx, ly, 68, 18, 3); c.fill();
           c.fillStyle = "#040811";
-          c.fillText("349 KB", lx + 12, 110);
+          c.fillText("349 KB", lx + 15, ly + 12);
+          // Crisp tiny green pass-by-ref claim tickets
           c.fillStyle = green;
-          c.fillRect(ax, 220, 26, 20);
+          drawBox(ax, ay, 34, 16, 3); c.fill();
+          c.fillStyle = "#040811";
+          c.fillText("40B", ax + 7, ay + 11);
         }
       } else if (rMode === "pqc_ladder") {
         // 14: QuantumWire Single-MTU Handshake Ladder + 8-Peer BFT Quorum Ring
