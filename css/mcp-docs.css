@@ -2242,13 +2242,113 @@ html[data-theme="light"] .doc-code-tab.is-active {
   }
 }
 
+/* Interactive Live Quote & Rebate Calculator */
+.doc-qcalc {
+  margin: 18px 0;
+  padding: 18px;
+  border-radius: var(--doc-radius-md);
+  border: 1px solid var(--doc-border-focus);
+  background: var(--doc-bg-surface);
+}
+
+.doc-qcalc-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.doc-qcalc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.doc-qcalc-lbl {
+  font-family: var(--doc-font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--doc-text-muted);
+}
+
+.doc-qcalc-input {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: var(--doc-radius-sm);
+  border: 1px solid var(--doc-border-strong);
+  background: var(--doc-bg-code);
+  color: var(--doc-text-main);
+  font-family: var(--doc-font-sans);
+  font-size: 0.84rem;
+}
+
+.doc-qcalc-input:focus {
+  outline: none;
+  border-color: var(--doc-lavender);
+}
+
+.doc-qcalc-kpis {
+  margin-bottom: 14px;
+}
+
+.doc-qcalc-warns {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.doc-qcalc-warn {
+  padding: 9px 12px;
+  border-radius: var(--doc-radius-sm);
+  border: 1px solid rgba(251, 191, 36, 0.4);
+  border-left: 3px solid var(--doc-amber);
+  background: rgba(251, 191, 36, 0.09);
+  font-size: 0.82rem;
+  color: var(--doc-text-main);
+}
+
+@media (max-width: 720px) {
+  .doc-qcalc-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Executive Print-Ready Diligence Handout Styling */
 @media print {
+  :root,
+  [data-theme="dark"],
+  [data-theme="light"] {
+    --doc-bg-body: #ffffff;
+    --doc-bg-surface: #ffffff;
+    --doc-bg-subtle: #f7f5fb;
+    --doc-bg-code: #f5f3f9;
+    --doc-text-main: #120d19;
+    --doc-text-secondary: #2e263b;
+    --doc-text-muted: #524763;
+    --doc-border: #d8d0e6;
+    --doc-border-strong: #bfb3d4;
+    --doc-lavender: #532c70;
+    --doc-lavender-light: #3d1e54;
+  }
+  body.doc-portal-body {
+    background: #ffffff !important;
+    color: #120d19 !important;
+    font-size: 10.5pt;
+    line-height: 1.5;
+  }
   .doc-header,
   .doc-sidebar,
   .doc-toc,
   .doc-watermark-actions,
+  .doc-heading-anchor,
+  .doc-filter-toolbar,
+  .doc-sandbox-controls,
+  .doc-copy-btn,
   .doc-pager,
-  .doc-footer {
+  .doc-footer,
+  dialog {
     display: none !important;
   }
   .doc-layout {
@@ -2257,5 +2357,40 @@ html[data-theme="light"] .doc-code-tab.is-active {
   }
   .doc-article-col {
     max-width: 100%;
+    padding-top: 0;
+  }
+  .doc-watermark-bar {
+    border: 1.5px solid #532c70;
+    background: #f7f5fb !important;
+    color: #120d19 !important;
+    margin-bottom: 16px;
+    break-inside: avoid;
+  }
+  .doc-section h2,
+  .doc-section h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .doc-callout,
+  .doc-metric-card,
+  .doc-figure,
+  .doc-gallery-card,
+  .doc-code-group,
+  .doc-qcalc,
+  .doc-cap-calc,
+  .doc-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .doc-table th,
+  .doc-table td {
+    border-color: #d8d0e6 !important;
+    color: #120d19 !important;
+  }
+  .doc-figure img,
+  .doc-gallery-card img {
+    max-height: 4.8in;
+    width: auto;
+    margin-inline: auto;
   }
 }

@@ -843,6 +843,238 @@
       syncVerdict();
       return box;
     }
+    if (t === "quote_calculator") {
+      const cat = blk.catalog || {};
+      const verts = cat.verticals || [];
+      const hws = cat.hardware || [];
+      const rebs = cat.rebates || [];
+      if (!verts.length || !hws.length) return el("div", "");
+
+      const box = el("div", "doc-qcalc");
+      const formGrid = el("div", "doc-qcalc-controls");
+
+      const makeField = (labelText, controlEl) => {
+        const w = el("label", "doc-qcalc-field");
+        w.appendChild(el("span", "doc-qcalc-lbl", labelText));
+        w.appendChild(controlEl);
+        return w;
+      };
+
+      const skuSel = document.createElement("select");
+      skuSel.className = "doc-qcalc-input";
+      verts.forEach((v) => {
+        const opt = document.createElement("option");
+        opt.value = v.sku;
+        opt.textContent = `${v.sku} · ${v.name}`;
+        if (v.sku === (cat.default_sku || verts[0].sku)) opt.selected = true;
+        skuSel.appendChild(opt);
+      });
+
+      const hwSel = document.createElement("select");
+      hwSel.className = "doc-qcalc-input";
+      hws.forEach((h) => {
+        const opt = document.createElement("option");
+        opt.value = h.key;
+        opt.textContent = `${h.name} (${h.tdp_watts}W · ${h.acoustics_dba} dBA)`;
+        if (h.key === (cat.default_hw || hws[0].key)) opt.selected = true;
+        hwSel.appendChild(opt);
+      });
+
+      const sitesInp = document.createElement("input");
+      sitesInp.className = "doc-qcalc-input";
+      sitesInp.type = "number";
+      sitesInp.min = "1";
+      sitesInp.max = "200";
+      sitesInp.value = String(cat.default_sites || 1);
+
+      const termSel = document.createElement("select");
+      termSel.className = "doc-qcalc-input";
+      [1, 3, 5].forEach((yr) => {
+        const opt = document.createElement("option");
+        opt.value = String(yr);
+        opt.textContent = yr >= 3 ? `${yr} Years (-10% Multi-Year)` : "1 Year (List)";
+        if (yr === (cat.default_term || 3)) opt.selected = true;
+        termSel.appendChild(opt);
+      });
+
+      const chanSel = document.createElement("select");
+      chanSel.className = "doc-qcalc-input";
+      [
+        ["direct", "Direct Sales (0% VAR)"],
+        ["si_var", "SI / VAR Partner (-25% Margin)"],
+      ].forEach(([val, lbl]) => {
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = lbl;
+        chanSel.appendChild(opt);
+      });
+
+      const modeSel = document.createElement("select");
+      modeSel.className = "doc-qcalc-input";
+      [
+        ["turnkey", "Turnkey Appliance (+15% Markup)"],
+        ["byo", "BYO Customer Hardware (0% Markup)"],
+      ].forEach(([val, lbl]) => {
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = lbl;
+        modeSel.appendChild(opt);
+      });
+
+      const rebSel = document.createElement("select");
+      rebSel.className = "doc-qcalc-input";
+      rebs.forEach((r) => {
+        const opt = document.createElement("option");
+        opt.value = r.key;
+        opt.textContent = r.name;
+        if (r.key === (cat.default_rebate || "none")) opt.selected = true;
+        rebSel.appendChild(opt);
+      });
+
+      const envSel = document.createElement("select");
+      envSel.className = "doc-qcalc-input";
+      [
+        ["datacenter", "Datacenter / Colo Rack"],
+        ["office_lab", "Office / Trading Floor / Lab (<35 dBA)"],
+      ].forEach(([val, lbl]) => {
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = lbl;
+        envSel.appendChild(opt);
+      });
+
+      formGrid.appendChild(makeField("Vertical SKU", skuSel));
+      formGrid.appendChild(makeField("Hardware Tier", hwSel));
+      formGrid.appendChild(makeField("Sites (5+ = -15% Vol)", sitesInp));
+      formGrid.appendChild(makeField("Contract Term", termSel));
+      formGrid.appendChild(makeField("Sales Channel", chanSel));
+      formGrid.appendChild(makeField("Hardware Procurement", modeSel));
+      formGrid.appendChild(makeField("Utility Efficiency Rebate", rebSel));
+      formGrid.appendChild(makeField("Deployment Environment", envSel));
+
+      const kpiGrid = el("div", "doc-metrics-grid doc-qcalc-kpis");
+      const warnBox = el("div", "doc-qcalc-warns");
+      const tableWrap = el("div", "doc-table-wrap");
+      const table = el("table", "doc-table");
+      const tbody = document.createElement("tbody");
+      table.appendChild(tbody);
+      tableWrap.appendChild(table);
+
+      const fmtUsd = (n) => `$${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+      const recalc = () => {
+        const v = verts.find((x) => x.sku === skuSel.value) || verts[0];
+        const hw = hws.find((x) => x.key === hwSel.value) || hws[0];
+        const reb = rebs.find((x) => x.key === rebSel.value) || { key: "none", usd_per_kw_saved: 0, bonus_mult: 1 };
+        const sites = Math.max(1, Math.min(200, Math.floor(Number(sitesInp.value) || 1)));
+        const term = Math.max(1, Math.min(10, Math.floor(Number(termSel.value) || 3)));
+        const isVar = chanSel.value === "si_var";
+        const isTurnkey = modeSel.value === "turnkey";
+        const isCpu = hw.key === "cpu_only";
+        const isOffice = envSel.value === "office_lab";
+
+        const multiDisc = term >= 3 ? 0.10 : 0.0;
+        const volDisc = sites >= 5 ? 0.15 : 0.0;
+        const varMargin = isVar ? 0.25 : 0.0;
+
+        const listAnnualSw = v.list_license_usd * sites;
+        const custAnnualSw = listAnnualSw * (1.0 - multiDisc) * (1.0 - volDisc);
+        const netAnnualArr = custAnnualSw * (1.0 - varMargin);
+        const totalSwNet = netAnnualArr * term;
+        const swCogs = (listAnnualSw * term) * (1.0 - v.sw_gm);
+        const realizedSwGm = totalSwNet > 0 ? (100.0 * (totalSwNet - swCogs) / totalSwNet) : 0.0;
+
+        const pilotGross = v.pilot_usd;
+        const pilotCogs = pilotGross * 0.35;
+        const nrePrice = v.nre_usd * (1.0 + 0.25 * (sites - 1));
+        const nreCogs = nrePrice * 0.58;
+
+        const rawUnitBom = hw.silicon_bom_usd + hw.chassis_host_usd + (isCpu ? 0.0 : v.domain_kit_usd);
+        const rawTotalBom = rawUnitBom * sites;
+        const hwPrice = (isTurnkey && !isCpu) ? Math.round(rawTotalBom * 1.15 * 100) / 100 : 0.0;
+        const hwCogs = (isTurnkey && !isCpu) ? Math.round(rawTotalBom * 100) / 100 : 0.0;
+
+        const rmaPrice = isCpu ? 0.0 : (4500.0 * sites * term);
+        const rmaCogs = rmaPrice * 0.65;
+
+        const totalCustGross = nrePrice + (custAnnualSw * term) + (isTurnkey ? hwPrice : rawTotalBom) + rmaPrice;
+        const totalRev = nrePrice + totalSwNet + hwPrice + rmaPrice;
+        const totalCogs = pilotCogs + nreCogs + swCogs + hwCogs + rmaCogs;
+        const blendedGm = totalRev > 0 ? (100.0 * (totalRev - totalCogs) / totalRev) : 0.0;
+
+        const estKwSaved = isCpu ? 0.0 : Math.max(0.0, (v.incumbent_site_w - hw.tdp_watts) / 1000.0) * sites;
+        const estRebate = Math.round(estKwSaved * reb.usd_per_kw_saved * reb.bonus_mult * 100) / 100;
+        const totalCustNet = Math.max(0.0, totalCustGross - estRebate);
+
+        const annualBenefit = v.est_annual_benefit_usd * sites;
+        const annualRma = isCpu ? 0.0 : (4500.0 * sites);
+        const netAnnualCf = annualBenefit - custAnnualSw - annualRma;
+        const upfront = Math.max(0.0, nrePrice + (isTurnkey ? hwPrice : rawTotalBom) - estRebate);
+        const paybackMo = netAnnualCf > 0 ? (12.0 * upfront / netAnnualCf).toFixed(1) : "N/A";
+
+        clear(kpiGrid);
+        [
+          [fmtUsd(totalCustNet), `${term}-Yr Customer Net Outlay`, estRebate > 0 ? `After ${fmtUsd(estRebate)} utility rebate` : "Gross = Net (no rebate)"],
+          [fmtUsd(netAnnualArr), "Net Annual ARR", `List ${fmtUsd(listAnnualSw)}/yr (${sites} site${sites === 1 ? "" : "s"})`],
+          [`${realizedSwGm.toFixed(1)}%`, "Realized SW GM% (R2-M6)", realizedSwGm < 68.0 ? "BELOW 68% DEAL-DESK FLOOR" : "Clears 68.0% SRE floor"],
+          [`${blendedGm.toFixed(1)}%`, "Blended Gross Margin", `Est. payback: ${paybackMo} mo`],
+        ].forEach(([val, lbl, sub]) => {
+          const card = el("div", "doc-metric-card");
+          card.appendChild(el("div", "doc-metric-val", val));
+          card.appendChild(el("div", "doc-metric-lbl", lbl));
+          card.appendChild(el("div", "doc-metric-sub", sub));
+          kpiGrid.appendChild(card);
+        });
+
+        clear(warnBox);
+        const warns = [];
+        if (realizedSwGm < 68.0) {
+          warns.push(`DEAL-DESK WARNING (R2-M6): Stacked discounts + SI VAR reduce realized SW GM to ${realizedSwGm.toFixed(1)}% (<68.0% SRE floor).`);
+        }
+        if (isOffice && !hw.office_safe) {
+          warns.push(`ACOUSTIC WARNING: Selected tier runs at ~${hw.acoustics_dba} dBA (rack noise). Switch to the <35 dBA liquid-cooled deskside tier for office/lab deployment.`);
+        }
+        if (v.sku === "AS-V07") {
+          warns.push("H4 COMPLIANCE NOTE: External FIPS 140-3 Level 3 HSM ($28K-$45K) is customer-furnished or quoted separately.");
+        }
+        if (v.sku === "AS-V04") {
+          warns.push("H5 RUGGEDIZATION NOTE: Substation NEMA-4 / IEC 61850-3 enclosure requires Wave-3 feasibility study; customer physical relays retain trip authority.");
+        }
+        warns.forEach((w) => {
+          const p = el("div", "doc-qcalc-warn", w);
+          warnBox.appendChild(p);
+        });
+
+        clear(tbody);
+        [
+          ["90-Day Shadow Pilot (100% Credited to Y1)", `${fmtUsd(pilotGross)} gross / ${fmtUsd(-pilotGross)} contra-credit = $0.00 net`],
+          ["Integration & Deployment NRE (42% GM)", fmtUsd(nrePrice)],
+          [`${term}-Year Recurring Software (Customer Price)`, fmtUsd(custAnnualSw * term)],
+          [`${term}-Year Net Software Revenue to Vendor`, fmtUsd(totalSwNet)],
+          [isTurnkey ? "Turnkey Hardware (+15% Markup)" : "BYO Customer Hardware (Est. Direct BOM)", isTurnkey ? fmtUsd(hwPrice) : `${fmtUsd(rawTotalBom)} direct ($0.00 vendor pass-through)`],
+          [`${term}-Year NBD Cold-Spare RMA ($4.5K/site/yr)`, fmtUsd(rmaPrice)],
+          ["Modeled Utility Efficiency Rebate (Positive kW Only)", `${fmtUsd(estRebate)} (${estKwSaved.toFixed(2)} kW saved vs ${v.incumbent_site_w}W incumbent)`],
+          ["Total Customer Outlay (Gross → Net After Rebate)", `${fmtUsd(totalCustGross)} → ${fmtUsd(totalCustNet)}`],
+        ].forEach(([k, val]) => {
+          const tr = document.createElement("tr");
+          tr.appendChild(el("td", "", k));
+          tr.appendChild(el("td", "", val));
+          tbody.appendChild(tr);
+        });
+      };
+
+      [skuSel, hwSel, sitesInp, termSel, chanSel, modeSel, rebSel, envSel].forEach((c) => {
+        c.addEventListener("change", recalc);
+        c.addEventListener("input", recalc);
+      });
+
+      box.appendChild(formGrid);
+      box.appendChild(kpiGrid);
+      box.appendChild(warnBox);
+      box.appendChild(tableWrap);
+      recalc();
+      return box;
+    }
     if (t === "figure") {
       const url = visualUrlMap.get(blk.visual_id);
       const vMeta = visualMetaMap.get(blk.visual_id);
