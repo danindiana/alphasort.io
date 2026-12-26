@@ -59,7 +59,7 @@
   };
   const clear = (n) => { while (n && n.firstChild) n.removeChild(n.firstChild); };
 
-  // Pure-DOM rich inline text renderer (`code` and **bold** with nested `code`, zero innerHTML)
+  // Pure-DOM rich inline text renderer ([label](https://...), `code`, and **bold**, zero innerHTML)
   const appendInlineCode = (parent, text) => {
     const str = String(text || "");
     const re = /`([^`]+)`/g;
@@ -75,7 +75,7 @@
 
   const appendRichText = (parent, text) => {
     const str = String(text || "");
-    const re = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+    const re = /(\[[^\]]+\]\(https:\/\/[^)\s]+\)|\*\*[^*]+\*\*|`[^`]+`)/g;
     let last = 0;
     let m;
     while ((m = re.exec(str)) !== null) {
@@ -83,7 +83,19 @@
         parent.appendChild(document.createTextNode(str.slice(last, m.index)));
       }
       const tok = m[0];
-      if (tok.startsWith("`") && tok.endsWith("`")) {
+      if (tok.startsWith("[") && tok.includes("](https://")) {
+        const lm = tok.match(/^\[([^\]]+)\]\((https:\/\/[^)\s]+)\)$/);
+        if (lm) {
+          const a = el("a", "doc-ext-link");
+          a.href = lm[2];
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          appendInlineCode(a, lm[1]);
+          parent.appendChild(a);
+        } else {
+          parent.appendChild(document.createTextNode(tok));
+        }
+      } else if (tok.startsWith("`") && tok.endsWith("`")) {
         parent.appendChild(el("code", "doc-inline-code", tok.slice(1, -1)));
       } else if (tok.startsWith("**") && tok.endsWith("**")) {
         const strong = el("strong", "");
@@ -97,7 +109,9 @@
     }
   };
 
-  const stripRichMarkers = (text) => String(text || "").replace(/[`*]/g, "");
+  const stripRichMarkers = (text) => String(text || "")
+    .replace(/\[([^\]]+)\]\(https:\/\/[^)\s]+\)/g, "$1")
+    .replace(/[`*]/g, "");
 
   const formatHexDump = (bytes) => {
     const lines = [];

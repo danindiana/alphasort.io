@@ -1020,6 +1020,34 @@ html[data-theme="light"] .doc-nav-btn.is-active {
   color: var(--doc-lavender-light);
 }
 
+.doc-ext-link {
+  color: #38bdf8;
+  text-decoration: underline;
+  text-decoration-color: rgba(56, 189, 248, 0.45);
+  text-underline-offset: 3px;
+  transition: color 0.14s ease, text-decoration-color 0.14s ease;
+}
+
+.doc-ext-link:hover {
+  color: var(--doc-lavender-light);
+  text-decoration-color: var(--doc-lavender-light);
+}
+
+.doc-ext-link::after {
+  content: " ↗";
+  font-size: 0.78em;
+  opacity: 0.78;
+}
+
+html[data-theme="light"] .doc-ext-link {
+  color: #0369a1;
+  text-decoration-color: rgba(3, 105, 161, 0.45);
+}
+
+html[data-theme="light"] .doc-ext-link:hover {
+  color: var(--doc-purple-deep);
+}
+
 /* Mintlify Callouts */
 .doc-callout {
   margin: 18px 0;
