@@ -1757,6 +1757,18 @@
     let labMOff = 0;
     let labGOff = 0;
     const labKpiEls = [];
+    // Rolling 4.0s spike raster history fed directly from Rust WASM LIF neuron fires
+    const RASTER_WINDOW_SEC = 4.0;
+    const prevLifSpk = new Float32Array(32);
+    let rasterEvents = [];
+    let rasterClockSec = 0;
+    let lastRasterPerfMs = 0;
+    const resetRasterHistory = () => {
+      rasterEvents = [];
+      prevLifSpk.fill(0);
+      rasterClockSec = 0;
+      lastRasterPerfMs = 0;
+    };
     if (hasLabWasm) {
       labMOff = wasm.lab_metrics_ptr() >>> 2;
       labGOff = wasm.lab_grid_ptr() >>> 2;
@@ -1817,6 +1829,7 @@
       const labResetBtn = document.getElementById("labResetBtn");
       if (labResetBtn) {
         labResetBtn.onclick = () => {
+          resetRasterHistory();
           wasm.lab_reset((Date.now() ^ (briefing.web_index * 3571)) >>> 0);
           if (repaintSimOnce) repaintSimOnce();
         };
@@ -2041,41 +2054,225 @@
           c.fillText(`F${i + 1}`, x + 4, gy + gh + 12);
         }
       } else if (rMode === "raster") {
-        // 05: NeuroPulse 32 LIF Membrane Potentials + Scrolling Spike Raster
-        const splitX = W * 0.46;
+        // 05: NeuroPulse 32 LIF Membrane Potentials + Full 4-Second Scrolling Spike Raster
+        const splitX = Math.floor(W * 0.44);
+        const topY = 40;
+        const botPad = 30;
+        const plotH = Math.max(120, H - topY - botPad);
+        const baseY = topY + plotH;
+
+        // Advance raster clock smoothly in sync with simulation frames
+        const nowMs = performance.now();
+        if (lastRasterPerfMs === 0) lastRasterPerfMs = nowMs;
+        const rawDt = Math.max(0, Math.min(0.08, (nowMs - lastRasterPerfMs) / 1000));
+        lastRasterPerfMs = nowMs;
+        if (!simPaused) {
+          rasterClockSec += rawDt;
+          // Detect whether WASM burst flash is active from recent ring entries
+          let burstActive = false;
+          for (let j = 0; j < 32; j += 1) {
+            const ro = labGOff + 128 + j * 4;
+            if (f32[ro + 3] > 0.5 && f32[ro] > 0.94 && f32[ro + 2] > 0.5) {
+              burstActive = true;
+              break;
+            }
+          }
+          // Capture every fresh Rust WASM neuron threshold crossing
+          for (let i = 0; i < 32; i += 1) {
+            const spk = f32[labGOff + i * 4 + 1];
+            if ((spk > 0.88 && prevLifSpk[i] <= 0.88) || spk > prevLifSpk[i] + 0.18) {
+              rasterEvents.push({ t: rasterClockSec, n: i, burst: burstActive });
+            }
+            prevLifSpk[i] = spk;
+          }
+          const cutoff = rasterClockSec - RASTER_WINDOW_SEC;
+          while (rasterEvents.length > 0 && (rasterEvents[0].t < cutoff || rasterEvents.length > 640)) {
+            rasterEvents.shift();
+          }
+        }
+
+        // ---- LEFT PANEL: 32 LIF Membrane Potentials ----
+        const lx = 34;
+        const lw = Math.max(120, splitX - lx - 18);
+        c.font = "600 10.5px 'JetBrains Mono', monospace";
         c.fillStyle = cyan;
-        c.fillText("32 LIF NEURON MEMBRANE POTENTIALS (SPARSE THRESHOLD)", 16, 22);
-        c.fillStyle = green;
-        c.fillText("EVENT-DRIVEN SPIKE RASTER (ONLY ACTIVE CROSSINGS COMPUTE)", splitX + 14, 22);
-        const bw = (splitX - 32) / 32;
-        const baseY = H - 28;
-        const maxH = H - 68;
+        c.fillText("32 LIF MEMBRANE POTENTIALS", 14, 21);
+        c.font = "500 9.5px 'JetBrains Mono', monospace";
+        c.fillStyle = mutedCol;
+        c.fillText("Vth = 1.0", lx + lw - 52, 21);
+
+        // Inset panel background & horizontal guides (0.0, 0.5, 1.0)
+        c.fillStyle = isLight ? "rgba(15,23,42,0.03)" : "rgba(15,23,42,0.34)";
+        c.fillRect(lx, topY, lw, plotH);
+        c.strokeStyle = gridCol;
+        c.lineWidth = 1;
+        c.strokeRect(lx, topY, lw, plotH);
+
+        // Midpoint guide (0.5)
+        const midY = topY + plotH * 0.5;
+        c.strokeStyle = isLight ? "rgba(15,23,42,0.08)" : "rgba(148,163,184,0.12)";
+        c.beginPath(); c.moveTo(lx, midY); c.lineTo(lx + lw, midY); c.stroke();
+
+        // Threshold dashed line (1.0)
+        const thY = topY + 6;
+        c.strokeStyle = "rgba(245,158,11,0.55)";
+        c.setLineDash([4, 4]);
+        c.beginPath(); c.moveTo(lx, thY); c.lineTo(lx + lw, thY); c.stroke();
+        c.setLineDash([]);
+
+        // Left Y-axis labels
+        c.font = "500 9px 'JetBrains Mono', monospace";
+        c.fillStyle = amber;
+        c.fillText("Vth", 10, thY + 3);
+        c.fillStyle = mutedCol;
+        c.fillText("0.5", 10, midY + 3);
+        c.fillText("0.0", 10, baseY);
+
+        // 32 membrane bars
+        const barAreaH = plotH - 8;
+        const bw = (lw - 8) / 32;
         for (let i = 0; i < 32; i += 1) {
           const o = labGOff + i * 4;
-          const v = f32[o];
+          const v = Math.max(0, Math.min(1, f32[o]));
           const spk = f32[o + 1];
-          const x = 16 + i * bw;
-          c.fillStyle = "rgba(248,113,113,0.14)";
-          c.fillRect(x + 1, baseY - maxH, Math.max(2, bw - 2), maxH);
-          const bh = Math.min(maxH, v * maxH);
-          c.fillStyle = spk > 0.2 ? amber : cyan;
-          c.fillRect(x + 1, baseY - bh, Math.max(2, bw - 2), bh);
+          const x = lx + 4 + i * bw;
+          const w = Math.max(2, bw - 2);
+          c.fillStyle = isLight ? "rgba(15,23,42,0.06)" : "rgba(148,163,184,0.07)";
+          c.fillRect(x, topY + 6, w, barAreaH);
+          const bh = Math.max(1.5, v * barAreaH);
+          const isFiring = spk > 0.25;
+          c.fillStyle = isFiring ? amber : cyan;
+          c.fillRect(x, baseY - bh, w, bh);
+          if (isFiring) {
+            c.fillStyle = "rgba(251,191,36,0.9)";
+            c.fillRect(x, topY + 4, w, 3);
+          }
         }
-        // Raster right
-        const rx = splitX + 14;
-        const rw = W - rx - 16;
+        // Left X-axis neuron labels
+        c.fillStyle = mutedCol;
+        c.font = "500 9px 'JetBrains Mono', monospace";
+        [0, 8, 16, 24, 31].forEach((nIdx) => {
+          const nx = lx + 4 + nIdx * bw;
+          const lbl = `N${nIdx}`;
+          c.fillText(lbl, Math.min(lx + lw - 18, nx), baseY + 14);
+        });
+
+        // ---- RIGHT PANEL: Clean 4.0-Second Scrolling Spike Raster ----
+        const rPanelX = splitX + 10;
+        const rx = rPanelX + 30;
+        const rw = Math.max(160, W - rx - 16);
+
+        // Header title + right-aligned compact legend (zero overlap)
+        c.font = "600 10.5px 'JetBrains Mono', monospace";
+        c.fillStyle = green;
+        c.fillText("EVENT-DRIVEN SPIKE RASTER", rPanelX, 21);
+
+        c.font = "500 9.5px 'JetBrains Mono', monospace";
+        const winCount = rasterEvents.length;
+        const statLbl = `${winCount} spikes / 4s`;
+        const statW = c.measureText(statLbl).width;
+        const legRight = rx + rw;
+        c.fillStyle = mutedCol;
+        c.fillText(statLbl, legRight - statW, 21);
+
+        if (rw > 360) {
+          const burstX = legRight - statW - 96;
+          c.fillStyle = amber;
+          c.fillRect(burstX, 13, 6, 9);
+          c.fillStyle = txtCol;
+          c.fillText("Burst", burstX + 10, 21);
+
+          const causX = burstX - 74;
+          c.fillStyle = green;
+          c.fillRect(causX, 13, 6, 9);
+          c.fillStyle = txtCol;
+          c.fillText("Causal", causX + 10, 21);
+        }
+
+        // Raster inset background & subtle 8-neuron alternating row bands
+        c.fillStyle = isLight ? "rgba(15,23,42,0.03)" : "rgba(5,10,18,0.62)";
+        c.fillRect(rx, topY, rw, plotH);
+        const rowH = plotH / 32;
+        for (let b = 0; b < 4; b += 1) {
+          if (b % 2 === 1) {
+            c.fillStyle = isLight ? "rgba(15,23,42,0.025)" : "rgba(148,163,184,0.035)";
+            c.fillRect(rx, topY + b * 8 * rowH, rw, 8 * rowH);
+          }
+        }
+
+        // Horizontal neuron lane gridlines + Y-axis labels (N0..N31)
+        c.font = "500 9px 'JetBrains Mono', monospace";
+        [0, 8, 16, 24, 31].forEach((nIdx) => {
+          const gy = topY + (nIdx + 0.5) * rowH;
+          c.strokeStyle = isLight ? "rgba(15,23,42,0.08)" : "rgba(148,163,184,0.11)";
+          c.beginPath(); c.moveTo(rx, gy); c.lineTo(rx + rw, gy); c.stroke();
+          c.fillStyle = mutedCol;
+          c.fillText(`N${nIdx}`, rPanelX + 2, gy + 3);
+        });
+
+        // Vertical time-axis gridlines (-4s, -3s, -2s, -1s, NOW)
+        const timeTicks = [
+          { frac: 0.0, lbl: "-4s" },
+          { frac: 0.25, lbl: "-3s" },
+          { frac: 0.5, lbl: "-2s" },
+          { frac: 0.75, lbl: "-1s" },
+          { frac: 1.0, lbl: "NOW" },
+        ];
+        timeTicks.forEach((tk) => {
+          const tx = rx + tk.frac * rw;
+          if (tk.frac > 0 && tk.frac < 1) {
+            c.strokeStyle = isLight ? "rgba(15,23,42,0.08)" : "rgba(148,163,184,0.12)";
+            c.setLineDash([3, 4]);
+            c.beginPath(); c.moveTo(tx, topY); c.lineTo(tx, baseY); c.stroke();
+            c.setLineDash([]);
+          }
+          c.fillStyle = tk.frac === 1.0 ? green : mutedCol;
+          const tw = c.measureText(tk.lbl).width;
+          const lxPos = tk.frac === 0 ? tx : (tk.frac === 1.0 ? tx - tw : tx - tw * 0.5);
+          c.fillText(tk.lbl, lxPos, baseY + 14);
+        });
+
+        // Subtle live scanline on the NOW edge
+        c.strokeStyle = "rgba(52,211,153,0.45)";
+        c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(rx + rw - 1, topY); c.lineTo(rx + rw - 1, baseY); c.stroke();
+        c.lineWidth = 1;
+
+        // Draw crisp neuroscience vertical raster ticks across the full 4.0s window
+        const tickH = Math.max(4.5, Math.min(7.5, rowH * 0.78));
+        const tickW = 2.4;
+        for (let i = 0; i < rasterEvents.length; i += 1) {
+          const ev = rasterEvents[i];
+          const age = rasterClockSec - ev.t;
+          if (age < 0 || age > RASTER_WINDOW_SEC) continue;
+          const frac = 1.0 - (age / RASTER_WINDOW_SEC);
+          const px = rx + 3 + frac * (rw - 7);
+          const py = topY + (ev.n + 0.5) * rowH;
+          const alpha = 0.34 + 0.66 * frac;
+
+          // Fresh spike soft glow (< 180 ms)
+          if (age < 0.18) {
+            c.fillStyle = ev.burst ? "rgba(245,158,11,0.28)" : "rgba(52,211,153,0.28)";
+            c.fillRect(px - 2.5, py - tickH * 0.5 - 1.5, tickW + 5, tickH + 3);
+          }
+          c.fillStyle = ev.burst
+            ? `rgba(245,158,11,${alpha.toFixed(2)})`
+            : `rgba(52,211,153,${alpha.toFixed(2)})`;
+          c.fillRect(px - tickW * 0.5, py - tickH * 0.5, tickW, tickH);
+        }
+
+        // Quiet-phase indicator when silent
+        if (rasterEvents.length === 0) {
+          c.fillStyle = mutedCol;
+          c.font = "500 10px 'JetBrains Mono', monospace";
+          const qMsg = "SPARSE SILENT PHASE — ZERO COMPUTE TRIGGERED";
+          const qW = c.measureText(qMsg).width;
+          c.fillText(qMsg, rx + (rw - qW) * 0.5, topY + plotH * 0.5 + 3);
+        }
+
+        // Crisp outer frame
         c.strokeStyle = gridCol;
-        c.strokeRect(rx, 36, rw, H - 56);
-        for (let i = 0; i < 32; i += 1) {
-          const ro = labGOff + 128 + i * 4;
-          if (f32[ro + 3] < 0.5) continue;
-          const px = rx + f32[ro] * (rw - 12) + 6;
-          const py = 44 + (f32[ro + 1] / 32) * (H - 72);
-          c.fillStyle = f32[ro + 2] > 0.5 ? amber : green;
-          c.beginPath();
-          c.arc(px, py, 4.2, 0, Math.PI * 2);
-          c.fill();
-        }
+        c.strokeRect(rx, topY, rw, plotH);
       } else if (rMode === "heatmap") {
         // 06: SparseFlux 8-Expert MoE Load & Token-Drop Eliminator
         c.fillStyle = cyan;
