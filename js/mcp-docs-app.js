@@ -259,7 +259,19 @@
       }
       if (articleBody) clear(articleBody);
       if (sidebarNav) clear(sidebarNav);
+      if (sidebarVaults) clear(sidebarVaults);
+      if (topTabsWrap) clear(topTabsWrap);
       if (tocList) clear(tocList);
+      if (watermarkMeta) clear(watermarkMeta);
+      if (sessionInline) clear(sessionInline);
+      if (legalBox) clear(legalBox);
+      if (searchResults) clear(searchResults);
+      if (lbBody) clear(lbBody);
+      if (searchDialog && searchDialog.open) searchDialog.close();
+      if (lightbox && lightbox.open) lightbox.close();
+      if (searchInput) searchInput.value = "";
+      document.title = "MCP & Agent Protocol Documentation — alphasort NDA Vault";
+      try { window.history.replaceState(null, "", window.location.pathname + window.location.search); } catch (_e) { /* ignore */ }
       if (tokenInput) { tokenInput.value = ""; tokenInput.focus(); }
       setGateStatus("Documentation vault session locked and decrypted memory purged.", false);
     });
@@ -488,7 +500,9 @@
       b.addEventListener("click", () => runPreset(pr, b));
       presetRow.appendChild(b);
       if (idx === 1) {
-        window.setTimeout(() => runPreset(pr, b), 0);
+        window.setTimeout(() => {
+          if (currentWasm && box.isConnected) runPreset(pr, b);
+        }, 0);
       }
     });
 
@@ -513,7 +527,9 @@
       const box = el("aside", `doc-callout is-${v}`);
       const title = el("div", "doc-callout-title");
       title.appendChild(el("span", "doc-callout-tag", v));
-      title.appendChild(document.createTextNode(blk.title || ""));
+      const titleTxt = el("span", "");
+      appendRichText(titleTxt, blk.title || "");
+      title.appendChild(titleTxt);
       box.appendChild(title);
       const body = el("p", "doc-callout-body");
       appendRichText(body, blk.body);
@@ -747,12 +763,16 @@
     if (t === "cap_calculator") {
       const box = el("div", "doc-cap-calc");
       const bits = blk.bits || [];
-      let mDelegator = Number(blk.init_delegator || 0x1A5);
-      let mDelegated = Number(blk.init_delegated || 0x0A1);
-      let mWorker = Number(blk.init_worker || 0x0A5);
-      let reqBit = Number(blk.init_req_bit || 0x20);
+      const toBig = (v, fb) => {
+        if (v === undefined || v === null) return fb;
+        try { return BigInt(v); } catch (_e) { return fb; }
+      };
+      let mDelegator = toBig(blk.init_delegator, 0x1A5n);
+      let mDelegated = toBig(blk.init_delegated, 0x0A1n);
+      let mWorker = toBig(blk.init_worker, 0x0A5n);
+      let reqBit = toBig(blk.init_req_bit, 0x20n);
 
-      const fmtHex = (v) => `0x${(v >>> 0).toString(16).toUpperCase().padStart(4, "0")}`;
+      const fmtHex = (v) => `0x${(v & 0xFFFFFFFFFFFFFFFFn).toString(16).toUpperCase().padStart(4, "0")}`;
       const rowsWrap = el("div", "doc-cap-grid");
       const summary = el("div", "doc-cap-summary");
 
@@ -765,12 +785,12 @@
         row.appendChild(head);
         const pills = el("div", "doc-cap-pills");
         bits.forEach((b) => {
-          const bitVal = 1 << b.bit;
-          const btn = el("button", (getMask() & bitVal) ? "doc-preset-btn is-active" : "doc-preset-btn", b.name);
+          const bitVal = 1n << BigInt(b.bit);
+          const btn = el("button", (getMask() & bitVal) !== 0n ? "doc-preset-btn is-active" : "doc-preset-btn", b.name);
           btn.type = "button";
           btn.addEventListener("click", () => {
             setMask(getMask() ^ bitVal);
-            btn.classList.toggle("is-active", Boolean(getMask() & bitVal));
+            btn.classList.toggle("is-active", (getMask() & bitVal) !== 0n);
             hexEl.textContent = fmtHex(getMask());
             syncVerdict();
           });
@@ -788,7 +808,7 @@
       reqRow.appendChild(reqHead);
       const reqPills = el("div", "doc-cap-pills");
       bits.forEach((b) => {
-        const bitVal = 1 << b.bit;
+        const bitVal = 1n << BigInt(b.bit);
         const btn = el("button", reqBit === bitVal ? "doc-preset-btn is-active" : "doc-preset-btn", b.name);
         btn.type = "button";
         btn.addEventListener("click", () => {
@@ -802,9 +822,9 @@
       reqRow.appendChild(reqPills);
 
       const syncVerdict = () => {
-        const eff = (mDelegator & mDelegated & mWorker) >>> 0;
-        const ok = Boolean(eff & reqBit);
-        const bitObj = bits.find((b) => (1 << b.bit) === reqBit);
+        const eff = (mDelegator & mDelegated & mWorker) & 0xFFFFFFFFFFFFFFFFn;
+        const ok = (eff & reqBit) !== 0n;
+        const bitObj = bits.find((b) => (1n << BigInt(b.bit)) === reqBit);
         const bName = bitObj ? bitObj.name : fmtHex(reqBit);
         clear(summary);
         const badge = el("span", ok ? "doc-pill doc-pill-unlocked" : "doc-pill doc-pill-coral", ok ? "ALLOW · ATTENUATED" : "DENIED · CONFUSED DEPUTY");
@@ -1269,9 +1289,32 @@
             (sec.blocks || []).forEach((b) => {
               if (b.type === "p" && b.text) lines.push(b.text, "");
               if (b.type === "callout") lines.push(`> **${b.title}:** ${b.body}`, "");
+              if (b.type === "metrics") {
+                (b.items || []).forEach((it) => lines.push(`- **${it.val}** — ${it.lbl}${it.sub ? ` (${it.sub})` : ""}`));
+                lines.push("");
+              }
               if (b.type === "list") {
                 (b.items || []).forEach((it) => lines.push(`- **${it.lead}:** ${it.body}`));
                 lines.push("");
+              }
+              if (b.type === "steps") {
+                (b.items || []).forEach((st, si) => lines.push(`${si + 1}. **${st.title}:** ${st.body || ""}`));
+                lines.push("");
+              }
+              if (b.type === "accordion") {
+                (b.items || []).forEach((it) => lines.push(`- **${it.title}:** ${it.body || ""}`));
+                lines.push("");
+              }
+              if (b.type === "table" || b.type === "filter_table") {
+                const hdrs = b.headers || [];
+                if (hdrs.length) {
+                  lines.push(`| ${hdrs.join(" | ")} |`, `| ${hdrs.map(() => "---").join(" | ")} |`);
+                  (b.rows || []).forEach((r) => {
+                    const cells = Array.isArray(r) ? r : (r.cells || []);
+                    lines.push(`| ${cells.map((c) => String(c).replace(/\|/g, "\\|")).join(" | ")} |`);
+                  });
+                  lines.push("");
+                }
               }
             });
           });
@@ -1291,16 +1334,19 @@
     if (printBtn) printBtn.onclick = () => window.print();
 
     // Land on deep-linked #page=... if present, else default overview page
+    const safeDecode = (s) => {
+      try { return decodeURIComponent(s); } catch (_e) { return ""; }
+    };
     let initPage = (tabs[0] && tabs[0].defaultPage) || (pages[0] && pages[0].id);
     let initSec = "";
     const h = window.location.hash || "";
     const pm = h.match(/(?:^#|&)page=([^&]+)/i);
     if (pm) {
-      const candidate = decodeURIComponent(pm[1]);
+      const candidate = safeDecode(pm[1]);
       if (pageById.has(candidate)) initPage = candidate;
     }
     const sm = h.match(/(?:^#|&)sec=([^&]+)/i);
-    if (sm) initSec = decodeURIComponent(sm[1]);
+    if (sm) initSec = safeDecode(sm[1]);
     navigateToPage(initPage, initSec);
   };
 
