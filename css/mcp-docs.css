@@ -2293,6 +2293,12 @@ html[data-theme="light"] .doc-code-tab.is-active {
   margin-bottom: 14px;
 }
 
+.doc-qcalc-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
 .doc-qcalc-warns {
   display: grid;
   gap: 8px;
@@ -2345,6 +2351,7 @@ html[data-theme="light"] .doc-code-tab.is-active {
   .doc-heading-anchor,
   .doc-filter-toolbar,
   .doc-sandbox-controls,
+  .doc-qcalc-actions,
   .doc-copy-btn,
   .doc-pager,
   .doc-footer,

@@ -962,10 +962,16 @@
 
       const fmtUsd = (n) => `$${Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+      const copyQuoteBtn = el("button", "doc-btn doc-btn-secondary doc-btn-sm", "Copy Quote Summary");
+      copyQuoteBtn.type = "button";
+      const qActions = el("div", "doc-qcalc-actions");
+      qActions.appendChild(copyQuoteBtn);
+      let lastQuoteSummary = "";
+
       const recalc = () => {
         const v = verts.find((x) => x.sku === skuSel.value) || verts[0];
         const hw = hws.find((x) => x.key === hwSel.value) || hws[0];
-        const reb = rebs.find((x) => x.key === rebSel.value) || { key: "none", usd_per_kw_saved: 0, bonus_mult: 1 };
+        const reb = rebs.find((x) => x.key === rebSel.value) || { key: "none", name: "None", usd_per_kw_saved: 0, bonus_mult: 1 };
         const sites = Math.max(1, Math.min(200, Math.floor(Number(sitesInp.value) || 1)));
         const term = Math.max(1, Math.min(10, Math.floor(Number(termSel.value) || 3)));
         const isVar = chanSel.value === "si_var";
@@ -1011,6 +1017,13 @@
         const netAnnualCf = annualBenefit - custAnnualSw - annualRma;
         const upfront = Math.max(0.0, nrePrice + (isTurnkey ? hwPrice : rawTotalBom) - estRebate);
         const paybackMo = netAnnualCf > 0 ? (12.0 * upfront / netAnnualCf).toFixed(1) : "N/A";
+
+        lastQuoteSummary = [
+          `Quote Summary — ${v.sku} (${v.name})`,
+          `Tier: ${hw.name} | Sites: ${sites} | Term: ${term} yr | Channel: ${isVar ? "SI VAR (-25%)" : "Direct"} | HW: ${isTurnkey ? "Turnkey (+15%)" : "BYO"}`,
+          `Customer Net Outlay: ${fmtUsd(totalCustNet)} (Gross ${fmtUsd(totalCustGross)}, Rebate ${fmtUsd(estRebate)})`,
+          `Net Annual ARR: ${fmtUsd(netAnnualArr)} | Realized SW GM: ${realizedSwGm.toFixed(1)}% | Blended GM: ${blendedGm.toFixed(1)}% | Est. Payback: ${paybackMo} mo`,
+        ].join("\n");
 
         clear(kpiGrid);
         [
@@ -1063,12 +1076,283 @@
         });
       };
 
+      copyQuoteBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(lastQuoteSummary);
+          copyQuoteBtn.textContent = "Quote Copied ✓";
+          window.setTimeout(() => { copyQuoteBtn.textContent = "Copy Quote Summary"; }, 1600);
+        } catch (_e) {
+          copyQuoteBtn.textContent = "Copy Unavailable";
+        }
+      });
+
       [skuSel, hwSel, sitesInp, termSel, chanSel, modeSel, rebSel, envSel].forEach((c) => {
         c.addEventListener("change", recalc);
         c.addEventListener("input", recalc);
       });
 
       box.appendChild(formGrid);
+      box.appendChild(qActions);
+      box.appendChild(kpiGrid);
+      box.appendChild(warnBox);
+      box.appendChild(tableWrap);
+      recalc();
+      return box;
+    }
+    if (t === "thermal_calculator") {
+      const cat = blk.catalog || {};
+      const verts = cat.verticals || [];
+      const rcMap = cat.rc_profiles || {};
+      if (!verts.length) return el("div", "");
+
+      const box = el("div", "doc-qcalc");
+      const formGrid = el("div", "doc-qcalc-controls");
+      const makeField = (lbl, ctrl) => {
+        const w = el("label", "doc-qcalc-field");
+        w.appendChild(el("span", "doc-qcalc-lbl", lbl));
+        w.appendChild(ctrl);
+        return w;
+      };
+
+      const vSel = document.createElement("select");
+      vSel.className = "doc-qcalc-input";
+      verts.forEach((v) => {
+        const opt = document.createElement("option");
+        opt.value = String(v.id);
+        opt.textContent = `${v.sku} · ${v.name}`;
+        if (v.id === (cat.default_vertical || 2)) opt.selected = true;
+        vSel.appendChild(opt);
+      });
+
+      const tiers = cat.tiers || [];
+      const incs = cat.incumbents || [];
+      const tierSel = document.createElement("select");
+      tierSel.className = "doc-qcalc-input";
+      tiers.forEach((tr) => {
+        const opt = document.createElement("option");
+        opt.value = tr.key;
+        opt.textContent = tr.label;
+        if (tr.key === (cat.default_tier || (tiers[0] && tiers[0].key))) opt.selected = true;
+        tierSel.appendChild(opt);
+      });
+
+      const incSel = document.createElement("select");
+      incSel.className = "doc-qcalc-input";
+      incs.forEach((ic) => {
+        const opt = document.createElement("option");
+        opt.value = ic.key;
+        opt.textContent = ic.label;
+        if (ic.key === (cat.default_incumbent || (incs[0] && incs[0].key))) opt.selected = true;
+        incSel.appendChild(opt);
+      });
+
+      const sitesInp = document.createElement("input");
+      sitesInp.className = "doc-qcalc-input";
+      sitesInp.type = "number";
+      sitesInp.min = "1";
+      sitesInp.max = "200";
+      sitesInp.value = "5";
+
+      const pueInp = document.createElement("input");
+      pueInp.className = "doc-qcalc-input";
+      pueInp.type = "number";
+      pueInp.step = "0.05";
+      pueInp.min = "1.05";
+      pueInp.max = "2.50";
+      pueInp.value = "1.35";
+
+      const kwhInp = document.createElement("input");
+      kwhInp.className = "doc-qcalc-input";
+      kwhInp.type = "number";
+      kwhInp.step = "0.01";
+      kwhInp.min = "0.04";
+      kwhInp.max = "0.60";
+      kwhInp.value = "0.14";
+
+      const ambSel = document.createElement("select");
+      ambSel.className = "doc-qcalc-input";
+      [
+        ["22", "22°C — ASHRAE A1 Recommended (Nominal)"],
+        ["27", "27°C — ASHRAE A1 Recommended Max"],
+        ["32", "32°C — ASHRAE A1 Allowable Max"],
+        ["35", "35°C — ASHRAE A2 Allowable Max"],
+        ["40", "40°C — ASHRAE A3 Allowable Max"],
+        ["45", "45°C — ASHRAE A4 Allowable Max"],
+      ].forEach(([val, lbl]) => {
+        const opt = document.createElement("option");
+        opt.value = val;
+        opt.textContent = lbl;
+        ambSel.appendChild(opt);
+      });
+
+      formGrid.appendChild(makeField("Vertical Workload", vSel));
+      formGrid.appendChild(makeField("Accelerator Tier", tierSel));
+      formGrid.appendChild(makeField("Incumbent Baseline", incSel));
+      formGrid.appendChild(makeField("Deployment Sites", sitesInp));
+      formGrid.appendChild(makeField("Facility PUE (1.05–2.50)", pueInp));
+      formGrid.appendChild(makeField("Electricity Tariff ($/kWh)", kwhInp));
+      formGrid.appendChild(makeField("ASHRAE Ambient Class", ambSel));
+
+      const copyThBtn = el("button", "doc-btn doc-btn-secondary doc-btn-sm", "Copy Thermal Sizing Brief");
+      copyThBtn.type = "button";
+      const thActions = el("div", "doc-qcalc-actions");
+      thActions.appendChild(copyThBtn);
+      let lastThermalBrief = "";
+
+      const kpiGrid = el("div", "doc-metrics-grid doc-qcalc-kpis");
+      const warnBox = el("div", "doc-qcalc-warns");
+      const tableWrap = el("div", "doc-table-wrap");
+      const table = el("table", "doc-table");
+      const tbody = document.createElement("tbody");
+      table.appendChild(tbody);
+      tableWrap.appendChild(table);
+
+      const simOde = (sys, ambC) => {
+        const rc = rcMap[sys.rc_key] || { r_jc: 0.08, r_ca: 0.24, c_j: 18, c_hs: 220, t_max: 75, idle_w: 15 };
+        const invRjc = 1.0 / rc.r_jc;
+        const invRca = 1.0 / rc.r_ca;
+        const invCj = 1.0 / rc.c_j;
+        const invChs = 1.0 / rc.c_hs;
+        const pIdle = Math.min(rc.idle_w, sys.unit_active_w);
+        const pAct = sys.unit_active_w;
+        const pBurst = Math.min(sys.unit_tdp_w, sys.unit_active_w * 1.20);
+        const pAt = (t) => (t < 120 ? pIdle : t < 1200 ? pAct : t < 1380 ? pBurst : pAct);
+        let tHs = ambC + pIdle * rc.r_ca;
+        let tJ = tHs + pIdle * rc.r_jc;
+        let peak = tJ;
+        let ss = tJ;
+        const dt = 0.5;
+        const half = 0.25;
+        const end = 0.499999;
+        const steps = 3600;
+        for (let i = 0; i <= steps; i += 1) {
+          const tm = i * dt;
+          if (tJ > peak) peak = tJ;
+          if (Math.abs(tm - 1199.0) < dt) ss = tJ;
+          if (i === steps) break;
+          const p1 = pAt(tm);
+          const p2 = pAt(tm + half);
+          const p4 = pAt(tm + end);
+          let qjh = (tJ - tHs) * invRjc;
+          let qha = (tHs - ambC) * invRca;
+          const k1j = (p1 - qjh) * invCj;
+          const k1h = (qjh - qha) * invChs;
+          let tj2 = tJ + half * k1j;
+          let th2 = tHs + half * k1h;
+          qjh = (tj2 - th2) * invRjc;
+          qha = (th2 - ambC) * invRca;
+          const k2j = (p2 - qjh) * invCj;
+          const k2h = (qjh - qha) * invChs;
+          tj2 = tJ + half * k2j;
+          th2 = tHs + half * k2h;
+          qjh = (tj2 - th2) * invRjc;
+          qha = (th2 - ambC) * invRca;
+          const k3j = (p2 - qjh) * invCj;
+          const k3h = (qjh - qha) * invChs;
+          tj2 = tJ + dt * k3j;
+          th2 = tHs + dt * k3h;
+          qjh = (tj2 - th2) * invRjc;
+          qha = (th2 - ambC) * invRca;
+          const k4j = (p4 - qjh) * invCj;
+          const k4h = (qjh - qha) * invChs;
+          tJ += (dt / 6.0) * (k1j + 2 * k2j + 2 * k3j + k4j);
+          tHs += (dt / 6.0) * (k1h + 2 * k2h + 2 * k3h + k4h);
+        }
+        const headroom = rc.t_max - peak;
+        const status = headroom < 0 ? "EXCEEDS_TMAX" : headroom < 5.0 ? "DERATE_REQUIRED" : "PASS";
+        return { ss, peak, headroom, tMax: rc.t_max, status };
+      };
+
+      const recalc = () => {
+        const v = verts.find((x) => String(x.id) === vSel.value) || verts[0];
+        const sysKeys = Object.keys(v.systems || {});
+        const tt = v.systems[tierSel.value] || v.systems[sysKeys[0]];
+        const inc = v.systems[incSel.value] || v.systems[sysKeys[sysKeys.length - 1]];
+        const sites = Math.max(1, Math.min(200, Math.floor(Number(sitesInp.value) || 1)));
+        const pue = Math.max(1.0, Math.min(3.0, Number(pueInp.value) || tt.pue));
+        const kwh = Math.max(0.01, Math.min(2.0, Number(kwhInp.value) || 0.14));
+        const amb = Number(ambSel.value) || 22.0;
+
+        const ttItW = (tt.unit_active_w * tt.units + tt.host_chassis_w) * sites;
+        const incItW = (inc.unit_active_w * inc.units + inc.host_chassis_w) * sites;
+        const ttFacW = ttItW * pue;
+        const incFacW = incItW * pue;
+        const savedW = incFacW - ttFacW;
+        const redPct = incFacW > 0 ? (100.0 * savedW / incFacW) : 0.0;
+        const btuSaved = savedW * 3.412141633;
+        const tonsSaved = (incItW - ttItW) * 3.412141633 / 12000.0;
+        const mwhSaved = (savedW / 1000.0) * 8.76;
+        const co2Saved = mwhSaved * 0.386;
+        const opex3yrSaved = mwhSaved * 1000.0 * kwh * 3.0;
+
+        const ttWorstFac = ((tt.unit_active_w + 1.0) * tt.units + tt.host_chassis_w * 1.05) * pue;
+        const incBestFac = (inc.unit_active_w * inc.units + inc.host_chassis_w) * 0.90 * pue;
+        const worstPct = incBestFac > 0 ? (100.0 * (incBestFac - ttWorstFac) / incBestFac) : 0.0;
+
+        const ttTh = simOde(tt, amb);
+        const incTh = simOde(inc, amb);
+
+        lastThermalBrief = [
+          `Site Power & Thermal Brief — ${v.sku} (${v.name})`,
+          `Sites: ${sites} | PUE: ${pue.toFixed(2)} | Tariff: $${kwh.toFixed(2)}/kWh | Ambient: ${amb}°C`,
+          `Facility Power: ${ttFacW.toFixed(1)} W vs ${incFacW.toFixed(1)} W (${redPct >= 0 ? "-" : "+"}${Math.abs(redPct).toFixed(1)}%, worst-case ${worstPct.toFixed(1)}%)`,
+          `Savings: ${mwhSaved.toFixed(1)} MWh/yr | ${btuSaved.toFixed(0)} BTU/hr | ${co2Saved.toFixed(1)} tCO2e/yr | $${opex3yrSaved.toFixed(0)} 3-yr OpEx`,
+          `Peak Junction: ${ttTh.peak.toFixed(1)}°C / ${ttTh.tMax}°C (${ttTh.status}) vs Incumbent ${incTh.peak.toFixed(1)}°C / ${incTh.tMax}°C (${incTh.status})`,
+        ].join("\n");
+
+        clear(kpiGrid);
+        [
+          [`${redPct >= 0 ? "-" : "+"}${Math.abs(redPct).toFixed(1)}%`, "Facility Power & Heat Delta", `Worst-case bound: ${worstPct.toFixed(1)}%`],
+          [`${mwhSaved.toFixed(1)} MWh/yr`, "Annual Energy Saved", `${co2Saved.toFixed(1)} tCO2e/yr (EPA eGRID)`],
+          [`$${Math.round(opex3yrSaved).toLocaleString("en-US")}`, "3-Yr Power OpEx Saved", `${tonsSaved.toFixed(2)} cooling tons relieved`],
+          [`${ttTh.peak.toFixed(1)}°C (${ttTh.status})`, `Peak Junction @ ${amb}°C`, `Headroom ${ttTh.headroom.toFixed(1)}°C vs ${ttTh.tMax}°C max`],
+        ].forEach(([val, lbl, sub]) => {
+          const card = el("div", "doc-metric-card");
+          card.appendChild(el("div", "doc-metric-val", val));
+          card.appendChild(el("div", "doc-metric-lbl", lbl));
+          card.appendChild(el("div", "doc-metric-sub", sub));
+          kpiGrid.appendChild(card);
+        });
+
+        clear(warnBox);
+        if (v.boundary) warnBox.appendChild(el("div", "doc-qcalc-warn", `HONEST BOUNDARY: ${v.boundary}`));
+        if (incTh.status !== "PASS") {
+          warnBox.appendChild(el("div", "doc-qcalc-warn", `INCUMBENT THERMAL ALERT @ ${amb}°C: ${inc.label} peaks at ${incTh.peak.toFixed(1)}°C vs ${incTh.tMax}°C (${incTh.status}).`));
+        }
+
+        clear(tbody);
+        [
+          ["Proposed System (Incl. Host Chassis)", `${tt.label} — ${ttItW.toFixed(1)} W IT / ${ttFacW.toFixed(1)} W Facility`],
+          ["Incumbent Baseline", `${inc.label} — ${incItW.toFixed(1)} W IT / ${incFacW.toFixed(1)} W Facility`],
+          ["Facility Heat Rejected (BTU/hr)", `${(ttFacW * 3.412141633).toFixed(0)} vs ${(incFacW * 3.412141633).toFixed(0)} BTU/hr (${btuSaved.toFixed(0)} saved)`],
+          ["Steady / Peak Junction (Proposed)", `${ttTh.ss.toFixed(1)}°C steady / ${ttTh.peak.toFixed(1)}°C burst (${ttTh.headroom.toFixed(1)}°C headroom)`],
+          ["Steady / Peak Junction (Incumbent)", `${incTh.ss.toFixed(1)}°C steady / ${incTh.peak.toFixed(1)}°C burst (${incTh.headroom.toFixed(1)}°C headroom)`],
+          ["Conservative Worst-Case Check", `+1W/card, +5% host, -10% incumbent → ${worstPct.toFixed(1)}% (${worstPct > 0 ? "HOLDS" : "MARGINAL"})`],
+        ].forEach(([k, val]) => {
+          const tr = document.createElement("tr");
+          tr.appendChild(el("td", "", k));
+          tr.appendChild(el("td", "", val));
+          tbody.appendChild(tr);
+        });
+      };
+
+      copyThBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(lastThermalBrief);
+          copyThBtn.textContent = "Thermal Brief Copied ✓";
+          window.setTimeout(() => { copyThBtn.textContent = "Copy Thermal Sizing Brief"; }, 1600);
+        } catch (_e) {
+          copyThBtn.textContent = "Copy Unavailable";
+        }
+      });
+
+      [vSel, tierSel, incSel, sitesInp, pueInp, kwhInp, ambSel].forEach((c) => {
+        c.addEventListener("change", recalc);
+        c.addEventListener("input", recalc);
+      });
+
+      box.appendChild(formGrid);
+      box.appendChild(thActions);
       box.appendChild(kpiGrid);
       box.appendChild(warnBox);
       box.appendChild(tableWrap);
