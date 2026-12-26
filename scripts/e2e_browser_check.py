@@ -221,6 +221,18 @@ def run_e2e() -> int:
                     errors.append(f"{slug}: workbench became visible on bogus token!")
                 assert_clean(f"vertical-locked-{slug}")
 
+            # 3b. Representative NDA vertical product pages: locked gate + invalid token rejection
+            for slug in ("vetowall", "zeroghost", "quantumwire"):
+                page.goto(f"{base}/verticals/{slug}/products/", wait_until="networkidle")
+                if not page.locator(".pre-nda-overview").is_visible():
+                    errors.append(f"{slug}-products: pre-NDA commercial scope not visible")
+                page.fill("#ndaTokenInput", "AS-NDA-0000-0000-0000-0000-0000-0000")
+                page.click("#ndaUnlockBtn")
+                page.wait_for_selector("#ndaGateStatus.is-error", timeout=8000)
+                if not page.locator("#ndaWorkbench").is_hidden():
+                    errors.append(f"{slug}-products: workbench became visible on bogus token!")
+                assert_clean(f"vertical-products-locked-{slug}")
+
             # 4. Optional full authenticated Web Crypto + WASM unlock check (when env token provided)
             if test_token:
                 page.goto(f"{base}/verticals/", wait_until="networkidle")
@@ -247,6 +259,38 @@ def run_e2e() -> int:
                         errors.append(f"zeroghost-unlocked: canvas {cid} rendered blank")
                 page.click("#lockSessionBtn")
                 assert_clean("zeroghost-unlocked")
+
+                # 4b. Product Stack page unlock, 11-tier cards, category filter, canvas chart, configurator
+                page.goto(f"{base}/verticals/vetowall/products/", wait_until="networkidle")
+                page.fill("#ndaTokenInput", test_token)
+                page.click("#ndaUnlockBtn")
+                page.wait_for_selector("#ndaWorkbench:not([hidden])", timeout=15000)
+                page.wait_for_timeout(350)
+                if not canvas_has_pixels(page, "#prodTpCanvas"):
+                    errors.append("vetowall-products-unlocked: #prodTpCanvas rendered blank")
+                if page.locator("#prodCardsGrid .prod-card").count() != 11:
+                    errors.append(f"vetowall-products-unlocked: expected 11 product cards, got {page.locator('#prodCardsGrid .prod-card').count()}")
+                if page.locator("#prodMatrixBody tr").count() != 11:
+                    errors.append("vetowall-products-unlocked: expected 11 comparison matrix rows")
+                page.click('button[data-prod-cat="single_card"]')
+                if page.locator("#prodCardsGrid .prod-card").count() != 4:
+                    errors.append("vetowall-products-unlocked: single_card filter expected 4 cards")
+                page.click('button[data-prod-cat="all"]')
+                before_total = page.locator("#cfgKpiTotal").inner_text()
+                page.select_option("#cfgTierSelect", "tt_galaxy_bh")
+                after_total = page.locator("#cfgKpiTotal").inner_text()
+                if after_total == before_total or "$" not in after_total:
+                    errors.append(f"vetowall-products-unlocked: configurator failed to update ({before_total!r} -> {after_total!r})")
+                page.set_viewport_size({"width": 390, "height": 844})
+                page.wait_for_timeout(150)
+                p_overflow = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")
+                if p_overflow > 4:
+                    errors.append(f"vetowall-products mobile (390px): horizontal overflow of {p_overflow}px")
+                page.set_viewport_size({"width": 1280, "height": 840})
+                page.click("#lockSessionBtn")
+                if not page.locator("#ndaWorkbench").is_hidden():
+                    errors.append("vetowall-products-unlocked: lock button did not hide workbench")
+                assert_clean("vetowall-products-unlocked")
 
                 page.goto(f"{base}/protocol/", wait_until="networkidle")
                 page.fill("#ndaTokenInput", test_token)

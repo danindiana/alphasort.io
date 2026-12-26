@@ -429,10 +429,10 @@ def main() -> int:
         "verification/index.html", "data/catalog.json", "data/verification-registry.json",
         "assets/img/logo-mark.svg", "assets/img/favicon.svg", "assets/img/og-card.jpg",
         "assets/wasm/field.wasm", "wasm/field.rs", "assets/wasm/sandbox.wasm", "wasm/sandbox.rs",
-        "css/vertical.css", "css/mcp-docs.css", "js/ui-core.js", "js/sandbox-app.js", "js/verification-app.js",
-        "js/nda-vault.js", "js/vertical-app.js", "js/portfolio-app.js", "js/protocol-app.js", "js/mcp-docs-app.js",
+        "css/vertical.css", "css/products.css", "css/mcp-docs.css", "js/ui-core.js", "js/sandbox-app.js", "js/verification-app.js",
+        "js/nda-vault.js", "js/vertical-app.js", "js/product-app.js", "js/portfolio-app.js", "js/protocol-app.js", "js/mcp-docs-app.js",
         "verticals/index.html", "protocol/index.html", "gateway/index.html", "harness/index.html", "mcp-docs/index.html", "assets/vault/keyring.json",
-    ] + [f"verticals/{s}/index.html" for s in VERTICAL_SLUGS] + [f"assets/vault/{s}.vault" for s in ALL_VAULT_SLUGS]
+    ] + [f"verticals/{s}/index.html" for s in VERTICAL_SLUGS] + [f"verticals/{s}/products/index.html" for s in VERTICAL_SLUGS] + [f"assets/vault/{s}.vault" for s in ALL_VAULT_SLUGS]
 
     for name in required:
         if not (ROOT / name).exists():
@@ -458,6 +458,9 @@ def main() -> int:
         vpage = ROOT / "verticals" / slug / "index.html"
         if vpage.exists():
             audit_html(vpage, errors, expected_vertical=slug)
+        ppage = ROOT / "verticals" / slug / "products" / "index.html"
+        if ppage.exists():
+            audit_html(ppage, errors, expected_vertical=slug)
 
     audit_css(errors)
     audit_js(errors)
@@ -475,7 +478,7 @@ def main() -> int:
         for p in ("index.html", "css/fonts.css", "css/styles.css", "js/config.js", "js/app.js", "assets/img/logo-mark.svg", "assets/wasm/field.wasm")
     ) / 1024.0
     print(
-        f"alphasort stealth site verification OK: {len(VERTICAL_SLUGS) + 8} HTML pages (Verification Center + {len(VERTICAL_SLUGS)}/{len(VERTICAL_SLUGS)} NDA vertical vaults + Executive Data Room + 4 Dedicated Showcases/Docs, "
+        f"alphasort stealth site verification OK: {len(VERTICAL_SLUGS) * 2 + 8} HTML pages (Verification Center + {len(VERTICAL_SLUGS)}/{len(VERTICAL_SLUGS)} NDA vertical demos + {len(VERTICAL_SLUGS)}/{len(VERTICAL_SLUGS)} NDA product stack pages + Executive Data Room + 4 Dedicated Showcases/Docs, "
         f"ASV1 AES-256-GCM entropy > 7.85), WASM field+sandbox engines OK, {core_kb:.1f} KB landing core payload, "
         f"CSP/ARIA/OPSEC clean"
     )
