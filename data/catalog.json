@@ -124,7 +124,7 @@
       "url": "/verticals/neuropulse/",
       "maturity_code": "SDK_PROTOTYPE",
       "maturity_label": "Bench-Validated Suite · Core SDK + 3 Vertical Appliances",
-      "teaser": "Event-driven neuromorphic continual-learning suite spanning the Core Edge SDK plus turnkey whisper-quiet appliances for 100 kHz wafer-fab DVS defect inspection, clinical neural spike/artifact filtering, and event-camera optical tracking.",
+      "teaser": "Event-driven neuromorphic continual-learning suite powering 6 edge ML workloads—online concept-drift adaptation, DVS event vision, streaming anomaly detection, eligibility-trace control, zero-egress personalization, and fast-weight associative memory.",
       "problem": "Dense frame-by-frame edge accelerators burn continuous watts on mostly static streams and force cloud retraining loops when lighting, sensors, or signal baselines drift—while unordered event pipelines suffer straggler-poisoned plasticity.",
       "solution": "Enforces deterministic causal spike ordering strictly on threshold-crossing events alongside on-device continual adaptation and precision-preserving weight accumulation—eliminating straggler weight corruption and cutting edge facility heat dramatically.",
       "integration": "Ships as a C/C++/Python SDK for existing hosts (zero-hardware shadow evaluation) or turnkey whisper-quiet (<35 dBA, 120V) cleanroom/lab appliances and multi-node rack tiers.",
