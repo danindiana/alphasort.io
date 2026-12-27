@@ -29,7 +29,7 @@
   let isDetached = false;
   let dragState = null;
 
-  // Voice-to-text state
+  // Voice-to-text & Read-aloud TTS state
   let recognition = null;
   let isListening = false;
   let voiceAutoSend = true;
@@ -37,11 +37,14 @@
   let voiceLatestInterim = "";
   let voiceBaseInput = "";
   let voiceToastTimer = null;
+  const speechSynth = typeof window.speechSynthesis !== "undefined" ? window.speechSynthesis : null;
+  let ttsEnabled = false;
 
   // DOM refs
   let fabBtn = null;
   let drawerEl = null;
   let headEl = null;
+  let ttsBtn = null;
   let detachBtn = null;
   let statusDot = null;
   let statusText = null;
@@ -234,6 +237,56 @@
     updateDetachButtonUi();
   };
 
+  /* Optional Read-Aloud TTS (window.speechSynthesis — zero third-party scripts, muted by default) */
+  const stopSpeaking = () => {
+    if (!speechSynth) return;
+    try {
+      speechSynth.cancel();
+    } catch (_err) {
+      /* ignore */
+    }
+  };
+
+  const speakText = (rawText) => {
+    if (!ttsEnabled || !speechSynth || !activeSession) return;
+    const clean = String(rawText || "")
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/[*_`#>]/g, "")
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 1200);
+    if (!clean) return;
+    stopSpeaking();
+    try {
+      const utt = new SpeechSynthesisUtterance(clean);
+      utt.lang = navigator.language || "en-US";
+      utt.rate = 1.03;
+      speechSynth.speak(utt);
+    } catch (_err) {
+      /* ignore */
+    }
+  };
+
+  const updateTtsButtonUi = () => {
+    if (!ttsBtn) return;
+    ttsBtn.classList.toggle("is-active", ttsEnabled);
+    ttsBtn.setAttribute("aria-pressed", String(ttsEnabled));
+    ttsBtn.title = !speechSynth
+      ? "Read-aloud speech synthesis is not available in this browser"
+      : (ttsEnabled ? "Read-aloud replies ON (click to mute)" : "Read-aloud replies OFF (click to enable)");
+    ttsBtn.setAttribute("aria-label", ttsBtn.title);
+    ttsBtn.replaceChildren(
+      svgIcon(
+        "0 0 24 24",
+        ttsEnabled
+          ? ["M11 5L6 9H2v6h4l5 4V5z", "M15.54 8.46a5 5 0 0 1 0 7.07", "M19.07 4.93a10 10 0 0 1 0 14.14"]
+          : ["M11 5L6 9H2v6h4l5 4V5z", "M23 9l-6 6", "M17 9l6 6"],
+        14
+      )
+    );
+  };
+
   /* Voice-to-Text (Web Speech API) */
   const clearVoiceToastTimer = () => {
     if (voiceToastTimer) {
@@ -309,6 +362,7 @@
 
   const startVoiceInput = () => {
     if (!activeSession || sending) return;
+    stopSpeaking();
     if (!SpeechRecCtor) {
       showVoiceBar("Voice input requires Chrome, Edge, or Safari SpeechRecognition.", false, 4500);
       return;
@@ -401,8 +455,27 @@
   /* Deterministic zero-backend fallback answering straight from decrypted vault JSON */
   const answerFromLocalVault = (question) => {
     const b = activeSession ? activeSession.briefing : null;
-    if (!b) return "No decrypted vertical briefing is loaded.";
+    if (!b) return "No decrypted NDA briefing is loaded.";
     const q = question.toLowerCase();
+
+    // Non-vertical NDA showcase/docs portals (portfolio, protocol, gateway, harness, mcp-docs)
+    if (!b.products || !Array.isArray(b.products.tiers)) {
+      const lines = [b.title || b.name || "alphasort NDA Portal"];
+      if (b.subtitle) lines.push(b.subtitle);
+      const hls = Array.isArray(b.highlights) ? b.highlights : [];
+      if (hls.length) {
+        lines.push("");
+        hls.slice(0, 6).forEach((h) => {
+          lines.push(`• ${h.val}: ${h.label || h.lbl || ""}`);
+        });
+      }
+      if (Array.isArray(b.pages) && b.pages.length) {
+        const navLabels = b.nav_labels || {};
+        lines.push(`\nLoaded ${b.pages.length} decrypted technical documentation pages (including ${navLabels.theory || "Causal Theory & Papers"}).`);
+      }
+      return lines.join("\n");
+    }
+
     const prod = b.products || {};
     const tiers = Array.isArray(prod.tiers) ? prod.tiers : [];
     const fmtUsd = (n) => `$${Math.round(Number(n) || 0).toLocaleString("en-US")}`;
@@ -477,6 +550,7 @@
   const handleSend = async (rawQuestion) => {
     const question = String(rawQuestion || "").trim();
     if (!question || !activeSession || sending) return;
+    stopSpeaking();
     if (isListening) stopVoiceInput(true);
     const myEpoch = sessionEpoch;
     if (inputEl) inputEl.value = "";
@@ -524,6 +598,7 @@
             data.reply,
             `Live Hardware Advisor · ${data.latency_ms || 0} ms${tools}`
           );
+          speakText(data.reply);
           chatHistory.push({ role: "user", content: question });
           chatHistory.push({ role: "assistant", content: data.reply });
           repliedLive = true;
@@ -556,6 +631,7 @@
         localReply,
         "Local Vault Advisor (Instant Offline Fallback · Decrypted Vault Data)"
       );
+      speakText(localReply);
       chatHistory.push({ role: "user", content: question });
       chatHistory.push({ role: "assistant", content: localReply });
     }
@@ -598,6 +674,19 @@
     headEl.appendChild(hLeft);
 
     const hActions = el("div", "la-head-actions");
+    if (speechSynth) {
+      ttsBtn = el("button", "la-icon-btn");
+      ttsBtn.type = "button";
+      updateTtsButtonUi();
+      ttsBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        ttsEnabled = !ttsEnabled;
+        if (!ttsEnabled) stopSpeaking();
+        updateTtsButtonUi();
+      });
+      hActions.appendChild(ttsBtn);
+    }
+
     detachBtn = el("button", "la-icon-btn");
     detachBtn.type = "button";
     updateDetachButtonUi();
@@ -616,6 +705,7 @@
     closeBtn.setAttribute("aria-label", "Close technical advisor");
     closeBtn.addEventListener("click", (ev) => {
       ev.stopPropagation();
+      stopSpeaking();
       stopVoiceInput(true);
       drawerEl.hidden = true;
       fabBtn.setAttribute("aria-expanded", "false");
@@ -753,6 +843,7 @@
         if (!hardwareOnline) probeHardwareHealth(false);
         if (inputEl) inputEl.focus();
       } else {
+        stopSpeaking();
         stopVoiceInput(true);
       }
     });
@@ -803,14 +894,22 @@
     drawerEl.hidden = true;
     fabBtn.setAttribute("aria-expanded", "false");
 
-    const vName = detail.briefing.name || detail.slug;
+    const vName = detail.briefing.name || detail.briefing.title || detail.slug;
     const ndaId = (detail.meta && detail.meta.nda_id) || "Authorized";
     if (theoryLinkEl) {
       const scopes = (detail.meta && Array.isArray(detail.meta.scopes)) ? detail.meta.scopes : [];
       if (scopes.includes("mcp-docs")) {
         const navLabels = (detail.briefing && detail.briefing.nav_labels) || {};
-        const isProductsPage = (window.location.pathname || "").includes("/products/");
-        theoryLinkEl.href = `${isProductsPage ? "../../../" : "../../"}mcp-docs/#page=causal-theory-papers`;
+        const p = window.location.pathname || "";
+        let href = "../mcp-docs/#page=causal-theory-papers";
+        if (p.includes("/mcp-docs")) {
+          href = "#page=causal-theory-papers";
+        } else if (p.includes("/products/")) {
+          href = "../../../mcp-docs/#page=causal-theory-papers";
+        } else if (/\/verticals\/[^/]+\//.test(p)) {
+          href = "../../mcp-docs/#page=causal-theory-papers";
+        }
+        theoryLinkEl.href = href;
         theoryLinkEl.textContent = `${navLabels.theory || "Causal Theory & Papers"} →`;
         theoryLinkEl.hidden = false;
       } else {
@@ -827,6 +926,7 @@
 
   window.addEventListener("alphasort:nda-locked", () => {
     sessionEpoch += 1;
+    stopSpeaking();
     stopVoiceInput(true);
     if (activeChatCtrl) {
       activeChatCtrl.abort();
