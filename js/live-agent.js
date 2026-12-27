@@ -3,30 +3,53 @@
  * window.ALPHASORT_VAULT dispatches "alphasort:nda-unlocked", and purges all
  * chat state immediately on "alphasort:nda-locked".
  *
- * When the remote hardware advisor endpoint is configured and online, routes
- * authenticated Bearer NDA requests to POST <endpoint>/v1/chat. When offline or
- * unconfigured, degrades gracefully to Local Vault Q&A directly from the
- * already-decrypted vertical briefing and 11-tier product catalog in RAM.
+ * Features:
+ *  - Live GPU + MCP NDA-scoped advisor when online; seamless Local Vault Q&A fallback when offline
+ *  - Detachable, draggable (mouse/touch Pointer Events), resizable floating panel with Dock toggle
+ *  - Built-in Voice-to-Text dictation (Web Speech API) with live interim transcript & Auto-Send toggle
+ *  - Zero third-party scripts, zero inline HTML styles, strict CSP compliant
  */
 (() => {
   "use strict";
 
   const cfg = window.ALPHASORT_CONFIG || {};
   const vault = window.ALPHASORT_VAULT;
+  const SpeechRecCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
 
   let activeSession = null; // { slug, meta, briefing }
   let sessionEpoch = 0;
   let liveEndpoint = "";
   let hardwareOnline = false;
+  let probingHealth = false;
   let sending = false;
   let activeChatCtrl = null;
   let chatHistory = [];
+
+  // Detach / drag state
+  let isDetached = false;
+  let dragState = null;
+
+  // Voice-to-text state
+  let recognition = null;
+  let isListening = false;
+  let voiceAutoSend = true;
+  let voiceFinalTranscript = "";
+  let voiceBaseInput = "";
+
+  // DOM refs
   let fabBtn = null;
   let drawerEl = null;
+  let headEl = null;
+  let detachBtn = null;
   let statusDot = null;
   let statusText = null;
   let fabDot = null;
   let msgList = null;
+  let voiceBarEl = null;
+  let voicePulseEl = null;
+  let voiceStatusTextEl = null;
+  let voiceAutoBtn = null;
+  let micBtn = null;
   let inputEl = null;
   let sendBtn = null;
   let promptButtons = [];
@@ -40,7 +63,6 @@
     const liveCfg = window.ALPHASORT_CONFIG || cfg;
     const configured = String(liveCfg.liveAgentEndpoint || "").trim().replace(/\/+$/, "");
     if (configured) return configured;
-    // Allow ?agent=http://... override strictly during local/LAN testing
     if (isLocalHost()) {
       try {
         const params = new URLSearchParams(window.location.search);
@@ -62,6 +84,26 @@
     return n;
   };
 
+  const svgIcon = (viewBox, paths, size = 14) => {
+    const ns = "http://www.w3.org/2000/svg";
+    const s = document.createElementNS(ns, "svg");
+    s.setAttribute("viewBox", viewBox);
+    s.setAttribute("width", String(size));
+    s.setAttribute("height", String(size));
+    s.setAttribute("fill", "none");
+    s.setAttribute("stroke", "currentColor");
+    s.setAttribute("stroke-width", "1.9");
+    s.setAttribute("stroke-linecap", "round");
+    s.setAttribute("stroke-linejoin", "round");
+    s.setAttribute("aria-hidden", "true");
+    paths.forEach((d) => {
+      const p = document.createElementNS(ns, "path");
+      p.setAttribute("d", d);
+      s.appendChild(p);
+    });
+    return s;
+  };
+
   const appendMessage = (role, text, metaLabel) => {
     if (!msgList) return;
     const box = el("div", `la-msg ${role === "user" ? "is-user" : "is-bot"}`, text);
@@ -81,8 +123,6 @@
         : "Local Vault Advisor · Live Hardware Offline";
     }
   };
-
-  let probingHealth = false;
 
   const probeHardwareHealth = async (allowRetry = false) => {
     liveEndpoint = resolveEndpoint();
@@ -118,6 +158,204 @@
           if (activeSession && !hardwareOnline) probeHardwareHealth(false);
         }, 4000);
       }
+    }
+  };
+
+  /* Detach / Drag / Dock window management (CSSOM left/top/width/height only — CSP safe) */
+  const clampDetachedPosition = () => {
+    if (!drawerEl || !isDetached || drawerEl.hidden) return;
+    const rect = drawerEl.getBoundingClientRect();
+    const pad = 8;
+    const maxLeft = Math.max(pad, window.innerWidth - rect.width - pad);
+    const maxTop = Math.max(pad, window.innerHeight - Math.min(rect.height, 80) - pad);
+    const curLeft = parseFloat(drawerEl.style.left);
+    const curTop = parseFloat(drawerEl.style.top);
+    const nextLeft = Math.min(maxLeft, Math.max(pad, Number.isFinite(curLeft) ? curLeft : rect.left));
+    const nextTop = Math.min(maxTop, Math.max(pad, Number.isFinite(curTop) ? curTop : rect.top));
+    drawerEl.style.left = `${Math.round(nextLeft)}px`;
+    drawerEl.style.top = `${Math.round(nextTop)}px`;
+  };
+
+  const updateDetachButtonUi = () => {
+    if (!detachBtn) return;
+    detachBtn.classList.toggle("is-active", isDetached);
+    detachBtn.setAttribute("aria-pressed", String(isDetached));
+    detachBtn.title = isDetached ? "Dock panel back to bottom-right" : "Detach panel to move & resize freely";
+    detachBtn.setAttribute("aria-label", detachBtn.title);
+    detachBtn.replaceChildren(
+      svgIcon(
+        "0 0 24 24",
+        isDetached
+          ? ["M15 3h6v6", "M9 21H3v-6", "M21 3l-7 7", "M3 21l7-7"]
+          : ["M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6", "M15 3h6v6", "M10 14L21 3"],
+        13
+      ),
+      el("span", "", isDetached ? "Dock" : "Detach")
+    );
+  };
+
+  const detachDrawer = (explicitLeft, explicitTop) => {
+    if (!drawerEl) return;
+    const rect = drawerEl.getBoundingClientRect();
+    isDetached = true;
+    drawerEl.classList.add("is-detached");
+    const targetLeft = Number.isFinite(explicitLeft)
+      ? explicitLeft
+      : Math.max(16, Math.round((window.innerWidth - rect.width) / 2));
+    const targetTop = Number.isFinite(explicitTop)
+      ? explicitTop
+      : Math.max(24, Math.round((window.innerHeight - rect.height) / 2));
+    drawerEl.style.left = `${targetLeft}px`;
+    drawerEl.style.top = `${targetTop}px`;
+    clampDetachedPosition();
+    updateDetachButtonUi();
+  };
+
+  const dockDrawer = () => {
+    if (!drawerEl) return;
+    isDetached = false;
+    dragState = null;
+    drawerEl.classList.remove("is-detached", "is-dragging");
+    drawerEl.style.left = "";
+    drawerEl.style.top = "";
+    drawerEl.style.width = "";
+    drawerEl.style.height = "";
+    updateDetachButtonUi();
+  };
+
+  /* Voice-to-Text (Web Speech API) */
+  const showVoiceBar = (message, listeningMode) => {
+    if (!voiceBarEl || !voiceStatusTextEl) return;
+    voiceBarEl.hidden = false;
+    voiceBarEl.classList.toggle("is-info", !listeningMode);
+    if (voicePulseEl) voicePulseEl.hidden = !listeningMode;
+    voiceStatusTextEl.textContent = message;
+  };
+
+  const hideVoiceBar = () => {
+    if (voiceBarEl) voiceBarEl.hidden = true;
+  };
+
+  const updateVoiceToggleUi = () => {
+    if (!voiceAutoBtn) return;
+    voiceAutoBtn.classList.toggle("is-on", voiceAutoSend);
+    voiceAutoBtn.setAttribute("aria-pressed", String(voiceAutoSend));
+    voiceAutoBtn.textContent = voiceAutoSend ? "Auto-send: On" : "Auto-send: Off";
+  };
+
+  const stopVoiceInput = (silent = false) => {
+    isListening = false;
+    if (micBtn) {
+      micBtn.classList.remove("is-listening");
+      micBtn.setAttribute("aria-pressed", "false");
+      micBtn.title = "Voice-to-text dictation (Alt+M)";
+    }
+    if (recognition) {
+      try {
+        recognition.onresult = null;
+        recognition.onerror = null;
+        recognition.onend = null;
+        recognition.stop();
+      } catch (_err) {
+        /* ignore */
+      }
+      recognition = null;
+    }
+    if (silent) hideVoiceBar();
+  };
+
+  const startVoiceInput = () => {
+    if (!activeSession || sending) return;
+    if (!SpeechRecCtor) {
+      showVoiceBar("Voice input requires Chrome, Edge, or Safari SpeechRecognition.", false);
+      window.setTimeout(() => {
+        if (!isListening) hideVoiceBar();
+      }, 4500);
+      return;
+    }
+    if (isListening) {
+      stopVoiceInput(true);
+      return;
+    }
+
+    try {
+      const rec = new SpeechRecCtor();
+      rec.continuous = false;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      rec.lang = navigator.language || "en-US";
+
+      voiceBaseInput = inputEl ? inputEl.value.trim() : "";
+      voiceFinalTranscript = "";
+      recognition = rec;
+      isListening = true;
+
+      if (micBtn) {
+        micBtn.classList.add("is-listening");
+        micBtn.setAttribute("aria-pressed", "true");
+        micBtn.title = "Stop voice dictation";
+      }
+      showVoiceBar("Listening… speak your technical question", true);
+
+      rec.onresult = (event) => {
+        if (!isListening || !activeSession) return;
+        let interim = "";
+        let finalChunk = "";
+        for (let i = event.resultIndex; i < event.results.length; i += 1) {
+          const res = event.results[i];
+          const text = (res && res[0] && res[0].transcript) ? res[0].transcript : "";
+          if (res.isFinal) {
+            finalChunk += text;
+          } else {
+            interim += text;
+          }
+        }
+        if (finalChunk) {
+          voiceFinalTranscript = `${voiceFinalTranscript} ${finalChunk}`.trim();
+        }
+        const combined = [voiceBaseInput, voiceFinalTranscript, interim.trim()].filter(Boolean).join(" ").trim();
+        if (inputEl) inputEl.value = combined;
+        showVoiceBar(combined ? `Heard: "${combined.slice(-64)}"` : "Listening… speak your technical question", true);
+      };
+
+      rec.onerror = (event) => {
+        const errCode = (event && event.error) || "unknown";
+        stopVoiceInput(false);
+        if (errCode === "not-allowed" || errCode === "service-not-allowed") {
+          showVoiceBar("Microphone permission denied — enable mic access in browser settings.", false);
+        } else if (errCode === "no-speech") {
+          showVoiceBar("No speech detected — click the mic and try again.", false);
+        } else if (errCode !== "aborted") {
+          showVoiceBar(`Voice input stopped (${errCode}).`, false);
+        } else {
+          hideVoiceBar();
+        }
+        window.setTimeout(() => {
+          if (!isListening) hideVoiceBar();
+        }, 4200);
+      };
+
+      rec.onend = () => {
+        const spoken = [voiceBaseInput, voiceFinalTranscript].filter(Boolean).join(" ").trim();
+        const wasListening = isListening;
+        stopVoiceInput(true);
+        if (wasListening && activeSession && spoken) {
+          if (inputEl) inputEl.value = spoken;
+          if (voiceAutoSend && !sending) {
+            handleSend(spoken);
+          } else if (inputEl) {
+            inputEl.focus();
+          }
+        }
+      };
+
+      rec.start();
+    } catch (_err) {
+      stopVoiceInput(false);
+      showVoiceBar("Could not start microphone dictation.", false);
+      window.setTimeout(() => {
+        if (!isListening) hideVoiceBar();
+      }, 3500);
     }
   };
 
@@ -189,6 +427,9 @@
       sendBtn.disabled = busy;
       sendBtn.textContent = busy ? "..." : "Ask";
     }
+    if (micBtn) {
+      micBtn.disabled = busy;
+    }
     promptButtons.forEach((b) => {
       b.disabled = busy;
     });
@@ -197,6 +438,7 @@
   const handleSend = async (rawQuestion) => {
     const question = String(rawQuestion || "").trim();
     if (!question || !activeSession || sending) return;
+    if (isListening) stopVoiceInput(true);
     const myEpoch = sessionEpoch;
     if (inputEl) inputEl.value = "";
     appendMessage("user", question);
@@ -298,26 +540,95 @@
     drawerEl.hidden = true;
     drawerEl.setAttribute("aria-label", "NDA Technical Advisor Chat");
 
-    const head = el("div", "la-head");
-    const hLeft = el("div");
-    hLeft.appendChild(el("h2", "la-title", "NDA Technical Advisor"));
+    headEl = el("div", "la-head");
+    const hLeft = el("div", "la-head-left");
+    const titleRow = el("div", "la-title-row");
+    const grip = el("span", "la-grip");
+    grip.title = "Drag header to detach and move anywhere";
+    grip.appendChild(svgIcon("0 0 24 24", ["M9 5h.01", "M9 12h.01", "M9 19h.01", "M15 5h.01", "M15 12h.01", "M15 19h.01"], 14));
+    titleRow.appendChild(grip);
+    titleRow.appendChild(el("h2", "la-title", "NDA Technical Advisor"));
+    hLeft.appendChild(titleRow);
+
     const stLine = el("div", "la-status-line");
     statusDot = el("span", "la-dot");
     statusText = el("span", "", "Checking advisor status...");
     stLine.appendChild(statusDot);
     stLine.appendChild(statusText);
     hLeft.appendChild(stLine);
-    head.appendChild(hLeft);
+    headEl.appendChild(hLeft);
 
-    const closeBtn = el("button", "la-close-btn", "×");
+    const hActions = el("div", "la-head-actions");
+    detachBtn = el("button", "la-icon-btn");
+    detachBtn.type = "button";
+    updateDetachButtonUi();
+    detachBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (isDetached) {
+        dockDrawer();
+      } else {
+        detachDrawer();
+      }
+    });
+    hActions.appendChild(detachBtn);
+
+    const closeBtn = el("button", "la-icon-btn la-close-btn", "×");
     closeBtn.type = "button";
     closeBtn.setAttribute("aria-label", "Close technical advisor");
-    closeBtn.addEventListener("click", () => {
+    closeBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      stopVoiceInput(true);
       drawerEl.hidden = true;
       fabBtn.setAttribute("aria-expanded", "false");
     });
-    head.appendChild(closeBtn);
-    drawerEl.appendChild(head);
+    hActions.appendChild(closeBtn);
+    headEl.appendChild(hActions);
+    drawerEl.appendChild(headEl);
+
+    // Header pointer drag-to-detach & free viewport positioning
+    headEl.addEventListener("pointerdown", (ev) => {
+      if (ev.button !== 0 && ev.pointerType === "mouse") return;
+      if (ev.target && ev.target.closest("button")) return;
+      const rect = drawerEl.getBoundingClientRect();
+      if (!isDetached) {
+        detachDrawer(rect.left, rect.top);
+      }
+      dragState = {
+        pointerId: ev.pointerId,
+        offsetX: ev.clientX - rect.left,
+        offsetY: ev.clientY - rect.top
+      };
+      drawerEl.classList.add("is-dragging");
+      if (typeof headEl.setPointerCapture === "function") {
+        try {
+          headEl.setPointerCapture(ev.pointerId);
+        } catch (_err) {
+          /* ignore */
+        }
+      }
+    });
+
+    headEl.addEventListener("pointermove", (ev) => {
+      if (!dragState || ev.pointerId !== dragState.pointerId) return;
+      drawerEl.style.left = `${Math.round(ev.clientX - dragState.offsetX)}px`;
+      drawerEl.style.top = `${Math.round(ev.clientY - dragState.offsetY)}px`;
+      clampDetachedPosition();
+    });
+
+    const endDrag = (ev) => {
+      if (!dragState || (ev && ev.pointerId !== dragState.pointerId)) return;
+      dragState = null;
+      drawerEl.classList.remove("is-dragging");
+      if (ev && typeof headEl.releasePointerCapture === "function") {
+        try {
+          headEl.releasePointerCapture(ev.pointerId);
+        } catch (_err) {
+          /* ignore */
+        }
+      }
+    };
+    headEl.addEventListener("pointerup", endDrag);
+    headEl.addEventListener("pointercancel", endDrag);
 
     const promptsBar = el("div", "la-prompts");
     promptButtons = [];
@@ -338,14 +649,47 @@
     msgList = el("div", "la-messages");
     drawerEl.appendChild(msgList);
 
+    // Voice-to-text live status bar (hidden until mic active)
+    voiceBarEl = el("div", "la-voice-bar");
+    voiceBarEl.hidden = true;
+    const vLeft = el("span", "la-voice-status");
+    voicePulseEl = el("span", "la-voice-pulse");
+    voiceStatusTextEl = el("span", "", "Listening…");
+    vLeft.appendChild(voicePulseEl);
+    vLeft.appendChild(voiceStatusTextEl);
+    voiceAutoBtn = el("button", "la-voice-toggle");
+    voiceAutoBtn.type = "button";
+    updateVoiceToggleUi();
+    voiceAutoBtn.addEventListener("click", () => {
+      voiceAutoSend = !voiceAutoSend;
+      updateVoiceToggleUi();
+    });
+    voiceBarEl.appendChild(vLeft);
+    voiceBarEl.appendChild(voiceAutoBtn);
+    drawerEl.appendChild(voiceBarEl);
+
     const form = el("form", "la-form");
     inputEl = el("input", "la-input");
     inputEl.type = "text";
-    inputEl.placeholder = "Ask about architecture, hardware tiers, or TCO...";
+    inputEl.placeholder = "Ask or click mic to speak…";
     inputEl.setAttribute("aria-label", "Ask NDA Technical Advisor");
+
+    micBtn = el("button", "la-mic-btn");
+    micBtn.type = "button";
+    micBtn.setAttribute("aria-label", "Toggle voice-to-text dictation");
+    micBtn.setAttribute("aria-pressed", "false");
+    micBtn.title = SpeechRecCtor
+      ? "Voice-to-text dictation (Alt+M)"
+      : "Voice input requires Chrome, Edge, or Safari";
+    micBtn.appendChild(
+      svgIcon("0 0 24 24", ["M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z", "M19 10v2a7 7 0 0 1-14 0v-2", "M12 19v4", "M8 23h8"], 16)
+    );
+    micBtn.addEventListener("click", startVoiceInput);
+
     sendBtn = el("button", "la-send-btn", "Ask");
     sendBtn.type = "submit";
     form.appendChild(inputEl);
+    form.appendChild(micBtn);
     form.appendChild(sendBtn);
     form.addEventListener("submit", (ev) => {
       ev.preventDefault();
@@ -358,8 +702,19 @@
       drawerEl.hidden = !opening;
       fabBtn.setAttribute("aria-expanded", String(opening));
       if (opening) {
+        if (isDetached) clampDetachedPosition();
         if (!hardwareOnline) probeHardwareHealth(false);
         if (inputEl) inputEl.focus();
+      } else {
+        stopVoiceInput(true);
+      }
+    });
+
+    window.addEventListener("resize", clampDetachedPosition);
+    window.addEventListener("keydown", (ev) => {
+      if (ev.altKey && (ev.key === "m" || ev.key === "M") && activeSession && drawerEl && !drawerEl.hidden) {
+        ev.preventDefault();
+        startVoiceInput();
       }
     });
 
@@ -371,6 +726,7 @@
     const detail = (ev && ev.detail) || {};
     if (!detail.slug || !detail.briefing) return;
     ensureUi();
+    stopVoiceInput(true);
     if (activeChatCtrl) {
       activeChatCtrl.abort();
       activeChatCtrl = null;
@@ -388,7 +744,7 @@
     const ndaId = (detail.meta && detail.meta.nda_id) || "Authorized";
     appendMessage(
       "bot",
-      `Authenticated under ${ndaId} for ${vName}. Ask me about mechanism of action, verified benchmarks, safety interlocks, or any of the 11 hardware & licensing tiers.`,
+      `Authenticated under ${ndaId} for ${vName}. Ask by text or click the microphone icon for voice-to-text, or drag the header / click Detach to float this panel anywhere.`,
       "NDA Session Active"
     );
     probeHardwareHealth(true);
@@ -396,6 +752,7 @@
 
   window.addEventListener("alphasort:nda-locked", () => {
     sessionEpoch += 1;
+    stopVoiceInput(true);
     if (activeChatCtrl) {
       activeChatCtrl.abort();
       activeChatCtrl = null;
@@ -404,6 +761,7 @@
     chatHistory = [];
     hardwareOnline = false;
     setSendingState(false);
+    dockDrawer();
     if (msgList) msgList.replaceChildren();
     if (drawerEl) drawerEl.hidden = true;
     if (fabBtn) fabBtn.hidden = true;
