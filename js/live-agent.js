@@ -15,8 +15,11 @@
   const vault = window.ALPHASORT_VAULT;
 
   let activeSession = null; // { slug, meta, briefing }
+  let sessionEpoch = 0;
   let liveEndpoint = "";
   let hardwareOnline = false;
+  let sending = false;
+  let activeChatCtrl = null;
   let chatHistory = [];
   let fabBtn = null;
   let drawerEl = null;
@@ -26,6 +29,7 @@
   let msgList = null;
   let inputEl = null;
   let sendBtn = null;
+  let promptButtons = [];
 
   const isLocalHost = () => {
     const h = window.location.hostname || "";
@@ -179,17 +183,38 @@
     return out.join("\n");
   };
 
+  const setSendingState = (busy) => {
+    sending = busy;
+    if (sendBtn) {
+      sendBtn.disabled = busy;
+      sendBtn.textContent = busy ? "..." : "Ask";
+    }
+    promptButtons.forEach((b) => {
+      b.disabled = busy;
+    });
+  };
+
   const handleSend = async (rawQuestion) => {
     const question = String(rawQuestion || "").trim();
-    if (!question || !activeSession) return;
+    if (!question || !activeSession || sending) return;
+    const myEpoch = sessionEpoch;
     if (inputEl) inputEl.value = "";
     appendMessage("user", question);
-    if (sendBtn) sendBtn.disabled = true;
+    setSendingState(true);
+
+    const pendingEl = el("div", "la-msg is-bot", "Analyzing verified architecture & hardware tiers...");
+    if (msgList) {
+      msgList.appendChild(pendingEl);
+      msgList.scrollTop = msgList.scrollHeight;
+    }
 
     const token = vault ? vault.loadSessionToken() : "";
     let repliedLive = false;
 
     if (liveEndpoint && token) {
+      const ctrl = typeof AbortController === "function" ? new AbortController() : null;
+      activeChatCtrl = ctrl;
+      const timer = ctrl ? window.setTimeout(() => ctrl.abort(), 95000) : null;
       try {
         const resp = await fetch(`${liveEndpoint}/v1/chat`, {
           method: "POST",
@@ -201,15 +226,18 @@
             slug: activeSession.slug,
             message: question,
             history: chatHistory.slice(-10)
-          })
+          }),
+          signal: ctrl ? ctrl.signal : undefined
         });
         const data = await resp.json();
+        if (myEpoch !== sessionEpoch || !activeSession) return;
         if (resp.ok && data && data.ok) {
           hardwareOnline = true;
           updateStatusUi();
           const tools = Array.isArray(data.tools_used) && data.tools_used.length
             ? ` · Tools: ${data.tools_used.join(", ")}`
             : "";
+          pendingEl.remove();
           appendMessage(
             "bot",
             data.reply,
@@ -219,16 +247,28 @@
           chatHistory.push({ role: "assistant", content: data.reply });
           repliedLive = true;
         } else if (resp.status === 401 || resp.status === 403 || resp.status === 429) {
+          pendingEl.remove();
           appendMessage("bot", (data && data.error) || "NDA session verification rejected this request.", `HTTP ${resp.status}`);
           repliedLive = true;
         }
       } catch (_err) {
+        if (myEpoch !== sessionEpoch || !activeSession) return;
         hardwareOnline = false;
         updateStatusUi();
+      } finally {
+        if (timer) window.clearTimeout(timer);
+        if (activeChatCtrl === ctrl) activeChatCtrl = null;
       }
     }
 
+    if (myEpoch !== sessionEpoch || !activeSession) {
+      pendingEl.remove();
+      setSendingState(false);
+      return;
+    }
+
     if (!repliedLive) {
+      pendingEl.remove();
       const localReply = answerFromLocalVault(question);
       appendMessage(
         "bot",
@@ -239,7 +279,7 @@
       chatHistory.push({ role: "assistant", content: localReply });
     }
 
-    if (sendBtn) sendBtn.disabled = false;
+    setSendingState(false);
     if (inputEl) inputEl.focus();
   };
 
@@ -280,6 +320,7 @@
     drawerEl.appendChild(head);
 
     const promptsBar = el("div", "la-prompts");
+    promptButtons = [];
     [
       "How does this architecture work?",
       "Compare hardware tiers & throughput",
@@ -289,6 +330,7 @@
       const chip = el("button", "la-chip", pText);
       chip.type = "button";
       chip.addEventListener("click", () => handleSend(pText));
+      promptButtons.push(chip);
       promptsBar.appendChild(chip);
     });
     drawerEl.appendChild(promptsBar);
@@ -329,9 +371,15 @@
     const detail = (ev && ev.detail) || {};
     if (!detail.slug || !detail.briefing) return;
     ensureUi();
+    if (activeChatCtrl) {
+      activeChatCtrl.abort();
+      activeChatCtrl = null;
+    }
+    sessionEpoch += 1;
     activeSession = detail;
     chatHistory = [];
-    if (msgList) msgList.innerHTML = "";
+    setSendingState(false);
+    if (msgList) msgList.replaceChildren();
     fabBtn.hidden = false;
     drawerEl.hidden = true;
     fabBtn.setAttribute("aria-expanded", "false");
@@ -347,10 +395,16 @@
   });
 
   window.addEventListener("alphasort:nda-locked", () => {
+    sessionEpoch += 1;
+    if (activeChatCtrl) {
+      activeChatCtrl.abort();
+      activeChatCtrl = null;
+    }
     activeSession = null;
     chatHistory = [];
     hardwareOnline = false;
-    if (msgList) msgList.innerHTML = "";
+    setSendingState(false);
+    if (msgList) msgList.replaceChildren();
     if (drawerEl) drawerEl.hidden = true;
     if (fabBtn) fabBtn.hidden = true;
   });
