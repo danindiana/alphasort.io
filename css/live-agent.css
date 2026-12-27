@@ -385,6 +385,34 @@ html[data-theme="light"] .la-msg.is-user {
   cursor: wait;
 }
 
+html[data-theme="light"] .la-fab,
+html[data-theme="light"] .la-drawer {
+  background: var(--bg-card, #ffffff);
+  color: var(--text-primary, #0f172a);
+  border-color: var(--border-electric, rgba(2, 132, 199, 0.35));
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.16);
+}
+
+html[data-theme="light"] .la-msg.is-bot,
+html[data-theme="light"] .la-input,
+html[data-theme="light"] .la-chip,
+html[data-theme="light"] .la-mic-btn {
+  background: var(--bg-input, #f1f5f9);
+  color: var(--text-primary, #0f172a);
+  border-color: var(--border-strong, rgba(15, 23, 42, 0.18));
+}
+
+html[data-theme="light"] .la-icon-btn,
+html[data-theme="light"] .la-voice-toggle {
+  color: var(--text-secondary, #334155);
+  border-color: var(--border-strong, rgba(15, 23, 42, 0.2));
+}
+
+html[data-theme="light"] .la-theory-link {
+  color: #0284c7;
+  border-color: rgba(2, 132, 199, 0.4);
+}
+
 .la-fab[hidden],
 .la-drawer[hidden],
 .la-voice-bar[hidden] {

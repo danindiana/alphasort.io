@@ -50,6 +50,7 @@
   let statusText = null;
   let fabDot = null;
   let msgList = null;
+  let promptsBarEl = null;
   let theoryLinkEl = null;
   let voiceBarEl = null;
   let voicePulseEl = null;
@@ -764,24 +765,11 @@
       else detachDrawer();
     });
 
-    const promptsBar = el("div", "la-prompts");
+    promptsBarEl = el("div", "la-prompts");
     promptButtons = [];
-    [
-      "How does this architecture work?",
-      "Explain the 2006 vs formal theory",
-      "Compare hardware tiers & throughput",
-      "Quote a 90-day pilot & 3-yr TCO"
-    ].forEach((pText) => {
-      const chip = el("button", "la-chip", pText);
-      chip.type = "button";
-      chip.addEventListener("click", () => handleSend(pText));
-      promptButtons.push(chip);
-      promptsBar.appendChild(chip);
-    });
     theoryLinkEl = el("a", "la-chip la-theory-link", "Causal Theory & Papers →");
     theoryLinkEl.hidden = true;
-    promptsBar.appendChild(theoryLinkEl);
-    drawerEl.appendChild(promptsBar);
+    drawerEl.appendChild(promptsBarEl);
 
     msgList = el("div", "la-messages");
     drawerEl.appendChild(msgList);
@@ -849,6 +837,7 @@
     });
 
     window.addEventListener("resize", clampDetachedPosition);
+    window.addEventListener("pagehide", stopSpeaking);
     window.addEventListener("blur", () => {
       if (dragState) {
         dragState = null;
@@ -896,6 +885,32 @@
 
     const vName = detail.briefing.name || detail.briefing.title || detail.slug;
     const ndaId = (detail.meta && detail.meta.nda_id) || "Authorized";
+    if (promptsBarEl) {
+      promptsBarEl.replaceChildren();
+      promptButtons = [];
+      const isShowcase = ["portfolio", "protocol", "gateway", "harness", "mcp-docs"].includes(detail.slug);
+      const chipLabels = isShowcase
+        ? [
+            "Explain the 2006 vs formal theory",
+            "How does wire-level preemption block hijacks?",
+            "Summarize verified silicon benchmarks",
+            "List my authorized verticals"
+          ]
+        : [
+            "How does this architecture work?",
+            "Explain the 2006 vs formal theory",
+            "Compare hardware tiers & throughput",
+            "Quote a 90-day pilot & 3-yr TCO"
+          ];
+      chipLabels.forEach((pText) => {
+        const chip = el("button", "la-chip", pText);
+        chip.type = "button";
+        chip.addEventListener("click", () => handleSend(pText));
+        promptButtons.push(chip);
+        promptsBarEl.appendChild(chip);
+      });
+      if (theoryLinkEl) promptsBarEl.appendChild(theoryLinkEl);
+    }
     if (theoryLinkEl) {
       const scopes = (detail.meta && Array.isArray(detail.meta.scopes)) ? detail.meta.scopes : [];
       if (scopes.includes("mcp-docs")) {
