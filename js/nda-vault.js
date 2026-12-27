@@ -126,6 +126,11 @@
     } catch (_err) {
       /* ignore */
     }
+    try {
+      window.dispatchEvent(new CustomEvent("alphasort:nda-locked"));
+    } catch (_err) {
+      /* ignore */
+    }
   };
 
   const fetchSlot = async (slotId, slug, basePath, authEndpoint) => {
@@ -275,6 +280,16 @@
     wasmSlice.fill(0);
 
     saveSessionToken(canonical);
+
+    try {
+      window.dispatchEvent(
+        new CustomEvent("alphasort:nda-unlocked", {
+          detail: { slug, meta, briefing }
+        })
+      );
+    } catch (_err) {
+      /* ignore */
+    }
 
     return {
       canonicalToken: canonical,

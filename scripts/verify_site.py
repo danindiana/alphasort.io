@@ -429,8 +429,8 @@ def main() -> int:
         "verification/index.html", "data/catalog.json", "data/verification-registry.json",
         "assets/img/logo-mark.svg", "assets/img/favicon.svg", "assets/img/og-card.jpg",
         "assets/wasm/field.wasm", "wasm/field.rs", "assets/wasm/sandbox.wasm", "wasm/sandbox.rs",
-        "css/vertical.css", "css/products.css", "css/mcp-docs.css", "js/ui-core.js", "js/sandbox-app.js", "js/verification-app.js",
-        "js/nda-vault.js", "js/vertical-app.js", "js/product-app.js", "js/portfolio-app.js", "js/protocol-app.js", "js/mcp-docs-app.js",
+        "css/vertical.css", "css/products.css", "css/live-agent.css", "css/mcp-docs.css", "js/ui-core.js", "js/sandbox-app.js", "js/verification-app.js",
+        "js/nda-vault.js", "js/vertical-app.js", "js/product-app.js", "js/live-agent.js", "js/portfolio-app.js", "js/protocol-app.js", "js/mcp-docs-app.js",
         "verticals/index.html", "protocol/index.html", "gateway/index.html", "harness/index.html", "mcp-docs/index.html", "assets/vault/keyring.json",
     ] + [f"verticals/{s}/index.html" for s in VERTICAL_SLUGS] + [f"verticals/{s}/products/index.html" for s in VERTICAL_SLUGS] + [f"assets/vault/{s}.vault" for s in ALL_VAULT_SLUGS]
 

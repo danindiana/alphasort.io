@@ -1,12 +1,14 @@
-/* alphasort Stealth Briefing Intake & NDA Vault Configuration
+/* alphasort Stealth Briefing Intake, NDA Vault & Live Technical Advisor Configuration
  * Leave formEndpoint empty for zero-backend mailto + clipboard briefing flow.
  * Leave ndaAuthEndpoint empty for zero-backend AES-256-GCM static cryptographic vaults.
- * To enable a live HTTPS NDA token broker / revocation API (e.g. Cloudflare Worker),
- * set ndaAuthEndpoint to your HTTPS endpoint and add its origin to CSP connect-src.
+ * Set liveAgentEndpoint to your HTTPS NDA-verified advisor origin (e.g. https://agent.alphasort.com)
+ * and pass --agent-origin to generate_vertical_pages.py to allow it in CSP connect-src.
+ * When liveAgentEndpoint is empty or offline, unlocked NDA sessions gracefully use Local Vault Q&A.
  */
 window.ALPHASORT_CONFIG = Object.freeze({
   contactEmail: "hello@alphasort.com",
   foundersEmail: "founders@alphasort.com",
   formEndpoint: "",
-  ndaAuthEndpoint: ""
+  ndaAuthEndpoint: "",
+  liveAgentEndpoint: ""
 });
