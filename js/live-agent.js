@@ -33,7 +33,8 @@
   };
 
   const resolveEndpoint = () => {
-    const configured = String(cfg.liveAgentEndpoint || "").trim().replace(/\/+$/, "");
+    const liveCfg = window.ALPHASORT_CONFIG || cfg;
+    const configured = String(liveCfg.liveAgentEndpoint || "").trim().replace(/\/+$/, "");
     if (configured) return configured;
     // Allow ?agent=http://... override strictly during local/LAN testing
     if (isLocalHost()) {
@@ -77,13 +78,19 @@
     }
   };
 
-  const probeHardwareHealth = async () => {
+  let probingHealth = false;
+
+  const probeHardwareHealth = async (allowRetry = false) => {
     liveEndpoint = resolveEndpoint();
-    hardwareOnline = false;
-    updateStatusUi();
-    if (!liveEndpoint) return;
+    if (!liveEndpoint) {
+      hardwareOnline = false;
+      updateStatusUi();
+      return;
+    }
+    if (probingHealth) return;
+    probingHealth = true;
     const ctrl = typeof AbortController === "function" ? new AbortController() : null;
-    const timer = ctrl ? window.setTimeout(() => ctrl.abort(), 2500) : null;
+    const timer = ctrl ? window.setTimeout(() => ctrl.abort(), 6000) : null;
     try {
       const resp = await fetch(`${liveEndpoint}/v1/health`, {
         method: "GET",
@@ -93,12 +100,20 @@
       if (resp.ok) {
         const data = await resp.json();
         hardwareOnline = Boolean(data && data.online);
+      } else {
+        hardwareOnline = false;
       }
     } catch (_err) {
       hardwareOnline = false;
     } finally {
+      probingHealth = false;
       if (timer) window.clearTimeout(timer);
       updateStatusUi();
+      if (!hardwareOnline && allowRetry && activeSession) {
+        window.setTimeout(() => {
+          if (activeSession && !hardwareOnline) probeHardwareHealth(false);
+        }, 4000);
+      }
     }
   };
 
@@ -300,7 +315,10 @@
       const opening = drawerEl.hidden;
       drawerEl.hidden = !opening;
       fabBtn.setAttribute("aria-expanded", String(opening));
-      if (opening && inputEl) inputEl.focus();
+      if (opening) {
+        if (!hardwareOnline) probeHardwareHealth(false);
+        if (inputEl) inputEl.focus();
+      }
     });
 
     document.body.appendChild(fabBtn);
@@ -325,7 +343,7 @@
       `Authenticated under ${ndaId} for ${vName}. Ask me about mechanism of action, verified benchmarks, safety interlocks, or any of the 11 hardware & licensing tiers.`,
       "NDA Session Active"
     );
-    probeHardwareHealth();
+    probeHardwareHealth(true);
   });
 
   window.addEventListener("alphasort:nda-locked", () => {
