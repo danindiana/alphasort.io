@@ -10,5 +10,5 @@ window.ALPHASORT_CONFIG = Object.freeze({
   foundersEmail: "founders@alphasort.com",
   formEndpoint: "",
   ndaAuthEndpoint: "",
-  liveAgentEndpoint: ""
+  liveAgentEndpoint: "https://agent.alphasort.com"
 });
