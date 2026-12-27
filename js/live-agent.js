@@ -34,7 +34,9 @@
   let isListening = false;
   let voiceAutoSend = true;
   let voiceFinalTranscript = "";
+  let voiceLatestInterim = "";
   let voiceBaseInput = "";
+  let voiceToastTimer = null;
 
   // DOM refs
   let fabBtn = null;
@@ -164,10 +166,18 @@
   /* Detach / Drag / Dock window management (CSSOM left/top/width/height only — CSP safe) */
   const clampDetachedPosition = () => {
     if (!drawerEl || !isDetached || drawerEl.hidden) return;
-    const rect = drawerEl.getBoundingClientRect();
     const pad = 8;
+    const maxW = Math.max(300, window.innerWidth - pad * 2);
+    const maxH = Math.max(260, window.innerHeight - pad * 2);
+    if (drawerEl.style.width && parseFloat(drawerEl.style.width) > maxW) {
+      drawerEl.style.width = `${Math.round(maxW)}px`;
+    }
+    if (drawerEl.style.height && parseFloat(drawerEl.style.height) > maxH) {
+      drawerEl.style.height = `${Math.round(maxH)}px`;
+    }
+    const rect = drawerEl.getBoundingClientRect();
     const maxLeft = Math.max(pad, window.innerWidth - rect.width - pad);
-    const maxTop = Math.max(pad, window.innerHeight - Math.min(rect.height, 80) - pad);
+    const maxTop = Math.max(pad, window.innerHeight - Math.min(rect.height, 110) - pad);
     const curLeft = parseFloat(drawerEl.style.left);
     const curTop = parseFloat(drawerEl.style.top);
     const nextLeft = Math.min(maxLeft, Math.max(pad, Number.isFinite(curLeft) ? curLeft : rect.left));
@@ -224,15 +234,30 @@
   };
 
   /* Voice-to-Text (Web Speech API) */
-  const showVoiceBar = (message, listeningMode) => {
+  const clearVoiceToastTimer = () => {
+    if (voiceToastTimer) {
+      window.clearTimeout(voiceToastTimer);
+      voiceToastTimer = null;
+    }
+  };
+
+  const showVoiceBar = (message, listeningMode, autoHideMs = 0) => {
+    clearVoiceToastTimer();
     if (!voiceBarEl || !voiceStatusTextEl) return;
     voiceBarEl.hidden = false;
     voiceBarEl.classList.toggle("is-info", !listeningMode);
     if (voicePulseEl) voicePulseEl.hidden = !listeningMode;
     voiceStatusTextEl.textContent = message;
+    if (autoHideMs > 0) {
+      voiceToastTimer = window.setTimeout(() => {
+        voiceToastTimer = null;
+        if (!isListening) hideVoiceBar();
+      }, autoHideMs);
+    }
   };
 
   const hideVoiceBar = () => {
+    clearVoiceToastTimer();
     if (voiceBarEl) voiceBarEl.hidden = true;
   };
 
@@ -243,19 +268,36 @@
     voiceAutoBtn.textContent = voiceAutoSend ? "Auto-send: On" : "Auto-send: Off";
   };
 
-  const stopVoiceInput = (silent = false) => {
+  const resetMicUi = () => {
     isListening = false;
     if (micBtn) {
       micBtn.classList.remove("is-listening");
       micBtn.setAttribute("aria-pressed", "false");
-      micBtn.title = "Voice-to-text dictation (Alt+M)";
+      micBtn.title = SpeechRecCtor
+        ? "Voice-to-text dictation (Alt+M)"
+        : "Voice input requires Chrome, Edge, or Safari";
     }
-    if (recognition) {
+  };
+
+  const stopVoiceInput = (silent = false, hardAbort = true) => {
+    const rec = recognition;
+    if (!hardAbort && rec && isListening) {
+      // Graceful stop: let onend flush any captured final/interim transcript
       try {
-        recognition.onresult = null;
-        recognition.onerror = null;
-        recognition.onend = null;
-        recognition.stop();
+        rec.stop();
+        return;
+      } catch (_err) {
+        /* fall through to hard abort */
+      }
+    }
+    resetMicUi();
+    if (rec) {
+      try {
+        rec.onresult = null;
+        rec.onerror = null;
+        rec.onend = null;
+        if (typeof rec.abort === "function") rec.abort();
+        else rec.stop();
       } catch (_err) {
         /* ignore */
       }
@@ -267,14 +309,11 @@
   const startVoiceInput = () => {
     if (!activeSession || sending) return;
     if (!SpeechRecCtor) {
-      showVoiceBar("Voice input requires Chrome, Edge, or Safari SpeechRecognition.", false);
-      window.setTimeout(() => {
-        if (!isListening) hideVoiceBar();
-      }, 4500);
+      showVoiceBar("Voice input requires Chrome, Edge, or Safari SpeechRecognition.", false, 4500);
       return;
     }
     if (isListening) {
-      stopVoiceInput(true);
+      stopVoiceInput(false, false);
       return;
     }
 
@@ -287,6 +326,7 @@
 
       voiceBaseInput = inputEl ? inputEl.value.trim() : "";
       voiceFinalTranscript = "";
+      voiceLatestInterim = "";
       recognition = rec;
       isListening = true;
 
@@ -313,32 +353,33 @@
         if (finalChunk) {
           voiceFinalTranscript = `${voiceFinalTranscript} ${finalChunk}`.trim();
         }
-        const combined = [voiceBaseInput, voiceFinalTranscript, interim.trim()].filter(Boolean).join(" ").trim();
+        voiceLatestInterim = interim.trim();
+        const combined = [voiceBaseInput, voiceFinalTranscript, voiceLatestInterim].filter(Boolean).join(" ").trim();
         if (inputEl) inputEl.value = combined;
         showVoiceBar(combined ? `Heard: "${combined.slice(-64)}"` : "Listening… speak your technical question", true);
       };
 
       rec.onerror = (event) => {
         const errCode = (event && event.error) || "unknown";
-        stopVoiceInput(false);
+        stopVoiceInput(false, true);
         if (errCode === "not-allowed" || errCode === "service-not-allowed") {
-          showVoiceBar("Microphone permission denied — enable mic access in browser settings.", false);
+          showVoiceBar("Microphone permission denied — enable mic access in browser settings.", false, 4500);
         } else if (errCode === "no-speech") {
-          showVoiceBar("No speech detected — click the mic and try again.", false);
+          showVoiceBar("No speech detected — click the mic and try again.", false, 4200);
         } else if (errCode !== "aborted") {
-          showVoiceBar(`Voice input stopped (${errCode}).`, false);
+          showVoiceBar(`Voice input stopped (${errCode}).`, false, 4200);
         } else {
           hideVoiceBar();
         }
-        window.setTimeout(() => {
-          if (!isListening) hideVoiceBar();
-        }, 4200);
       };
 
       rec.onend = () => {
-        const spoken = [voiceBaseInput, voiceFinalTranscript].filter(Boolean).join(" ").trim();
+        const captured = voiceFinalTranscript || voiceLatestInterim;
+        const spoken = [voiceBaseInput, captured].filter(Boolean).join(" ").trim();
         const wasListening = isListening;
-        stopVoiceInput(true);
+        recognition = null;
+        resetMicUi();
+        hideVoiceBar();
         if (wasListening && activeSession && spoken) {
           if (inputEl) inputEl.value = spoken;
           if (voiceAutoSend && !sending) {
@@ -351,11 +392,8 @@
 
       rec.start();
     } catch (_err) {
-      stopVoiceInput(false);
-      showVoiceBar("Could not start microphone dictation.", false);
-      window.setTimeout(() => {
-        if (!isListening) hideVoiceBar();
-      }, 3500);
+      stopVoiceInput(false, true);
+      showVoiceBar("Could not start microphone dictation.", false, 3500);
     }
   };
 
@@ -629,6 +667,11 @@
     };
     headEl.addEventListener("pointerup", endDrag);
     headEl.addEventListener("pointercancel", endDrag);
+    headEl.addEventListener("dblclick", (ev) => {
+      if (ev.target && ev.target.closest("button")) return;
+      if (isDetached) dockDrawer();
+      else detachDrawer();
+    });
 
     const promptsBar = el("div", "la-prompts");
     promptButtons = [];
@@ -711,10 +754,25 @@
     });
 
     window.addEventListener("resize", clampDetachedPosition);
+    window.addEventListener("blur", () => {
+      if (dragState) {
+        dragState = null;
+        if (drawerEl) drawerEl.classList.remove("is-dragging");
+      }
+    });
     window.addEventListener("keydown", (ev) => {
-      if (ev.altKey && (ev.key === "m" || ev.key === "M") && activeSession && drawerEl && !drawerEl.hidden) {
+      if (!activeSession || !drawerEl || drawerEl.hidden) return;
+      if (ev.altKey && (ev.key === "m" || ev.key === "M")) {
         ev.preventDefault();
         startVoiceInput();
+      } else if (ev.key === "Escape") {
+        if (isListening) {
+          ev.preventDefault();
+          stopVoiceInput(true, true);
+        } else {
+          drawerEl.hidden = true;
+          fabBtn.setAttribute("aria-expanded", "false");
+        }
       }
     });
 
