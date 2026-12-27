@@ -135,15 +135,16 @@
       const navLabels = briefing.nav_labels || {};
       const scopes = Array.isArray(meta.scopes) ? meta.scopes : [];
       const scLinks = [
-        ["protocol", "../protocol/"],
-        ["gateway", "../gateway/"],
-        ["harness", "../harness/"],
-        ["mcp-docs", "../mcp-docs/"],
+        ["protocol", "../protocol/", navLabels.protocol || "protocol"],
+        ["gateway", "../gateway/", navLabels.gateway || "gateway"],
+        ["harness", "../harness/", navLabels.harness || "harness"],
+        ["mcp-docs", "../mcp-docs/", navLabels["mcp-docs"] || "mcp-docs"],
+        ["mcp-docs", "../mcp-docs/#page=causal-theory-papers", navLabels.theory || "Causal Theory & Papers"],
       ].filter(([sc]) => scopes.includes(sc));
       if (scLinks.length) {
         navStrip.appendChild(el("span", "v-switch-label", "Dedicated NDA Architecture Showcases:"));
-        scLinks.forEach(([sc, href]) => {
-          const a = el("a", "v-switch-pill", `${navLabels[sc] || sc} →`);
+        scLinks.forEach(([_sc, href, label]) => {
+          const a = el("a", "v-switch-pill", `${label} →`);
           a.href = href;
           navStrip.appendChild(a);
         });

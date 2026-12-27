@@ -547,11 +547,20 @@
       sessionMeta.appendChild(el("span", "v-pill v-pill-accent", `${activeCatalog.sku} · ${activeCatalog.tiers.length} Hardware Tiers`));
     }
 
-    /* Authorized vertical product switcher */
+    /* Authorized vertical product switcher + NDA Theory & Docs deep-links */
     const switcher = document.getElementById("vSwitcher");
     if (switcher) {
       switcher.innerHTML = "";
       const scopes = Array.isArray(meta.scopes) ? meta.scopes : [];
+      const navLabels = briefing.nav_labels || {};
+      if (scopes.includes("mcp-docs")) {
+        const th = el("a", "v-switch-pill", `${navLabels.theory || "Causal Theory & Papers"} →`);
+        th.href = "../../../mcp-docs/#page=causal-theory-papers";
+        switcher.appendChild(th);
+        const md = el("a", "v-switch-pill", navLabels["mcp-docs"] || "Protocol Docs");
+        md.href = "../../../mcp-docs/";
+        switcher.appendChild(md);
+      }
       scopes.forEach((sc) => {
         if (!VERTICAL_NAMES[sc]) return;
         const a = el("a", `v-switch-pill${sc === slug ? " is-active" : ""}`, VERTICAL_NAMES[sc]);

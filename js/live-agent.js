@@ -47,6 +47,7 @@
   let statusText = null;
   let fabDot = null;
   let msgList = null;
+  let theoryLinkEl = null;
   let voiceBarEl = null;
   let voicePulseEl = null;
   let voiceStatusTextEl = null;
@@ -677,8 +678,8 @@
     promptButtons = [];
     [
       "How does this architecture work?",
+      "Explain the 2006 vs formal theory",
       "Compare hardware tiers & throughput",
-      "Explain safety interlocks & compliance",
       "Quote a 90-day pilot & 3-yr TCO"
     ].forEach((pText) => {
       const chip = el("button", "la-chip", pText);
@@ -687,6 +688,9 @@
       promptButtons.push(chip);
       promptsBar.appendChild(chip);
     });
+    theoryLinkEl = el("a", "la-chip la-theory-link", "Causal Theory & Papers →");
+    theoryLinkEl.hidden = true;
+    promptsBar.appendChild(theoryLinkEl);
     drawerEl.appendChild(promptsBar);
 
     msgList = el("div", "la-messages");
@@ -793,6 +797,7 @@
     activeSession = detail;
     chatHistory = [];
     setSendingState(false);
+    if (theoryLinkEl) theoryLinkEl.hidden = true;
     if (msgList) msgList.replaceChildren();
     fabBtn.hidden = false;
     drawerEl.hidden = true;
@@ -800,6 +805,18 @@
 
     const vName = detail.briefing.name || detail.slug;
     const ndaId = (detail.meta && detail.meta.nda_id) || "Authorized";
+    if (theoryLinkEl) {
+      const scopes = (detail.meta && Array.isArray(detail.meta.scopes)) ? detail.meta.scopes : [];
+      if (scopes.includes("mcp-docs")) {
+        const navLabels = (detail.briefing && detail.briefing.nav_labels) || {};
+        const isProductsPage = (window.location.pathname || "").includes("/products/");
+        theoryLinkEl.href = `${isProductsPage ? "../../../" : "../../"}mcp-docs/#page=causal-theory-papers`;
+        theoryLinkEl.textContent = `${navLabels.theory || "Causal Theory & Papers"} →`;
+        theoryLinkEl.hidden = false;
+      } else {
+        theoryLinkEl.hidden = true;
+      }
+    }
     appendMessage(
       "bot",
       `Authenticated under ${ndaId} for ${vName}. Ask by text or click the microphone icon for voice-to-text, or drag the header / click Detach to float this panel anywhere.`,
@@ -820,6 +837,7 @@
     hardwareOnline = false;
     setSendingState(false);
     dockDrawer();
+    if (theoryLinkEl) theoryLinkEl.hidden = true;
     if (msgList) msgList.replaceChildren();
     if (drawerEl) drawerEl.hidden = true;
     if (fabBtn) fabBtn.hidden = true;

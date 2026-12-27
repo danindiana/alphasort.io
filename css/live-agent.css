@@ -194,6 +194,17 @@
   cursor: wait;
 }
 
+.la-theory-link {
+  text-decoration: none;
+  border-color: rgba(0, 229, 255, 0.45);
+  color: var(--accent-cyan, #00e5ff);
+  font-weight: 600;
+}
+
+.la-theory-link[hidden] {
+  display: none;
+}
+
 .la-messages {
   flex: 1;
   overflow-y: auto;

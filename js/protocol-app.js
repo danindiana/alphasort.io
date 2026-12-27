@@ -195,16 +195,17 @@
       const scopes = Array.isArray(meta.scopes) ? meta.scopes : [];
       navStrip.appendChild(el("span", "v-switch-label", "NDA Architecture Showcases:"));
       [
-        ["protocol", "../protocol/"],
-        ["gateway", "../gateway/"],
-        ["harness", "../harness/"],
-        ["mcp-docs", "../mcp-docs/"],
-        ["portfolio", "../verticals/"],
-      ].forEach(([sc, href]) => {
+        ["protocol", "../protocol/", navLabels.protocol || "protocol", pageSlug === "protocol"],
+        ["gateway", "../gateway/", navLabels.gateway || "gateway", pageSlug === "gateway"],
+        ["harness", "../harness/", navLabels.harness || "harness", pageSlug === "harness"],
+        ["mcp-docs", "../mcp-docs/", navLabels["mcp-docs"] || "mcp-docs", pageSlug === "mcp-docs"],
+        ["mcp-docs", "../mcp-docs/#page=causal-theory-papers", `${navLabels.theory || "Causal Theory & Papers"} →`, false],
+        ["portfolio", "../verticals/", navLabels.portfolio || "portfolio", pageSlug === "portfolio"],
+      ].forEach(([sc, href, label, isCur]) => {
         if (!scopes.includes(sc)) return;
-        const a = el("a", sc === pageSlug ? "v-switch-pill is-current" : "v-switch-pill", navLabels[sc] || sc);
+        const a = el("a", isCur ? "v-switch-pill is-current" : "v-switch-pill", label);
         a.href = href;
-        if (sc === pageSlug) a.setAttribute("aria-current", "page");
+        if (isCur) a.setAttribute("aria-current", "page");
         navStrip.appendChild(a);
       });
     }

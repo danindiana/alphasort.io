@@ -456,6 +456,11 @@
           const a = el("a", "v-switch-pill", navLabels[s] || s);
           a.href = `../../${s}/`;
           switcherEl.appendChild(a);
+          if (s === "mcp-docs") {
+            const th = el("a", "v-switch-pill", `${navLabels.theory || "Causal Theory & Papers"} →`);
+            th.href = "../../mcp-docs/#page=causal-theory-papers";
+            switcherEl.appendChild(th);
+          }
           return;
         }
         const a = el("a", s === slug ? "v-switch-pill is-current" : "v-switch-pill", VERTICAL_NAMES[s] || s);
