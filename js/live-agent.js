@@ -55,6 +55,7 @@
   let msgList = null;
   let promptsBarEl = null;
   let theoryLinkEl = null;
+  let wikiLinkEl = null;
   let voiceBarEl = null;
   let voicePulseEl = null;
   let voiceStatusTextEl = null;
@@ -853,6 +854,8 @@
     promptButtons = [];
     theoryLinkEl = el("a", "la-chip la-theory-link", "Causal Theory & Papers →");
     theoryLinkEl.hidden = true;
+    wikiLinkEl = el("a", "la-chip la-theory-link", "Knowledge Wiki →");
+    wikiLinkEl.hidden = true;
     drawerEl.appendChild(promptsBarEl);
 
     msgList = el("div", "la-messages");
@@ -972,6 +975,7 @@
     transcriptLog = [];
     setSendingState(false);
     if (theoryLinkEl) theoryLinkEl.hidden = true;
+    if (wikiLinkEl) wikiLinkEl.hidden = true;
     if (msgList) msgList.replaceChildren();
     fabBtn.hidden = false;
     drawerEl.hidden = true;
@@ -982,7 +986,7 @@
     if (promptsBarEl) {
       promptsBarEl.replaceChildren();
       promptButtons = [];
-      const isShowcase = ["portfolio", "protocol", "gateway", "harness", "mcp-docs"].includes(detail.slug);
+      const isShowcase = ["portfolio", "protocol", "gateway", "harness", "mcp-docs", "wiki"].includes(detail.slug);
       const chipLabels = isShowcase
         ? [
             "Explain the 2006 vs formal theory",
@@ -1004,12 +1008,13 @@
         promptsBarEl.appendChild(chip);
       });
       if (theoryLinkEl) promptsBarEl.appendChild(theoryLinkEl);
+      if (wikiLinkEl) promptsBarEl.appendChild(wikiLinkEl);
     }
+    const scopes = (detail.meta && Array.isArray(detail.meta.scopes)) ? detail.meta.scopes : [];
+    const navLabels = (detail.briefing && detail.briefing.nav_labels) || {};
+    const p = window.location.pathname || "";
     if (theoryLinkEl) {
-      const scopes = (detail.meta && Array.isArray(detail.meta.scopes)) ? detail.meta.scopes : [];
       if (scopes.includes("mcp-docs")) {
-        const navLabels = (detail.briefing && detail.briefing.nav_labels) || {};
-        const p = window.location.pathname || "";
         let href = "../mcp-docs/#page=causal-theory-papers";
         if (p.includes("/mcp-docs")) {
           href = "#page=causal-theory-papers";
@@ -1023,6 +1028,21 @@
         theoryLinkEl.hidden = false;
       } else {
         theoryLinkEl.hidden = true;
+      }
+    }
+    if (wikiLinkEl) {
+      if (scopes.includes("wiki") && !p.includes("/wiki")) {
+        let whref = "../wiki/";
+        if (p.includes("/products/")) {
+          whref = "../../../wiki/";
+        } else if (/\/verticals\/[^/]+\//.test(p)) {
+          whref = "../../wiki/";
+        }
+        wikiLinkEl.href = whref;
+        wikiLinkEl.textContent = `${navLabels.wiki || "Knowledge Wiki"} →`;
+        wikiLinkEl.hidden = false;
+      } else {
+        wikiLinkEl.hidden = true;
       }
     }
     appendMessage(
@@ -1048,6 +1068,7 @@
     setSendingState(false);
     dockDrawer();
     if (theoryLinkEl) theoryLinkEl.hidden = true;
+    if (wikiLinkEl) wikiLinkEl.hidden = true;
     if (msgList) msgList.replaceChildren();
     if (drawerEl) drawerEl.hidden = true;
     if (fabBtn) fabBtn.hidden = true;

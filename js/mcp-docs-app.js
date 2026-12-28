@@ -2355,6 +2355,7 @@
       const navLabels = briefing.nav_labels || {};
       const scopes = Array.isArray(meta.scopes) ? meta.scopes : [];
       const links = [
+        ["wiki", "../wiki/"],
         ["protocol", "../protocol/"],
         ["gateway", "../gateway/"],
         ["harness", "../harness/"],
