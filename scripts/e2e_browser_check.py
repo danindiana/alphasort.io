@@ -75,7 +75,7 @@ def run_e2e() -> int:
             page.on(
                 "request",
                 lambda req: third_party_reqs.append(req.url)
-                if not req.url.startswith((f"{base}/", "blob:", "data:"))
+                if not req.url.startswith((f"{base}/", "https://agent.alphasort.com/", "blob:", "data:"))
                 else None,
             )
             page.on(
@@ -209,6 +209,15 @@ def run_e2e() -> int:
                     errors.append(f"{sc_slug}: workbench became visible on bogus token!")
                 assert_clean(f"{sc_slug}-locked")
 
+            # 2c. Encrypted Knowledge Wiki (/wiki/) locked gate + invalid token rejection
+            page.goto(f"{base}/wiki/", wait_until="networkidle")
+            page.fill("#ndaTokenInput", "AS-NDA-0000-0000-0000-0000-0000-0000")
+            page.click("#ndaUnlockBtn")
+            page.wait_for_selector("#ndaGateStatus:not([hidden])", timeout=8000)
+            if not page.locator("#wikiWorkspace").is_hidden():
+                errors.append("wiki: workspace became visible on bogus token!")
+            assert_clean("wiki-locked")
+
             # 3. Representative NDA vertical pages: pre-NDA overview visible + locked gate + invalid token rejection
             for slug in ("zeroghost", "vetowall", "neuropulse", "slicecancel", "causalfabric", "agentguard", "tensorlink", "quantumwire"):
                 page.goto(f"{base}/verticals/{slug}/", wait_until="networkidle")
@@ -325,10 +334,10 @@ def run_e2e() -> int:
                     errors.append("mcp-docs-unlocked: vertical filter_table search failed")
                 page.fill(".doc-filter-input", "")
                 page.click('button[data-doc-tab="deploy"]')
-                page.locator(".doc-nav-btn", has_text="33-Docket IP Fortress").click()
+                page.locator(".doc-nav-btn", has_text="IP Fortress").click()
                 page.wait_for_selector(".doc-filter-input", timeout=4000)
-                page.fill(".doc-filter-input", "AS-PAT-031")
-                if "Showing 1 of 33" not in page.locator(".doc-filter-count").inner_text():
+                page.fill(".doc-filter-input", "AS-PAT-033")
+                if "Showing 1 of 37" not in page.locator(".doc-filter-count").inner_text():
                     errors.append("mcp-docs-unlocked: patent filter_table search failed")
                 page.click("#docSearchTrigger")
                 page.fill("#docSearchInput", "FIPS")
@@ -348,6 +357,43 @@ def run_e2e() -> int:
                 if not page.locator("#ndaWorkbench").is_hidden():
                     errors.append("mcp-docs-unlocked: lock button did not hide workbench")
                 assert_clean("mcp-docs-unlocked")
+
+                # 4c. Encrypted Knowledge Wiki (/wiki/) full unlock, graph pathfinder, search & Lock-Vault DOM purge
+                page.goto(f"{base}/wiki/", wait_until="networkidle")
+                page.fill("#ndaTokenInput", test_token)
+                page.click("#ndaUnlockBtn")
+                page.wait_for_selector("#wikiWorkspace:not([hidden])", timeout=15000)
+                page.wait_for_timeout(350)
+                if not canvas_has_pixels(page, "#wikiMiniGraphCanvas"):
+                    errors.append("wiki-unlocked: #wikiMiniGraphCanvas rendered blank")
+                if page.locator("#wikiNavList .wiki-nav-item").count() < 100:
+                    errors.append(f"wiki-unlocked: expected >=100 wiki articles, got {page.locator('#wikiNavList .wiki-nav-item').count()}")
+                page.click("#wikiCopyLinkBtn")
+                page.click("#modeGraphBtn")
+                page.wait_for_timeout(300)
+                if not canvas_has_pixels(page, "#wikiFullGraphCanvas"):
+                    errors.append("wiki-unlocked: #wikiFullGraphCanvas rendered blank")
+                page.select_option("#wikiPathFrom", "mouraud-2006-damned")
+                page.select_option("#wikiPathTo", "as-pat-033")
+                page.click("#wikiPathTraceBtn")
+                page.wait_for_timeout(200)
+                if page.locator("#wikiPathResult .wiki-path-hop").count() < 2:
+                    errors.append("wiki-unlocked: shortest-path BFS trace did not render path hops")
+                page.click("#wikiPathClearBtn")
+                page.click("#modeIndexBtn")
+                if page.locator("#wikiIndexGroups .wiki-index-card").count() < 100:
+                    errors.append("wiki-unlocked: A-Z index rendered fewer than 100 articles")
+                page.click("#wikiSearchTrigger")
+                page.fill("#wikiSearchInput", "102.23")
+                page.wait_for_selector(".wiki-search-hit", timeout=4000)
+                page.locator(".wiki-search-hit").first.click()
+                page.wait_for_timeout(150)
+                page.locator("#wikiSessionInline button", has_text="Lock Vault").click()
+                if not page.locator("#wikiWorkspace").is_hidden():
+                    errors.append("wiki-unlocked: Lock Vault did not hide workspace")
+                if page.locator("#wikiArticleBody").inner_text().strip() != "":
+                    errors.append("wiki-unlocked: Lock Vault did not purge #wikiArticleBody DOM")
+                assert_clean("wiki-unlocked")
 
             browser.close()
     finally:

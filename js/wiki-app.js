@@ -25,7 +25,9 @@
     hoverNodeId: "",
     searchIdx: 0,
     searchMatches: [],
-    miniNodes: []
+    miniNodes: [],
+    tracePath: [],
+    traceEdgeKeys: new Set()
   };
 
   /* ── Theme toggle ──────────────────────────────────────────────────────── */
@@ -135,10 +137,59 @@
     }
   };
 
-  const setCleanHash = (fragment) => {
+  const setCleanHash = (fragment, push = true) => {
     try {
-      window.history.replaceState(null, "", `#${fragment}`);
+      const next = `#${fragment}`;
+      if (window.location.hash === next) return;
+      if (push) window.history.pushState({ fragment }, "", next);
+      else window.history.replaceState({ fragment }, "", next);
     } catch (_e) { /* ignore */ }
+  };
+
+  const renderMarkdownBlock = (secEl, rawBody) => {
+    const lines = String(rawBody || "").split("\n");
+    let i = 0;
+    while (i < lines.length) {
+      const trimmed = lines[i].trim();
+      if (!trimmed) { i += 1; continue; }
+      // Detect GitHub-style pipe-delimited Markdown table
+      if (trimmed.startsWith("|") && i + 1 < lines.length && /^\|[\s:|-]+\|?$/.test(lines[i + 1].trim())) {
+        const parseRow = (rowStr) => rowStr.replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+        const headers = parseRow(trimmed);
+        i += 2;
+        const wrap = makeEl("div", "wiki-table-wrap");
+        const table = makeEl("table", "wiki-table");
+        const thead = document.createElement("thead");
+        const trH = document.createElement("tr");
+        headers.forEach((hText) => {
+          const th = document.createElement("th");
+          appendRichInline(th, hText);
+          trH.appendChild(th);
+        });
+        thead.appendChild(trH);
+        table.appendChild(thead);
+        const tbody = document.createElement("tbody");
+        while (i < lines.length && lines[i].trim().startsWith("|")) {
+          const cells = parseRow(lines[i].trim());
+          const tr = document.createElement("tr");
+          headers.forEach((_h, ci) => {
+            const td = document.createElement("td");
+            appendRichInline(td, cells[ci] || "");
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+          i += 1;
+        }
+        table.appendChild(tbody);
+        wrap.appendChild(table);
+        secEl.appendChild(wrap);
+        continue;
+      }
+      const p = makeEl("p");
+      appendRichInline(p, trimmed);
+      secEl.appendChild(p);
+      i += 1;
+    }
   };
 
   /* ── Sidebar rendering ─────────────────────────────────────────────────── */
@@ -238,13 +289,7 @@
     (art.sections || []).forEach((sec) => {
       const secEl = makeEl("section", "wiki-section");
       secEl.appendChild(makeEl("h2", "", sec.heading));
-      String(sec.body || "").split("\n").forEach((line) => {
-        const trimmed = line.trim();
-        if (!trimmed) return;
-        const p = makeEl("p");
-        appendRichInline(p, trimmed);
-        secEl.appendChild(p);
-      });
+      renderMarkdownBlock(secEl, sec.body);
       body.appendChild(secEl);
     });
 
@@ -429,6 +474,122 @@
     };
   };
 
+  /* ── Shortest-Path Concept Explorer (BFS on Knowledge Graph) ───────────── */
+  const edgePairKey = (a, b) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+
+  const findShortestPath = (startId, endId) => {
+    if (!state.data || !startId || !endId || !state.byId.has(startId) || !state.byId.has(endId)) return null;
+    if (startId === endId) return [startId];
+    const adj = new Map();
+    state.data.graph.nodes.forEach((n) => adj.set(n.id, new Set()));
+    state.data.graph.edges.forEach((e) => {
+      if (adj.has(e.source) && adj.has(e.target)) {
+        adj.get(e.source).add(e.target);
+        adj.get(e.target).add(e.source);
+      }
+    });
+    const queue = [startId];
+    const parent = new Map([[startId, null]]);
+    let head = 0;
+    while (head < queue.length) {
+      const cur = queue[head++];
+      if (cur === endId) break;
+      const nbrs = adj.get(cur);
+      if (!nbrs) continue;
+      for (const nxt of nbrs) {
+        if (!parent.has(nxt)) {
+          parent.set(nxt, cur);
+          queue.push(nxt);
+        }
+      }
+    }
+    if (!parent.has(endId)) return null;
+    const path = [];
+    let node = endId;
+    while (node !== null) {
+      path.push(node);
+      node = parent.get(node);
+    }
+    path.reverse();
+    return path;
+  };
+
+  const populatePathSelectors = () => {
+    const selFrom = $("wikiPathFrom");
+    const selTo = $("wikiPathTo");
+    if (!selFrom || !selTo || !state.data) return;
+    clearEl(selFrom);
+    clearEl(selTo);
+    const sorted = [...state.data.articles].sort((a, b) => a.title.localeCompare(b.title));
+    sorted.forEach((art) => {
+      const o1 = makeEl("option", "", art.title);
+      o1.value = art.id;
+      selFrom.appendChild(o1);
+      const o2 = makeEl("option", "", art.title);
+      o2.value = art.id;
+      selTo.appendChild(o2);
+    });
+    const defFrom = state.byId.has("mouraud-2006-damned") ? "mouraud-2006-damned" : (state.activeArticleId || sorted[0].id);
+    const defTo = state.byId.has("as-pat-033") ? "as-pat-033" : (sorted[sorted.length - 1].id);
+    selFrom.value = defFrom;
+    selTo.value = defTo;
+  };
+
+  const renderPathResult = (path) => {
+    const wrap = $("wikiPathResult");
+    if (!wrap) return;
+    clearEl(wrap);
+    if (!path) {
+      wrap.appendChild(makeEl("span", "wiki-empty-note", "No undirected path connects those concepts."));
+      return;
+    }
+    if (!path.length) return;
+    const hops = Math.max(0, path.length - 1);
+    wrap.appendChild(makeEl("span", "wiki-path-meta", `${hops} hop${hops === 1 ? "" : "s"}:`));
+    path.forEach((id, idx) => {
+      if (idx > 0) wrap.appendChild(makeEl("span", "wiki-path-sep", "→"));
+      const art = state.byId.get(id);
+      const btn = makeEl("button", "wiki-path-hop", art ? art.title : id);
+      btn.type = "button";
+      btn.addEventListener("click", () => openArticle(id));
+      wrap.appendChild(btn);
+    });
+  };
+
+  const runPathTrace = () => {
+    const fromId = $("wikiPathFrom") ? $("wikiPathFrom").value : "";
+    const toId = $("wikiPathTo") ? $("wikiPathTo").value : "";
+    const path = findShortestPath(fromId, toId);
+    state.traceEdgeKeys = new Set();
+    if (!path) {
+      state.tracePath = [];
+      renderPathResult(null);
+      drawFullGraph();
+      return;
+    }
+    state.tracePath = path;
+    for (let i = 0; i + 1 < path.length; i += 1) {
+      state.traceEdgeKeys.add(edgePairKey(path[i], path[i + 1]));
+    }
+    // Ensure every traced node is visible in full-graph mode
+    state.egoOnly = false;
+    if ($("wikiGraphEgoOnly")) $("wikiGraphEgoOnly").checked = false;
+    path.forEach((id) => {
+      const a = state.byId.get(id);
+      if (a) state.hiddenGraphCats.delete(a.category);
+    });
+    renderGraphLegend();
+    renderPathResult(path);
+    drawFullGraph();
+  };
+
+  const clearPathTrace = () => {
+    state.tracePath = [];
+    state.traceEdgeKeys = new Set();
+    clearEl($("wikiPathResult"));
+    drawFullGraph();
+  };
+
   const drawFullGraph = () => {
     const canvas = $("wikiFullGraphCanvas");
     if (!canvas || !state.data) return;
@@ -449,6 +610,10 @@
     const posMap = new Map();
     visNodes.forEach((n) => posMap.set(n.id, nodeToScreen(n, w, h)));
 
+    const hasTrace = state.tracePath.length >= 2;
+    const traceIndex = new Map();
+    state.tracePath.forEach((id, idx) => traceIndex.set(id, idx));
+
     const focusId = state.hoverNodeId || state.activeArticleId;
     const focusNeighbors = new Set();
     if (focusId) {
@@ -464,15 +629,26 @@
       const a = posMap.get(e.source);
       const b = posMap.get(e.target);
       if (!a || !b) return;
-      const isHot = focusId && (e.source === focusId || e.target === focusId);
+      const onPath = hasTrace && state.traceEdgeKeys.has(edgePairKey(e.source, e.target));
+      const isHot = !hasTrace && focusId && (e.source === focusId || e.target === focusId);
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
-      ctx.strokeStyle = isHot
-        ? (isLight ? "rgba(124, 58, 237, 0.72)" : "rgba(34, 211, 238, 0.72)")
-        : (isLight ? "rgba(88, 46, 168, 0.1)" : "rgba(168, 132, 255, 0.11)");
-      ctx.lineWidth = isHot ? 1.7 : 0.85;
-      ctx.stroke();
+      if (onPath) {
+        ctx.save();
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 3.2;
+        ctx.shadowColor = "rgba(245, 158, 11, 0.65)";
+        ctx.shadowBlur = 8;
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        ctx.strokeStyle = isHot
+          ? (isLight ? "rgba(124, 58, 237, 0.72)" : "rgba(34, 211, 238, 0.72)")
+          : (isLight ? "rgba(88, 46, 168, 0.08)" : "rgba(168, 132, 255, 0.09)");
+        ctx.lineWidth = isHot ? 1.7 : 0.85;
+        ctx.stroke();
+      }
     });
 
     // Draw nodes
@@ -481,26 +657,33 @@
     visNodes.forEach((n) => {
       const p = posMap.get(n.id);
       const cat = state.catById.get(n.category) || { color: "#a855f7" };
+      const onPath = hasTrace && traceIndex.has(n.id);
       const isFocus = n.id === focusId;
       const isNbr = focusNeighbors.has(n.id);
       const r = Math.max(4.5, Math.min(13, 4 + Math.sqrt(n.degree || 1) * 1.65)) * Math.min(1.4, Math.sqrt(state.cam.scale));
 
-      ctx.globalAlpha = (!focusId || isNbr) ? 1.0 : 0.25;
+      ctx.globalAlpha = hasTrace ? (onPath ? 1.0 : 0.18) : ((!focusId || isNbr) ? 1.0 : 0.25);
       ctx.beginPath();
-      ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-      ctx.fillStyle = cat.color;
+      ctx.arc(p.x, p.y, onPath ? r + 2.5 : r, 0, Math.PI * 2);
+      ctx.fillStyle = onPath ? "#f59e0b" : cat.color;
       ctx.fill();
 
-      if (isFocus || n.id === state.activeArticleId) {
+      if (onPath) {
+        ctx.strokeStyle = isLight ? "#161124" : "#ffffff";
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+      } else if (isFocus || n.id === state.activeArticleId) {
         ctx.strokeStyle = isLight ? "#161124" : "#ffffff";
         ctx.lineWidth = 2.2;
         ctx.stroke();
       }
 
-      if (isFocus || n.degree >= 8 || state.cam.scale >= 1.35 || (state.hoverNodeId && isNbr)) {
-        const lbl = n.title.length > 26 ? `${n.title.slice(0, 25)}…` : n.title;
-        ctx.fillStyle = isLight ? "#161124" : "#f3effb";
-        ctx.fillText(lbl, p.x, p.y + r + 12);
+      if (onPath || (!hasTrace && (isFocus || n.degree >= 8 || state.cam.scale >= 1.35 || (state.hoverNodeId && isNbr)))) {
+        const prefix = onPath ? `${traceIndex.get(n.id) + 1}. ` : "";
+        const rawLbl = `${prefix}${n.title}`;
+        const lbl = rawLbl.length > 28 ? `${rawLbl.slice(0, 27)}…` : rawLbl;
+        ctx.fillStyle = onPath ? (isLight ? "#92400e" : "#fde68a") : (isLight ? "#161124" : "#f3effb");
+        ctx.fillText(lbl, p.x, p.y + (onPath ? r + 15 : r + 12));
       }
     });
     ctx.globalAlpha = 1.0;
@@ -657,6 +840,43 @@
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  /* ── Copy clean article permalink (never includes NDA token) ───────────── */
+  const copyArticlePermalink = () => {
+    if (!state.activeArticleId) return;
+    const btn = $("wikiCopyLinkBtn");
+    const cleanUrl = `${window.location.origin}${window.location.pathname}#article=${encodeURIComponent(state.activeArticleId)}`;
+    const flash = (lbl) => {
+      if (!btn) return;
+      btn.textContent = lbl;
+      window.setTimeout(() => { btn.textContent = "Copy Link"; }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(cleanUrl).then(() => flash("Copied!"), () => flash("Copy Failed"));
+    } else {
+      flash("Copied!");
+    }
+  };
+
+  const applyHashRoute = () => {
+    if (!state.data) return;
+    const h = (window.location.hash || "").replace(/^#/, "");
+    if (h === "graph") {
+      setViewMode("graph", false);
+    } else if (h === "index") {
+      setViewMode("index", false);
+    } else if (h.startsWith("article=")) {
+      let decoded = state.data.default_article;
+      try {
+        decoded = decodeURIComponent(h.slice(8)) || state.data.default_article;
+      } catch (_e) {
+        decoded = state.data.default_article;
+      }
+      if (decoded !== state.activeArticleId || state.viewMode !== "article") {
+        openArticle(decoded, false);
+      }
+    }
+  };
+
   /* ── Ask Live NDA Advisor about current article ────────────────────────── */
   const askAdvisorAboutArticle = () => {
     const art = state.byId.get(state.activeArticleId);
@@ -714,6 +934,7 @@
 
     renderCatChips();
     renderGraphLegend();
+    populatePathSelectors();
 
     // Respect URL hash deep link
     const h = (window.location.hash || "").replace(/^#/, "");
@@ -745,13 +966,16 @@
     state.activeArticleId = "";
     state.searchMatches = [];
     state.miniNodes = [];
+    state.tracePath = [];
+    state.traceEdgeKeys = new Set();
     // Purge all decrypted article, index, sidebar, search, and canvas DOM contents
     [
       "wikiArticleCrumb", "wikiArticleBadges", "wikiArticleTitle", "wikiArticleSummary",
       "wikiArticleBody", "wikiOutList", "wikiBackList", "wikiDocLinks", "wikiInfoboxHead",
       "wikiInfoboxList", "wikiNavList", "wikiCatChips", "wikiGraphLegend", "wikiAlphaBar",
       "wikiIndexGroups", "wikiSearchResults", "wikiPortalLinks", "wikiSessionInline",
-      "wikiWatermark", "wikiStatsBar", "wikiLegalFooter"
+      "wikiWatermark", "wikiStatsBar", "wikiLegalFooter",
+      "wikiPathFrom", "wikiPathTo", "wikiPathResult"
     ].forEach((id) => {
       const node = $(id);
       if (node) clearEl(node);
@@ -857,8 +1081,11 @@
     setViewMode("graph");
   });
   $("wikiExpandGraphBtn").addEventListener("click", () => setViewMode("graph"));
+  $("wikiCopyLinkBtn").addEventListener("click", copyArticlePermalink);
   $("wikiExportMdBtn").addEventListener("click", exportCurrentMarkdown);
   $("wikiAskAdvisorBtn").addEventListener("click", askAdvisorAboutArticle);
+  $("wikiPathTraceBtn").addEventListener("click", runPathTrace);
+  $("wikiPathClearBtn").addEventListener("click", clearPathTrace);
 
   $("wikiGraphEgoOnly").addEventListener("change", (ev) => {
     state.egoOnly = Boolean(ev.target.checked);
@@ -868,10 +1095,16 @@
     state.cam = { x: 0, y: 0, scale: 1 };
     state.hiddenGraphCats.clear();
     state.egoOnly = false;
+    state.tracePath = [];
+    state.traceEdgeKeys = new Set();
+    clearEl($("wikiPathResult"));
     $("wikiGraphEgoOnly").checked = false;
     renderGraphLegend();
     drawFullGraph();
   });
+
+  window.addEventListener("hashchange", applyHashRoute);
+  window.addEventListener("popstate", applyHashRoute);
 
   // Mini graph click navigation
   $("wikiMiniGraphCanvas").addEventListener("click", (ev) => {

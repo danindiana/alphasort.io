@@ -107,25 +107,29 @@
             fitBg();
             fw.resize(bw, bh);
           }, { passive: true });
+          const mem = fw.memory;
+          const nOff = fw.nodes_ptr() >>> 2;
           let last = performance.now();
           const tick = (now) => {
-            const dt = Math.min(0.05, (now - last) / 1000);
-            last = now;
-            fw.step(dt);
-            const n = fw.nodes_len();
-            const ptr = fw.nodes_ptr();
-            const f32 = new Float32Array(fw.memory.buffer, ptr, n * 4);
-            bgCtx.clearRect(0, 0, bw, bh);
-            const isLight = prefs.theme === "light";
-            bgCtx.fillStyle = isLight ? "rgba(2, 132, 199, 0.22)" : "rgba(0, 229, 255, 0.24)";
-            for (let i = 0; i < n; i += 1) {
-              const x = f32[i * 4];
-              const y = f32[i * 4 + 1];
-              const act = f32[i * 4 + 2];
-              const r = 1.1 + act * 1.4;
-              bgCtx.beginPath();
-              bgCtx.arc(x, y, r, 0, Math.PI * 2);
-              bgCtx.fill();
+            if (!document.hidden) {
+              const dt = Math.min(0.05, Math.max(0.004, (now - last) / 1000));
+              last = now;
+              fw.step(dt);
+              const n = fw.node_count();
+              const f32 = new Float32Array(mem.buffer);
+              bgCtx.clearRect(0, 0, bw, bh);
+              const isLight = prefs.theme === "light";
+              bgCtx.fillStyle = isLight ? "rgba(2, 132, 199, 0.22)" : "rgba(0, 229, 255, 0.24)";
+              for (let i = 0; i < n; i += 1) {
+                const o = nOff + i * 6;
+                const x = f32[o];
+                const y = f32[o + 1];
+                const act = f32[o + 2];
+                const r = 1.1 + act * 1.4;
+                bgCtx.beginPath();
+                bgCtx.arc(x, y, r, 0, Math.PI * 2);
+                bgCtx.fill();
+              }
             }
             window.requestAnimationFrame(tick);
           };

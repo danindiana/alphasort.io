@@ -39,7 +39,8 @@
   };
 
   const sendEvent = (eventType, extra = {}) => {
-    if (window.location.protocol === "file:") return;
+    const h = window.location.hostname || "";
+    if (window.location.protocol === "file:" || h === "127.0.0.1" || h === "localhost") return;
     const url = getEndpoint();
     if (!url) return;
     const utm = getUtm();

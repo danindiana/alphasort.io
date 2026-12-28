@@ -71,9 +71,6 @@
   };
 
   const resolveEndpoint = () => {
-    const liveCfg = window.ALPHASORT_CONFIG || cfg;
-    const configured = String(liveCfg.liveAgentEndpoint || "").trim().replace(/\/+$/, "");
-    if (configured) return configured;
     if (isLocalHost()) {
       try {
         const params = new URLSearchParams(window.location.search);
@@ -84,8 +81,11 @@
       } catch (_err) {
         /* ignore */
       }
+      return "";
     }
-    return "";
+    const liveCfg = window.ALPHASORT_CONFIG || cfg;
+    const configured = String(liveCfg.liveAgentEndpoint || "").trim().replace(/\/+$/, "");
+    return configured || "";
   };
 
   const el = (tag, cls, text) => {

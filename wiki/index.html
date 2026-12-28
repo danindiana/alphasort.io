@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self' https://agent.alphasort.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <link rel="stylesheet" href="../css/fonts.css?v=3.5.0" />
-  <link rel="stylesheet" href="../css/wiki.css?v=1.0.0" />
+  <link rel="stylesheet" href="../css/wiki.css?v=1.1.0" />
   <link rel="stylesheet" href="../css/live-agent.css?v=3.9.1" />
 </head>
 <body class="wiki-body" id="top" data-vertical="wiki">
@@ -165,6 +165,7 @@
           <div class="wiki-article-bar">
             <div class="wiki-crumb" id="wikiArticleCrumb"></div>
             <div class="wiki-article-actions">
+              <button class="wiki-btn wiki-btn-secondary wiki-btn-sm" id="wikiCopyLinkBtn" type="button">Copy Link</button>
               <button class="wiki-btn wiki-btn-secondary wiki-btn-sm" id="wikiAskAdvisorBtn" type="button">Ask Advisor</button>
               <button class="wiki-btn wiki-btn-secondary wiki-btn-sm" id="wikiExportMdBtn" type="button">Export .md</button>
               <button class="wiki-btn wiki-btn-secondary wiki-btn-sm" id="wikiFocusGraphBtn" type="button">View in Graph</button>
@@ -223,6 +224,17 @@
             <button class="wiki-btn wiki-btn-secondary wiki-btn-sm" id="wikiGraphResetBtn" type="button">Reset View</button>
           </div>
         </div>
+        <div class="wiki-path-bar" aria-label="Shortest-path concept explorer">
+          <span class="wiki-path-label">Trace Path</span>
+          <label class="sr-only" for="wikiPathFrom">Start concept</label>
+          <select class="wiki-path-select" id="wikiPathFrom"></select>
+          <span class="wiki-path-arrow" aria-hidden="true">→</span>
+          <label class="sr-only" for="wikiPathTo">Target concept</label>
+          <select class="wiki-path-select" id="wikiPathTo"></select>
+          <button class="wiki-btn wiki-btn-primary wiki-btn-sm" id="wikiPathTraceBtn" type="button">Trace</button>
+          <button class="wiki-btn wiki-btn-secondary wiki-btn-sm" id="wikiPathClearBtn" type="button">Clear</button>
+          <div class="wiki-path-result" id="wikiPathResult" aria-live="polite"></div>
+        </div>
         <div class="wiki-graph-stage">
           <canvas class="wiki-graph-canvas" id="wikiFullGraphCanvas" width="1200" height="680" aria-label="Interactive full knowledge graph"></canvas>
           <div class="wiki-graph-hover" id="wikiGraphHover" hidden></div>
@@ -257,6 +269,6 @@
   <script src="../js/nda-vault.js?v=3.5.0" defer></script>
   <script src="../js/live-agent.js?v=4.1.0" defer></script>
   <script src="../js/telemetry.js?v=1.0.0" defer></script>
-  <script src="../js/wiki-app.js?v=1.0.0" defer></script>
+  <script src="../js/wiki-app.js?v=1.1.0" defer></script>
 </body>
 </html>
