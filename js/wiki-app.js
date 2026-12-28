@@ -1084,6 +1084,7 @@
   });
   $("wikiExpandGraphBtn").addEventListener("click", () => setViewMode("graph"));
   $("wikiCopyLinkBtn").addEventListener("click", copyArticlePermalink);
+  $("wikiPrintBtn").addEventListener("click", () => window.print());
   $("wikiExportMdBtn").addEventListener("click", exportCurrentMarkdown);
   $("wikiAskAdvisorBtn").addEventListener("click", askAdvisorAboutArticle);
   $("wikiPathTraceBtn").addEventListener("click", runPathTrace);

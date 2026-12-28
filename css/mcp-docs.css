@@ -2523,6 +2523,59 @@ html[data-theme="light"] .doc-code-tab.is-active {
 }
 
 /* Executive Print-Ready Diligence Handout Styling */
+/* Interactive v46.0 Silicon Benchmark Explorer */
+.doc-bench-exp {
+  margin: 18px 0 22px;
+  padding: 16px 18px;
+  border-radius: var(--doc-radius-lg);
+  border: 1px solid var(--doc-border-strong);
+  background: var(--doc-bg-card);
+}
+.doc-bench-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.doc-bench-title {
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: var(--doc-text-main);
+}
+.doc-bench-sub {
+  font-size: 0.82rem;
+  color: var(--doc-text-secondary);
+  margin-top: 2px;
+}
+.doc-bench-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.doc-bench-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.doc-bench-canvas {
+  display: block;
+  width: 100%;
+  border-radius: var(--doc-radius-md);
+  border: 1px solid var(--doc-border);
+}
+.doc-bench-note {
+  margin-top: 9px;
+  font-size: 0.76rem;
+  font-family: var(--doc-font-mono);
+  color: var(--doc-text-muted);
+}
+
 @media print {
   :root,
   [data-theme="dark"],

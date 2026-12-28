@@ -414,6 +414,208 @@
     return box;
   };
 
+  const renderBenchExplorer = (blk) => {
+    const box = el("div", "doc-bench-exp");
+    const datasets = Array.isArray(blk.datasets) ? blk.datasets : [];
+    if (!datasets.length) return box;
+
+    const seriesA = blk.series_a_label || "Series A";
+    const seriesB = blk.series_b_label || "Series B";
+    const seriesAShort = blk.series_a_short || "A";
+    const seriesBShort = blk.series_b_short || "B";
+    let dsIdx = 0;
+    let useLog = Boolean(datasets[0].default_log);
+    let cardMode = "both"; // "both" | "a" | "b"
+
+    const head = el("div", "doc-bench-head");
+    const titleWrap = el("div", "");
+    titleWrap.appendChild(el("div", "doc-bench-title", blk.title || "Interactive Silicon Benchmark Explorer"));
+    if (blk.subtitle) titleWrap.appendChild(el("div", "doc-bench-sub", blk.subtitle));
+    head.appendChild(titleWrap);
+    if (blk.badge) head.appendChild(el("span", "doc-pill doc-pill-accent", blk.badge));
+    box.appendChild(head);
+
+    const ctrlBar = el("div", "doc-bench-controls");
+    const tabGroup = el("div", "doc-bench-group");
+    const tabBtns = datasets.map((d, i) => {
+      const b = el("button", i === 0 ? "doc-preset-btn is-active" : "doc-preset-btn", d.label);
+      b.type = "button";
+      b.setAttribute("data-bench-ds", String(i));
+      b.addEventListener("click", () => {
+        dsIdx = i;
+        useLog = Boolean(d.default_log);
+        scaleBtn.textContent = useLog ? "Scale: Log10" : "Scale: Linear";
+        tabBtns.forEach((x, xi) => x.classList.toggle("is-active", xi === i));
+        draw();
+      });
+      tabGroup.appendChild(b);
+      return b;
+    });
+    ctrlBar.appendChild(tabGroup);
+
+    const rightGroup = el("div", "doc-bench-group");
+    const scaleBtn = el("button", "doc-preset-btn", useLog ? "Scale: Log10" : "Scale: Linear");
+    scaleBtn.type = "button";
+    scaleBtn.addEventListener("click", () => {
+      useLog = !useLog;
+      scaleBtn.textContent = useLog ? "Scale: Log10" : "Scale: Linear";
+      draw();
+    });
+    rightGroup.appendChild(scaleBtn);
+
+    const cardBtn = el("button", "doc-preset-btn", `Compare: ${seriesAShort} + ${seriesBShort}`);
+    cardBtn.type = "button";
+    cardBtn.addEventListener("click", () => {
+      cardMode = cardMode === "both" ? "a" : cardMode === "a" ? "b" : "both";
+      cardBtn.textContent = cardMode === "both" ? `Compare: ${seriesAShort} + ${seriesBShort}` : cardMode === "a" ? `Only: ${seriesAShort}` : `Only: ${seriesBShort}`;
+      draw();
+    });
+    rightGroup.appendChild(cardBtn);
+
+    const csvBtn = el("button", "doc-preset-btn", "Export CSV");
+    csvBtn.type = "button";
+    csvBtn.addEventListener("click", () => {
+      const ds = datasets[dsIdx];
+      const rows = [["Dataset", "Benchmark", seriesAShort, seriesBShort, "Unit", "Note"]];
+      (ds.rows || []).forEach((r) => {
+        rows.push([ds.label, r.name, String(r.a ?? ""), String(r.b ?? ""), ds.unit || "", r.note || ""]);
+      });
+      const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = blk.csv_filename || "alphasort-benchmarks.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    rightGroup.appendChild(csvBtn);
+    ctrlBar.appendChild(rightGroup);
+    box.appendChild(ctrlBar);
+
+    const canvas = document.createElement("canvas");
+    canvas.className = "doc-bench-canvas";
+    canvas.width = 920;
+    canvas.height = 330;
+    canvas.setAttribute("aria-label", "Interactive hardware benchmark chart");
+    box.appendChild(canvas);
+
+    const footNote = el("div", "doc-bench-note", "");
+    box.appendChild(footNote);
+
+    const draw = () => {
+      if (!canvas.isConnected) return;
+      const ds = datasets[dsIdx];
+      const items = ds.rows || [];
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(540, Math.round(rect.width || 860));
+      const rowH = 44;
+      const padTop = 34;
+      const padBot = 26;
+      const padLeft = 215;
+      const padRight = 110;
+      const h = Math.max(240, padTop + items.length * rowH + padBot);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const cs = getComputedStyle(document.documentElement);
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      const bg = cs.getPropertyValue("--doc-bg-code").trim() || (isLight ? "#f4f0fa" : "#0e0a14");
+      const txtCol = cs.getPropertyValue("--doc-text-main").trim() || (isLight ? "#181022" : "#f3f0f7");
+      const mutCol = cs.getPropertyValue("--doc-text-muted").trim() || (isLight ? "#6c607d" : "#9c93a6");
+      const c1 = cs.getPropertyValue("--doc-purple-glow").trim() || "#a855f7";
+      const c2 = cs.getPropertyValue("--doc-teal").trim() || "#38bdf8";
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      let maxVal = 1;
+      items.forEach((r) => {
+        if (cardMode !== "b" && typeof r.a === "number") maxVal = Math.max(maxVal, r.a);
+        if (cardMode !== "a" && typeof r.b === "number") maxVal = Math.max(maxVal, r.b);
+      });
+      const chartW = Math.max(120, w - padLeft - padRight);
+      const mapX = (v) => {
+        if (!v || v <= 0) return 0;
+        if (useLog) return (Math.log10(1 + v) / Math.log10(1 + maxVal)) * chartW;
+        return (v / maxVal) * chartW;
+      };
+
+      ctx.font = "600 11px JetBrains Mono, monospace";
+      ctx.textAlign = "left";
+      ctx.fillStyle = mutCol;
+      ctx.fillText(`${ds.label} (${ds.unit || ""}) · ${ds.direction || ""} · ${useLog ? "Log10" : "Linear"}`, 14, 20);
+
+      ctx.fillStyle = c1;
+      ctx.fillRect(w - 220, 11, 10, 10);
+      ctx.fillStyle = txtCol;
+      ctx.fillText(seriesA, w - 205, 20);
+      ctx.fillStyle = c2;
+      ctx.fillRect(w - 115, 11, 10, 10);
+      ctx.fillStyle = txtCol;
+      ctx.fillText(seriesB, w - 100, 20);
+
+      ctx.strokeStyle = isLight ? "rgba(15,23,42,0.08)" : "rgba(255,255,255,0.07)";
+      ctx.lineWidth = 1;
+      for (let g = 0; g <= 4; g += 1) {
+        const gx = padLeft + (chartW * g) / 4;
+        ctx.beginPath();
+        ctx.moveTo(gx, padTop - 4);
+        ctx.lineTo(gx, h - padBot);
+        ctx.stroke();
+      }
+
+      items.forEach((r, idx) => {
+        const y0 = padTop + idx * rowH;
+        ctx.font = "600 11.5px Space Grotesk, system-ui, sans-serif";
+        ctx.fillStyle = txtCol;
+        ctx.textAlign = "right";
+        const lbl = r.name.length > 26 ? `${r.name.slice(0, 25)}…` : r.name;
+        ctx.fillText(lbl, padLeft - 12, y0 + 18);
+        if (r.note) {
+          ctx.font = "500 9.5px JetBrains Mono, monospace";
+          ctx.fillStyle = mutCol;
+          ctx.fillText(r.note.slice(0, 28), padLeft - 12, y0 + 31);
+        }
+
+        const show1 = cardMode !== "b" && typeof r.a === "number" && r.a > 0;
+        const show2 = cardMode !== "a" && typeof r.b === "number" && r.b > 0;
+        const barH = (show1 && show2) ? 13 : 20;
+
+        ctx.textAlign = "left";
+        ctx.font = "600 10.5px JetBrains Mono, monospace";
+        if (show1) {
+          const bw = Math.max(4, mapX(r.a));
+          ctx.fillStyle = c1;
+          ctx.fillRect(padLeft, y0 + 5, bw, barH);
+          ctx.fillStyle = txtCol;
+          ctx.fillText(`${r.a.toLocaleString("en-US")} ${ds.unit || ""}`, padLeft + bw + 6, y0 + 5 + barH - 2);
+        }
+        if (show2) {
+          const bw = Math.max(4, mapX(r.b));
+          const by = show1 ? y0 + 21 : y0 + 8;
+          ctx.fillStyle = c2;
+          ctx.fillRect(padLeft, by, bw, barH);
+          ctx.fillStyle = mutCol;
+          ctx.fillText(`${r.b.toLocaleString("en-US")} ${ds.unit || ""}`, padLeft + bw + 6, by + barH - 2);
+        }
+      });
+
+      footNote.textContent = blk.foot_suffix ? `${ds.summary || ""} — ${blk.foot_suffix}` : (ds.summary || "");
+    };
+
+    window.requestAnimationFrame(draw);
+    window.addEventListener("alphasort:scheme-changed", draw);
+    window.addEventListener("resize", draw);
+    return box;
+  };
+
   const renderWasmViz = (blk, wasm) => {
     const box = el("div", "doc-wasm-viz");
     if (!wasm || typeof wasm.viz_init !== "function") {
@@ -1266,6 +1468,9 @@
     }
     if (t === "wasm_viz") {
       return renderWasmViz(blk, currentWasm);
+    }
+    if (t === "bench_explorer") {
+      return renderBenchExplorer(blk);
     }
     if (t === "cap_calculator") {
       const box = el("div", "doc-cap-calc");
