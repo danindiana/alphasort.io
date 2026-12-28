@@ -173,6 +173,9 @@
   const unlockBtn = document.getElementById("ndaUnlockBtn");
   const gateStatus = document.getElementById("ndaGateStatus");
   const scopeLinks = document.getElementById("ndaScopeLinks");
+  const clearEl = (node) => {
+    while (node && node.firstChild) node.removeChild(node.firstChild);
+  };
 
   const setGateStatus = (msg, kind) => {
     if (!gateStatus) return;
@@ -363,7 +366,7 @@
 
     const listEl = document.getElementById("cfgLineItems");
     if (listEl) {
-      listEl.innerHTML = "";
+      clearEl(listEl);
       const addRow = (lbl, val, isTotal) => {
         const li = el("li", isTotal ? "cfg-total-row" : "");
         li.appendChild(el("span", "", lbl));
@@ -404,7 +407,7 @@
     );
 
     if (gridEl) {
-      gridEl.innerHTML = "";
+      clearEl(gridEl);
       tiers.forEach((t) => {
         const card = el("article", `prod-card${t.tier_id === selectedTierId ? " is-selected" : ""}`);
 
@@ -467,7 +470,7 @@
     }
 
     if (tbodyEl) {
-      tbodyEl.innerHTML = "";
+      clearEl(tbodyEl);
       activeCatalog.tiers.forEach((t) => {
         const tr = el("tr", t.tier_id === selectedTierId ? "is-selected" : "");
         tr.appendChild(el("td", "", `${String(t.order).padStart(2, "0")} · ${t.name}`));
@@ -541,7 +544,7 @@
 
     const sessionMeta = document.getElementById("ndaSessionMeta");
     if (sessionMeta) {
-      sessionMeta.innerHTML = "";
+      clearEl(sessionMeta);
       sessionMeta.appendChild(el("span", "v-pill v-pill-unlocked", `NDA: ${meta.nda_id}`));
       sessionMeta.appendChild(el("span", "v-pill", `Licensee: ${meta.licensee}`));
       sessionMeta.appendChild(el("span", "v-pill v-pill-accent", `${activeCatalog.sku} · ${activeCatalog.tiers.length} Hardware Tiers`));
@@ -550,7 +553,7 @@
     /* Authorized vertical product switcher + NDA Theory & Docs deep-links */
     const switcher = document.getElementById("vSwitcher");
     if (switcher) {
-      switcher.innerHTML = "";
+      clearEl(switcher);
       const scopes = Array.isArray(meta.scopes) ? meta.scopes : [];
       const navLabels = briefing.nav_labels || {};
       if (scopes.includes("mcp-docs")) {
@@ -590,7 +593,7 @@
     /* License stack checklist */
     const licList = document.getElementById("prodLicenseList");
     if (licList) {
-      licList.innerHTML = "";
+      clearEl(licList);
       (activeCatalog.license_stack || []).forEach((item) => {
         licList.appendChild(el("li", "", item));
       });
@@ -603,7 +606,7 @@
     if (subSec && subGrid) {
       if (subs.length > 0) {
         subSec.hidden = false;
-        subGrid.innerHTML = "";
+        clearEl(subGrid);
         subs.forEach((sp) => {
           const c = el("article", "prod-subsku-card");
           c.appendChild(el("span", "v-pill v-pill-accent", sp.sku));
@@ -620,7 +623,7 @@
     selectedTierId = recTier.tier_id;
     const tierSelect = document.getElementById("cfgTierSelect");
     if (tierSelect) {
-      tierSelect.innerHTML = "";
+      clearEl(tierSelect);
       activeCatalog.tiers.forEach((t) => {
         const opt = document.createElement("option");
         opt.value = t.tier_id;
@@ -678,6 +681,17 @@
       if (vault) vault.clearSessionToken();
       activeCatalog = null;
       activeMeta = null;
+      [
+        "cfgLineItems", "prodCardsGrid", "prodMatrixBody", "ndaSessionMeta",
+        "vSwitcher", "prodLicenseList", "prodSubSkuGrid", "cfgTierSelect"
+      ].forEach((id) => {
+        clearEl(document.getElementById(id));
+      });
+      const chartCanvas = document.getElementById("prodTpCanvas");
+      if (chartCanvas && chartCanvas.getContext) {
+        const ctx = chartCanvas.getContext("2d");
+        if (ctx) ctx.clearRect(0, 0, chartCanvas.width, chartCanvas.height);
+      }
       if (workbench) workbench.hidden = true;
       if (gateSection) gateSection.hidden = false;
       if (statusPill) {
@@ -696,7 +710,7 @@
       return;
     }
     if (unlockBtn) unlockBtn.disabled = true;
-    if (scopeLinks) scopeLinks.innerHTML = "";
+    if (scopeLinks) clearEl(scopeLinks);
     try {
       const res = await vault.unlockVertical({
         token: rawToken,

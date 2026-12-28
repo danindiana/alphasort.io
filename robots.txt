@@ -7,5 +7,7 @@ Disallow: /harness/
 Disallow: /mcp-docs/
 Disallow: /wiki/
 Disallow: /assets/vault/
+Disallow: /docs/
+Disallow: /scripts/
 
 Sitemap: https://www.alphasort.com/sitemap.xml

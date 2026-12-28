@@ -73,6 +73,7 @@ class PageAuditParser(HTMLParser):
         self.imgs: list[dict[str, str]] = []
         self.inline_scripts: list[tuple[str | None, str]] = []
         self.has_csp = False
+        self.has_referrer = False
         self.robots_meta = ""
         self.body_vertical = ""
         self._in_script = False
@@ -85,6 +86,8 @@ class PageAuditParser(HTMLParser):
 
         if tag == "meta" and amap.get("http-equiv", "").lower() == "content-security-policy":
             self.has_csp = True
+        if tag == "meta" and amap.get("name", "").lower() == "referrer":
+            self.has_referrer = True
         if tag == "meta" and amap.get("name", "").lower() == "robots":
             self.robots_meta = amap.get("content", "").lower()
         if tag == "body" and "data-vertical" in amap:
@@ -201,6 +204,8 @@ def audit_html(path: Path, errors: list[str], expected_vertical: str | None = No
 
     if not p.has_csp:
         errors.append(f"{rel_name}: missing Content-Security-Policy meta tag")
+    if not p.has_referrer:
+        errors.append(f"{rel_name}: missing <meta name=\"referrer\"> privacy policy tag")
     if p.dup_ids:
         errors.append(f"{rel_name}: duplicate id(s): {p.dup_ids}")
     if p.inline_styles:
@@ -281,6 +286,18 @@ def audit_js(errors: list[str]) -> None:
     if not js_files:
         errors.append("no JS files found under js/")
         return
+    sink_re = re.compile(r"\b(innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(|new Function|DOMParser|srcdoc)\b")
+    for jf in js_files:
+        txt = jf.read_text(encoding="utf-8")
+        if "zero-knowledge" in txt.lower():
+            errors.append(f"{jf.name}: inaccurate 'zero-knowledge' terminology detected")
+        for lineno, line in enumerate(txt.splitlines(), 1):
+            stripped = line.strip()
+            if stripped.startswith(("//", "/*", "*")):
+                continue
+            m = sink_re.search(line)
+            if m:
+                errors.append(f"{jf.name}:{lineno}: forbidden DOM/eval sink {m.group(0)} detected")
     node = shutil.which("node")
     if node:
         for jf in js_files:
@@ -310,6 +327,20 @@ def audit_nda_vaults(errors: list[str]) -> None:
         if "AS-NDA-" in kr_raw:
             errors.append("assets/vault/keyring.json: raw NDA token leaked in public keyring!")
 
+    seen_ivs: set[str] = set()
+    if keyring_path.exists():
+        kr_obj = json.loads(keyring_path.read_text(encoding="utf-8"))
+        for slot in kr_obj.get("slots", []):
+            m_iv = (slot.get("meta") or {}).get("iv", "")
+            if m_iv in seen_ivs:
+                errors.append(f"assets/vault/keyring.json: duplicate AES-GCM meta IV in slot {slot.get('slot_id')}")
+            seen_ivs.add(m_iv)
+            for s_slug, wk in (slot.get("keys") or {}).items():
+                k_iv = (wk or {}).get("iv", "")
+                if k_iv in seen_ivs:
+                    errors.append(f"assets/vault/keyring.json: duplicate AES-GCM key IV in {slot.get('slot_id')}:{s_slug}")
+                seen_ivs.add(k_iv)
+
     for slug in ALL_VAULT_SLUGS:
         vp = vault_dir / f"{slug}.vault"
         if not vp.exists():
@@ -319,6 +350,10 @@ def audit_nda_vaults(errors: list[str]) -> None:
         if len(vbytes) < 1024 or vbytes[:4] != b"ASV1":
             errors.append(f"assets/vault/{slug}.vault: invalid ASV1 header or truncated file")
             continue
+        v_iv = vbytes[8:20].hex()
+        if v_iv in seen_ivs:
+            errors.append(f"assets/vault/{slug}.vault: duplicate AES-GCM IV detected!")
+        seen_ivs.add(v_iv)
         if b"\x00asm" in vbytes:
             errors.append(f"assets/vault/{slug}.vault: unencrypted WebAssembly header detected!")
         if slug.encode("utf-8") in vbytes:
@@ -404,8 +439,10 @@ def audit_stealth_and_budget(errors: list[str]) -> None:
         or "Disallow: /mcp-docs/" not in robots_txt
         or "Disallow: /wiki/" not in robots_txt
         or "Disallow: /assets/vault/" not in robots_txt
+        or "Disallow: /docs/" not in robots_txt
+        or "Disallow: /scripts/" not in robots_txt
     ):
-        errors.append("robots.txt: must Disallow /verticals/, /protocol/, /gateway/, /harness/, /mcp-docs/, /wiki/, and /assets/vault/")
+        errors.append("robots.txt: must Disallow /verticals/, /protocol/, /gateway/, /harness/, /mcp-docs/, /wiki/, /assets/vault/, /docs/, and /scripts/")
 
     # Performance budget check: landing page core render payload <= 110 KB (~21 KB gzipped)
     core_files = [

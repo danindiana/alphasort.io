@@ -70,6 +70,14 @@
     return el;
   };
 
+  const safeHref = (raw) => {
+    const s = String(raw || "").trim();
+    if (/^(?:\.\.?\/|\/|#|https:\/\/)/i.test(s)) return s;
+    return "#";
+  };
+
+  const TOKEN_REDACT_RE = /AS-NDA-[A-Z0-9-]{8,}/gi;
+
   const appendRichInline = (parent, text) => {
     // Parse [[id|label]], **bold**, and `code` strictly into DOM nodes
     const tokenRe = /(\[\[[^\]|]+(?:\|[^\]]+)?\]\]|\*\*[^*]+\*\*|`[^`]+`)/g;
@@ -281,7 +289,7 @@
     clearEl(extWrap);
     (art.doc_links || []).forEach((lnk) => {
       const a = makeEl("a", "wiki-btn wiki-btn-secondary wiki-btn-sm", `${lnk.label} ↗`);
-      a.href = lnk.href;
+      a.href = safeHref(lnk.href);
       extWrap.appendChild(a);
     });
 
@@ -637,7 +645,8 @@
     (art.sections || []).forEach((sec) => {
       lines.push(`## ${sec.heading}`, "", String(sec.body || "").replace(WIKILINK_RE, (_m, id, lbl) => lbl || id), "");
     });
-    const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+    const safeMd = lines.join("\n").replace(TOKEN_REDACT_RE, "[redacted]");
+    const blob = new Blob([safeMd], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -694,7 +703,7 @@
     clearEl(pLinks);
     (bundle.nav_links || []).forEach((lnk) => {
       const a = makeEl("a", "wiki-portal-link", `→ ${lnk.label}`);
-      a.href = lnk.href;
+      a.href = safeHref(lnk.href);
       pLinks.appendChild(a);
     });
 
@@ -715,7 +724,13 @@
       state.activeArticleId = bundle.default_article;
       setViewMode("index", false);
     } else if (h.startsWith("article=")) {
-      openArticle(decodeURIComponent(h.slice(8)), false);
+      let decoded = bundle.default_article;
+      try {
+        decoded = decodeURIComponent(h.slice(8)) || bundle.default_article;
+      } catch (_e) {
+        decoded = bundle.default_article;
+      }
+      openArticle(decoded, false);
     } else {
       openArticle(bundle.default_article, false);
     }
@@ -723,15 +738,32 @@
 
   const lockWiki = () => {
     if (window.ALPHASORT_VAULT) window.ALPHASORT_VAULT.clearSessionToken();
-    try {
-      window.dispatchEvent(new CustomEvent("alphasort:nda-locked", { detail: { slug: SLUG } }));
-    } catch (_e) { /* ignore */ }
     state.data = null;
     state.meta = null;
     state.byId = new Map();
     state.catById = new Map();
     state.activeArticleId = "";
     state.searchMatches = [];
+    state.miniNodes = [];
+    // Purge all decrypted article, index, sidebar, search, and canvas DOM contents
+    [
+      "wikiArticleCrumb", "wikiArticleBadges", "wikiArticleTitle", "wikiArticleSummary",
+      "wikiArticleBody", "wikiOutList", "wikiBackList", "wikiDocLinks", "wikiInfoboxHead",
+      "wikiInfoboxList", "wikiNavList", "wikiCatChips", "wikiGraphLegend", "wikiAlphaBar",
+      "wikiIndexGroups", "wikiSearchResults", "wikiPortalLinks", "wikiSessionInline",
+      "wikiWatermark", "wikiStatsBar", "wikiLegalFooter"
+    ].forEach((id) => {
+      const node = $(id);
+      if (node) clearEl(node);
+    });
+    ["wikiMiniGraphCanvas", "wikiFullGraphCanvas"].forEach((cid) => {
+      const c = $(cid);
+      if (c && c.getContext) {
+        const ctx = c.getContext("2d");
+        if (ctx) ctx.clearRect(0, 0, c.width, c.height);
+      }
+    });
+    closeSearch();
     $("wikiWorkspace").hidden = true;
     $("wikiSubbar").hidden = true;
     $("wikiSearchTrigger").hidden = true;
@@ -739,6 +771,9 @@
     $("ndaStatusPill").textContent = "NDA Token Required";
     $("ndaStatusPill").className = "wiki-pill wiki-pill-lock";
     $("ndaTokenInput").value = "";
+    try {
+      window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+    } catch (_e) { /* ignore */ }
   };
 
   /* ── Unlock flow ───────────────────────────────────────────────────────── */

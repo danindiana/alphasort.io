@@ -1,6 +1,6 @@
 /* alphasort NDA Cryptographic Vault Engine (Web Crypto API — Zero Dependencies)
  *
- * Implements zero-knowledge client-side decryption for ASV1 AES-256-GCM encrypted
+ * Implements client-side AES-256-GCM authenticated decryption for ASV1 encrypted
  * WebAssembly vertical simulation vaults:
  *   1. Token canonicalization & opaque slot_id = digest("AS-SLOT-V1:" + token)[0..16]
  *   2. PBKDF2-HMAC (310,000 iterations) KEK derivation via crypto.subtle
@@ -93,10 +93,20 @@
     const hash = window.location.hash || "";
     const match = hash.match(/(?:^#|&)token=([^&]+)/i);
     if (!match) return "";
-    const raw = decodeURIComponent(match[1]);
-    // Immediately scrub token from URL bar & history so it never leaks in screenshots/Referer
+    let raw = "";
     try {
-      const cleanUrl = `${window.location.pathname}${window.location.search}`;
+      raw = decodeURIComponent(match[1]);
+    } catch (_err) {
+      raw = "";
+    }
+    // Immediately scrub token from URL bar & history while preserving non-token hash params
+    try {
+      const remaining = hash
+        .replace(/^#/, "")
+        .split("&")
+        .filter((part) => part && !/^token=/i.test(part))
+        .join("&");
+      const cleanUrl = `${window.location.pathname}${window.location.search}${remaining ? `#${remaining}` : ""}`;
       window.history.replaceState(null, "", cleanUrl);
     } catch (_err) {
       /* ignore restricted history contexts */
@@ -184,15 +194,20 @@
 
     report("Deriving AES-256 key via PBKDF2-SHA256 (310,000 rounds)...");
     const saltBytes = b64ToBytes(slot.salt);
-    const iterations = Number(slot.iterations) || 310000;
-    const kek = await deriveKek(canonical, saltBytes, iterations);
+    const rawIters = Number(slot.iterations);
+    if (!Number.isInteger(rawIters) || rawIters < 310000 || rawIters > 2000000) {
+      throw new Error("Keyring KDF iteration count outside safe security bounds.");
+    }
+    const kek = await deriveKek(canonical, saltBytes, rawIters);
 
     report("Authenticating NDA scope & expiration...");
     let metaPlainBuf;
     try {
+      const metaIv = b64ToBytes(slot.meta.iv);
+      if (metaIv.length !== 12) throw new Error("Invalid IV");
       metaPlainBuf = await aesGcmDecrypt(
         kek,
-        b64ToBytes(slot.meta.iv),
+        metaIv,
         b64ToBytes(slot.meta.ct),
         `AS-META-V1:${slotId}`
       );
@@ -256,8 +271,14 @@
     const iv = vaultBytes.slice(8, 20);
     const ct = vaultBytes.slice(20);
     const plainBuf = await aesGcmDecrypt(cekKey, iv, ct, `ASV1:${slug}`);
+    if (plainBuf.byteLength < 12) {
+      throw new Error("Decrypted vault payload is truncated.");
+    }
     const plainView = new DataView(plainBuf);
     const metaLen = plainView.getUint32(0, false);
+    if (metaLen === 0 || 4 + metaLen >= plainBuf.byteLength) {
+      throw new Error("Decrypted vault metadata length out of bounds.");
+    }
     const briefingBytes = new Uint8Array(plainBuf, 4, metaLen);
     const briefing = JSON.parse(TEXT_DEC.decode(briefingBytes));
     const wasmSlice = new Uint8Array(plainBuf.slice(4 + metaLen));
