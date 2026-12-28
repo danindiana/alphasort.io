@@ -39,6 +39,7 @@
   };
 
   const sendEvent = (eventType, extra = {}) => {
+    if (window.location.protocol === "file:") return;
     const url = getEndpoint();
     if (!url) return;
     const utm = getUtm();
@@ -95,6 +96,16 @@
     sendEvent("nda_unlock", {
       nda_id: String(m.nda_id || "").slice(0, 64),
       licensee: String(m.licensee || "").slice(0, 120),
+      slug: String(d.slug || "").slice(0, 48),
+    });
+  });
+
+  // Track NDA Live Advisor opens
+  window.addEventListener("alphasort:advisor-opened", (ev) => {
+    const d = (ev && ev.detail) || {};
+    sendEvent("advisor_open", {
+      nda_id: String(d.nda_id || "").slice(0, 64),
+      licensee: String(d.licensee || "").slice(0, 120),
       slug: String(d.slug || "").slice(0, 48),
     });
   });

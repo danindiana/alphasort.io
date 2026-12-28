@@ -829,6 +829,15 @@
       if (opening) {
         if (isDetached) clampDetachedPosition();
         if (!hardwareOnline) probeHardwareHealth(false);
+        if (activeSession) {
+          window.dispatchEvent(new CustomEvent("alphasort:advisor-opened", {
+            detail: {
+              slug: activeSession.slug || "",
+              nda_id: (activeSession.meta && activeSession.meta.nda_id) || "",
+              licensee: (activeSession.meta && activeSession.meta.licensee) || "",
+            }
+          }));
+        }
         if (inputEl) inputEl.focus();
       } else {
         stopSpeaking();
