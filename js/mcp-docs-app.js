@@ -230,7 +230,16 @@
   let activeTabId = "";
   let activePageId = "";
 
+  let activeVizCleanups = [];
+  const stopAllViz = () => {
+    activeVizCleanups.forEach((fn) => {
+      try { fn(); } catch (_e) { /* ignore */ }
+    });
+    activeVizCleanups = [];
+  };
+
   const cleanup = () => {
+    stopAllViz();
     activeBlobUrls.forEach((u) => {
       try { URL.revokeObjectURL(u); } catch (_e) { /* ignore */ }
     });
@@ -402,6 +411,467 @@
     box.appendChild(grid);
     box.appendChild(detail);
     if (fields.length) selectField(0);
+    return box;
+  };
+
+  const renderWasmViz = (blk, wasm) => {
+    const box = el("div", "doc-wasm-viz");
+    if (!wasm || typeof wasm.viz_init !== "function") {
+      box.appendChild(el("p", "doc-sandbox-note", "Interactive WebAssembly module unavailable."));
+      return box;
+    }
+    const scene = Number(blk.scene || 0);
+    let mode = Number(blk.default_mode || 0);
+    const lbl = blk.labels || {};
+    const modes = Array.isArray(blk.modes) ? blk.modes : [];
+
+    const head = el("div", "doc-viz-head");
+    const hText = el("div", "");
+    hText.appendChild(el("h4", "doc-viz-title", blk.title || "Interactive WebAssembly Simulation"));
+    if (blk.subtitle) hText.appendChild(el("p", "doc-viz-sub", blk.subtitle));
+    head.appendChild(hText);
+    head.appendChild(el("span", "doc-pill", blk.badge || "Live Rust WASM · 60 FPS"));
+    box.appendChild(head);
+
+    const modeRow = el("div", "doc-viz-modes");
+    const modeBtns = [];
+    modes.forEach((m) => {
+      const b = el("button", m.id === mode ? "doc-preset-btn is-active" : "doc-preset-btn", m.label);
+      b.type = "button";
+      b.addEventListener("click", () => {
+        mode = Number(m.id || 0);
+        wasm.viz_init(scene, mode);
+        modeBtns.forEach((x) => x.btn.classList.toggle("is-active", x.id === mode));
+      });
+      modeBtns.push({ id: Number(m.id || 0), btn: b });
+      modeRow.appendChild(b);
+    });
+    box.appendChild(modeRow);
+
+    const cWrap = el("div", "doc-viz-canvas-wrap");
+    const canvas = document.createElement("canvas");
+    canvas.className = scene === 1 ? "doc-viz-canvas is-tall" : "doc-viz-canvas";
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", blk.title || "Interactive WebAssembly diagram");
+    cWrap.appendChild(canvas);
+    box.appendChild(cWrap);
+
+    const bar = el("div", "doc-viz-bar");
+    const acts = el("div", "doc-viz-actions");
+    const trigBtn = el("button", "doc-btn doc-btn-primary doc-btn-sm", blk.trigger_label || "Trigger Burst");
+    trigBtn.type = "button";
+    trigBtn.addEventListener("click", () => wasm.viz_trigger(1));
+    acts.appendChild(trigBtn);
+
+    let paused = false;
+    const pauseBtn = el("button", "doc-btn doc-btn-secondary doc-btn-sm", "Pause");
+    pauseBtn.type = "button";
+    pauseBtn.addEventListener("click", () => {
+      paused = !paused;
+      pauseBtn.textContent = paused ? "Resume" : "Pause";
+    });
+    acts.appendChild(pauseBtn);
+
+    const resetBtn = el("button", "doc-btn doc-btn-secondary doc-btn-sm", "Reset");
+    resetBtn.type = "button";
+    resetBtn.addEventListener("click", () => wasm.viz_init(scene, mode));
+    acts.appendChild(resetBtn);
+    bar.appendChild(acts);
+
+    const slWrap = el("label", "doc-viz-slider");
+    const slTxt = el("span", "", `${blk.slider_label || "Skew / Load"}: 65%`);
+    const slider = document.createElement("input");
+    slider.type = "range";
+    slider.min = "15";
+    slider.max = "95";
+    slider.value = "65";
+    slider.addEventListener("input", () => {
+      const v = Number(slider.value) / 100;
+      slTxt.textContent = `${blk.slider_label || "Skew / Load"}: ${slider.value}%`;
+      wasm.viz_set_param(v);
+    });
+    slWrap.appendChild(slTxt);
+    slWrap.appendChild(slider);
+    bar.appendChild(slWrap);
+    box.appendChild(bar);
+
+    const kpiRow = el("div", "doc-viz-kpis");
+    const kpiDefs = Array.isArray(blk.kpis) && blk.kpis.length === 4
+      ? blk.kpis
+      : ["Metric 1", "Metric 2", "Metric 3", "Metric 4"];
+    const kpiVals = kpiDefs.map((kLbl) => {
+      const card = el("div", "doc-viz-kpi");
+      const vEl = el("div", "doc-viz-kpi-val", "0");
+      card.appendChild(vEl);
+      card.appendChild(el("div", "doc-viz-kpi-lbl", kLbl));
+      kpiRow.appendChild(card);
+      return vEl;
+    });
+    box.appendChild(kpiRow);
+
+    wasm.viz_init(scene, mode);
+    wasm.viz_set_param(0.65);
+
+    const ctx = canvas.getContext("2d");
+    let rafId = 0;
+    let alive = true;
+    let lastTs = performance.now();
+
+    const drawNode = (x, y, r, stroke, fill, title, sub) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "700 11px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(title, x, sub ? y - 5 : y);
+      if (sub) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "500 9px ui-monospace, monospace";
+        ctx.fillText(sub, x, y + 9);
+      }
+      ctx.restore();
+    };
+
+    const drawWire = (x1, y1, x2, y2, color, dashed, width = 2) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      if (dashed) ctx.setLineDash([5, 5]);
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    const drawOrb = (x, y, rad, color, tag) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, rad + 5, 0, Math.PI * 2);
+      ctx.fillStyle = `${color}33`;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x, y, rad, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      if (tag) {
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "700 9px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(tag, x, y - rad - 6);
+      }
+      ctx.restore();
+    };
+
+    const frame = (now) => {
+      if (!alive) return;
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      lastTs = now;
+      if (!paused) wasm.viz_step(dt);
+
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const cssW = Math.max(320, canvas.clientWidth || 720);
+      const cssH = canvas.clientHeight || (scene === 1 ? 370 : 310);
+      if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Obsidian grid backdrop
+      ctx.fillStyle = "#070b14";
+      ctx.fillRect(0, 0, cssW, cssH);
+      ctx.strokeStyle = "rgba(148,163,184,0.07)";
+      ctx.lineWidth = 1;
+      for (let gx = 24; gx < cssW; gx += 32) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, cssH); ctx.stroke();
+      }
+      for (let gy = 24; gy < cssH; gy += 32) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(cssW, gy); ctx.stroke();
+      }
+
+      const mem = wasm.memory.buffer;
+      const P = new Float32Array(mem, wasm.viz_particles_ptr(), wasm.viz_particles_len());
+      const M = new Float32Array(mem, wasm.viz_metrics_ptr(), wasm.viz_metrics_len());
+      const simT = M[2];
+      const commits = Math.round(M[3]);
+      const vetoes = Math.round(M[4]);
+      const leaks = Math.round(M[5]);
+      const ctrlPkts = Math.round(M[6]);
+      const caught = Math.round(M[7]);
+      const qDepth = Math.round(M[8]);
+      const holdOn = M[9] > 0.5;
+      const flashLeak = M[10];
+      const flashVeto = M[11];
+      const mcastPh = M[12];
+      const qLegKb = M[13];
+      const qOptKb = M[14];
+
+      if (scene === 0) {
+        // Scene 0: 4-Node Causal Race Diamond
+        const n0 = [cssW * 0.12, cssH * 0.50];
+        const n1 = [cssW * 0.46, cssH * 0.24];
+        const n2 = [cssW * 0.46, cssH * 0.76];
+        const n3 = [cssW * 0.84, cssH * 0.50];
+
+        // Control mesh chatter links (bright in full-mesh mode 2, dim in sparse mode 3)
+        const meshCol = mode === 2 ? "rgba(167,139,250,0.52)" : (mode === 3 ? "rgba(148,163,184,0.12)" : "rgba(167,139,250,0.22)");
+        drawWire(n1[0], n1[1], n2[0], n2[1], meshCol, true, 1.5);
+        drawWire(n0[0], n0[1], n3[0], n3[1], meshCol, true, 1.5);
+        // Active data wires
+        drawWire(n0[0], n0[1], n1[0], n1[1], "rgba(56,189,248,0.55)", false, 2.5);
+        drawWire(n1[0], n1[1], n3[0], n3[1], "rgba(56,189,248,0.55)", false, 2.5);
+        drawWire(n0[0], n0[1], n2[0], n2[1], "rgba(245,158,11,0.55)", false, 2.5);
+        drawWire(n2[0], n2[1], n3[0], n3[1], "rgba(245,158,11,0.55)", false, 2.5);
+
+        // Decision core guard halo
+        if (holdOn || flashVeto > 0.05 || flashLeak > 0.05) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(n3[0], n3[1], 42 + Math.sin(simT * 8) * 3, 0, Math.PI * 2);
+          ctx.strokeStyle = flashLeak > 0.1
+            ? `rgba(248,113,113,${0.4 + flashLeak * 0.6})`
+            : (flashVeto > 0.1 ? `rgba(52,211,153,${0.4 + flashVeto * 0.6})` : "rgba(167,139,250,0.75)");
+          ctx.lineWidth = 3;
+          ctx.setLineDash(holdOn ? [6, 4] : []);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Particles
+        for (let i = 0; i < P.length; i += 8) {
+          const st = P[i + 3];
+          if (st === 0) continue;
+          const kind = P[i + 2];
+          const lane = P[i + 1];
+          const pr = P[i + 4];
+          let px = n0[0], py = n0[1];
+          if (lane === 0) {
+            if (pr < 0.5) { const u = pr * 2; px = n0[0] + (n1[0] - n0[0]) * u; py = n0[1] + (n1[1] - n0[1]) * u; }
+            else { const u = (pr - 0.5) * 2; px = n1[0] + (n3[0] - n1[0]) * u; py = n1[1] + (n3[1] - n1[1]) * u; }
+          } else if (lane === 1) {
+            if (pr < 0.5) { const u = pr * 2; px = n0[0] + (n2[0] - n0[0]) * u; py = n0[1] + (n2[1] - n0[1]) * u; }
+            else { const u = (pr - 0.5) * 2; px = n2[0] + (n3[0] - n2[0]) * u; py = n2[1] + (n3[1] - n2[1]) * u; }
+          } else if (lane === 2) {
+            px = n2[0] + (n3[0] - n2[0]) * pr; py = n2[1] + (n3[1] - n2[1]) * pr;
+          } else if (lane === 3) {
+            px = n1[0] + (n2[0] - n1[0]) * pr; py = n1[1] + (n2[1] - n1[1]) * pr;
+          } else {
+            px = n0[0] + (n3[0] - n0[0]) * pr; py = n0[1] + (n3[1] - n0[1]) * pr;
+          }
+          if (st === 2) { px = n3[0] - 46; py = n3[1] - 18; }
+          const col = st === 5 ? "#f87171" : (kind === 1 ? "#38bdf8" : (kind === 2 ? "#f59e0b" : (kind === 4 ? "#f472b6" : "#a78bfa")));
+          const tag = st === 2 ? (lbl.holdTag || "HOLD") : (kind === 1 ? (lbl.goTag || "GO") : (kind === 2 ? (lbl.stopTag || "VETO") : (kind === 4 ? (lbl.localTag || "LOCAL") : "")));
+          drawOrb(px, py, kind === 3 ? 4 : 6.5, col, tag);
+        }
+
+        drawNode(n0[0], n0[1], 24, "#94a3b8", "#0f172a", lbl.n0 || "SRC", lbl.n0Sub || "Stimulus");
+        drawNode(n1[0], n1[1], 24, "#38bdf8", "#0c2438", lbl.n1 || "FAST", lbl.n1Sub || "Excitatory");
+        drawNode(n2[0], n2[1], 24, "#f59e0b", "#2a1e0b", lbl.n2 || "GUARD", lbl.n2Sub || "Inhibitory");
+        drawNode(n3[0], n3[1], 28, flashLeak > 0.1 ? "#f87171" : (flashVeto > 0.1 ? "#34d399" : "#a78bfa"), "#16112b", lbl.n3 || "CORE", holdOn ? (lbl.holdSub || "HELD") : (lbl.n3Sub || "Gate"));
+
+        // Status pill top-right
+        ctx.fillStyle = flashLeak > 0.1 ? "#f87171" : (flashVeto > 0.1 ? "#34d399" : "#cbd5e1");
+        ctx.font = "700 11px ui-monospace, monospace";
+        ctx.textAlign = "right";
+        ctx.fillText(
+          flashLeak > 0.1 ? (lbl.leakBanner || "ORDERING VIOLATION") : (flashVeto > 0.1 ? (lbl.vetoBanner || "PREEMPTED · 0 LEAKS") : (lbl.idleBanner || "LIVE SIMULATION")),
+          cssW - 14, 22
+        );
+
+        kpiVals[0].textContent = String(vetoes);
+        kpiVals[0].className = "doc-viz-kpi-val is-good";
+        kpiVals[1].textContent = String(leaks);
+        kpiVals[1].className = leaks > 0 ? "doc-viz-kpi-val is-bad" : "doc-viz-kpi-val is-good";
+        kpiVals[2].textContent = String(ctrlPkts);
+        kpiVals[2].className = "doc-viz-kpi-val is-cyan";
+        kpiVals[3].textContent = holdOn ? (lbl.holdTag || "HOLDING") : (leaks === 0 ? "SOUND" : "UNSOUND");
+        kpiVals[3].className = leaks > 0 ? "doc-viz-kpi-val is-bad" : "doc-viz-kpi-val is-good";
+      } else if (scene === 1) {
+        // Scene 1: Split-Plane Dual-Channel + Quarantine Ring + 12x10 Tile Grid
+        const topH = cssH * 0.56;
+        const xL = cssW * 0.12, xR = cssW * 0.84;
+        const yA = topH * 0.34, yB = topH * 0.74;
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "700 10px ui-monospace, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(lbl.planeA || "PLANE A · DATA CHANNEL", xL, yA - 18);
+        ctx.fillText(lbl.planeB || "PLANE B · FAST CONTROL CHANNEL (5x)", xL, yB - 18);
+
+        drawWire(xL, yA, xR, yA, "rgba(56,189,248,0.55)", false, 3);
+        drawWire(xL, yB, xR, yB, "rgba(167,139,250,0.65)", true, 3);
+
+        // Quarantine ring box on Plane B near receiver
+        const qx = xR - 92, qy = yB - 16;
+        ctx.save();
+        ctx.strokeStyle = mode === 0 ? "rgba(248,113,113,0.45)" : (qDepth > 0 ? "#f59e0b" : "rgba(245,158,11,0.45)");
+        ctx.fillStyle = mode === 0 ? "rgba(239,68,68,0.08)" : "rgba(245,158,11,0.10)";
+        ctx.lineWidth = 1.8;
+        ctx.fillRect(qx, qy, 74, 32);
+        ctx.strokeRect(qx, qy, 74, 32);
+        ctx.fillStyle = mode === 0 ? "#f87171" : "#fbbf24";
+        ctx.font = "700 9px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(mode === 0 ? "BYPASSED" : `${lbl.ringTag || "HOLD"} [${qDepth}]`, qx + 37, qy + 19);
+        ctx.restore();
+
+        for (let i = 0; i < P.length; i += 8) {
+          const st = P[i + 3];
+          if (st === 0) continue;
+          const kind = P[i + 2];
+          const lane = P[i + 1];
+          const pr = P[i + 4];
+          const seq = Math.round(P[i + 6]);
+          let px = xL + (xR - xL) * pr;
+          let py = lane === 0 ? yA : yB;
+          if (st === 2) { px = qx + 37; py = yB; }
+          const col = st === 5 ? "#f87171" : (kind === 1 ? "#38bdf8" : "#a78bfa");
+          drawOrb(px, py, 6, col, kind === 1 ? `EV#${seq}` : `CTRL#${seq}`);
+        }
+
+        drawNode(xL, (yA + yB) * 0.5, 24, "#38bdf8", "#0f172a", lbl.tx || "TX", lbl.txSub || "Tile");
+        drawNode(xR, (yA + yB) * 0.5, 26, flashLeak > 0.1 ? "#f87171" : (flashVeto > 0.1 ? "#34d399" : "#a78bfa"), "#16112b", lbl.rx || "RX", lbl.rxSub || "Tile");
+
+        // Bottom half: 12x10 (120-tile) 2D Hardware Multicast Grid
+        const gridTop = topH + 14;
+        const gridH = cssH - gridTop - 14;
+        const cols = 12, rows = 10;
+        const cellW = Math.min(28, (cssW - 220) / cols);
+        const cellH = Math.min(13, gridH / rows);
+        const gx0 = 18;
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "700 10px ui-monospace, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(lbl.meshTitle || "12x10 PHYSICAL TILE GRID · 2D MULTICAST RECTANGLES", gx0, gridTop - 3);
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const x = gx0 + c * (cellW + 2);
+            const y = gridTop + 4 + r * (cellH + 2);
+            const isCtrl = (r === 0 && c === 0);
+            const isDram = (r === 5);
+            const isLearn = (r === 1 && c >= 1 && c <= 4);
+            let fill = "rgba(30,41,59,0.75)";
+            if (isCtrl) fill = "#a78bfa";
+            else if (isDram) fill = "rgba(148,163,184,0.22)";
+            else if (isLearn) fill = `rgba(52,211,153,${0.45 + 0.4 * Math.abs(Math.sin(simT * 4 + c))})`;
+            else if (mode === 2 && mcastPh > 0.05) fill = `rgba(56,189,248,${0.22 + 0.55 * mcastPh})`;
+            ctx.fillStyle = fill;
+            ctx.fillRect(x, y, cellW, cellH);
+          }
+        }
+        // Highlight 3 multicast rectangles when mode === 2
+        if (mode === 2) {
+          const strokeA = `rgba(0,229,255,${0.45 + 0.5 * mcastPh})`;
+          ctx.strokeStyle = strokeA;
+          ctx.lineWidth = 1.6;
+          const rw = cellW + 2, rh = cellH + 2;
+          ctx.strokeRect(gx0 + rw - 1, gridTop + 3, 11 * rw, rh);
+          ctx.strokeRect(gx0 - 1, gridTop + 3 + rh, 12 * rw, 4 * rh);
+          ctx.strokeRect(gx0 - 1, gridTop + 3 + 6 * rh, 12 * rw, 4 * rh);
+        }
+
+        // Right-side legend box
+        const lx = gx0 + cols * (cellW + 2) + 18;
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "600 10px ui-monospace, monospace";
+        ctx.fillText(lbl.leg1 || "Purple: Coordinator (0,0)", lx, gridTop + 16);
+        ctx.fillStyle = "#34d399";
+        ctx.fillText(lbl.leg2 || "Emerald: 5-Core Plasticity", lx, gridTop + 34);
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillText(mode === 2 ? (lbl.leg3On || "Cyan: 3x 2D HW Multicast") : (lbl.leg3Off || "Unicast Control Mesh"), lx, gridTop + 52);
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillText(lbl.leg4 || "Supervisor: 480 B · 27.1 C", lx, gridTop + 70);
+
+        kpiVals[0].textContent = String(caught);
+        kpiVals[0].className = "doc-viz-kpi-val is-good";
+        kpiVals[1].textContent = String(leaks);
+        kpiVals[1].className = leaks > 0 ? "doc-viz-kpi-val is-bad" : "doc-viz-kpi-val is-good";
+        kpiVals[2].textContent = String(ctrlPkts);
+        kpiVals[2].className = "doc-viz-kpi-val is-cyan";
+        kpiVals[3].textContent = mode === 2 ? "-73.3%" : (mode === 1 ? "SAFE" : "RACE!");
+        kpiVals[3].className = mode === 0 ? "doc-viz-kpi-val is-bad" : "doc-viz-kpi-val is-good";
+      } else {
+        // Scene 2: Dual-Lane Comparison (Legacy Top vs Deterministic Zero-Copy Bottom)
+        const xL = cssW * 0.12, xR = cssW * 0.84;
+        const yTop = cssH * 0.28, yBot = cssH * 0.72;
+
+        ctx.fillStyle = "#f87171";
+        ctx.font = "700 10.5px ui-monospace, monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(lbl.topLane || "LEGACY UNORDERED HTTP / TCP STACK", xL, yTop - 28);
+        ctx.fillStyle = "#34d399";
+        ctx.fillText(lbl.botLane || "ZERO-COPY DETERMINISTIC WIRE + CAUSAL GATE", xL, yBot - 28);
+
+        drawWire(xL, yTop, xR, yTop, "rgba(248,113,113,0.45)", true, 3);
+        drawWire(xL, yBot, xR, yBot, "rgba(52,211,153,0.55)", false, 3);
+        if (mode === 1) {
+          drawWire(cssW * 0.48, yBot + 42, xR, yBot, "rgba(245,158,11,0.65)", true, 2);
+          drawNode(cssW * 0.48, yBot + 42, 16, "#f59e0b", "#2a1e0b", "CRITIC", "");
+        }
+
+        for (let i = 0; i < P.length; i += 8) {
+          const st = P[i + 3];
+          if (st === 0) continue;
+          const kind = P[i + 2];
+          const lane = P[i + 1];
+          const pr = P[i + 4];
+          let px = xL + (xR - xL) * pr;
+          let py = lane === 0 ? yTop : yBot;
+          if (lane === 2 && mode === 1) {
+            px = cssW * 0.48 + (xR - cssW * 0.48) * pr;
+            py = (yBot + 42) + (yBot - (yBot + 42)) * pr;
+          }
+          if (st === 2) { px = xR - 44; py = yBot; }
+          const col = kind === 5 ? "#f87171" : (kind === 2 ? "#f59e0b" : (kind === 6 ? "#00e5ff" : "#34d399"));
+          const tag = kind === 5 ? (mode === 0 ? "BASE64" : (mode === 1 ? "ROGUE" : "BURST"))
+            : (kind === 6 ? (mode === 0 ? "248B REF" : "CREDITED") : (kind === 2 ? "VETO" : "CALL"));
+          drawOrb(px, py, kind === 5 ? 8 : 6, col, tag);
+        }
+
+        drawNode(xL, yTop, 22, "#f87171", "#2b1218", "SRC", "HTTP");
+        drawNode(xR, yTop, 24, flashLeak > 0.1 ? "#f87171" : "#94a3b8", "#2b1218", "DST", mode === 2 ? `${Math.round(qLegKb)}KB` : "HOST");
+        drawNode(xL, yBot, 22, "#34d399", "#0c2821", "SRC", "WIRE");
+        drawNode(xR, yBot, 24, flashVeto > 0.1 ? "#34d399" : "#38bdf8", "#0c2438", "GATE", mode === 2 ? `${Math.round(qOptKb)}KB` : "MEM");
+
+        // Incast queue bars when mode === 2
+        if (mode === 2) {
+          const bx = cssW * 0.34, bw = cssW * 0.32;
+          ctx.fillStyle = "rgba(248,113,113,0.22)";
+          ctx.fillRect(bx, yTop + 14, bw, 10);
+          ctx.fillStyle = "#f87171";
+          ctx.fillRect(bx, yTop + 14, bw * Math.min(1, qLegKb / 420), 10);
+          ctx.fillStyle = "rgba(52,211,153,0.22)";
+          ctx.fillRect(bx, yBot + 14, bw, 10);
+          ctx.fillStyle = "#34d399";
+          ctx.fillRect(bx, yBot + 14, bw * Math.min(1, qOptKb / 420), 10);
+        }
+
+        kpiVals[0].textContent = mode === 0 ? "1,410x" : (mode === 1 ? String(vetoes) : `${qOptKb.toFixed(1)} KB`);
+        kpiVals[0].className = "doc-viz-kpi-val is-good";
+        kpiVals[1].textContent = mode === 0 ? "248 B" : (mode === 1 ? String(leaks) : `${Math.round(qLegKb)} KB`);
+        kpiVals[1].className = mode === 0 ? "doc-viz-kpi-val is-cyan" : "doc-viz-kpi-val is-bad";
+        kpiVals[2].textContent = mode === 0 ? "349.6 KB" : (mode === 1 ? "0" : "0 PFC");
+        kpiVals[2].className = mode === 0 ? "doc-viz-kpi-val is-bad" : "doc-viz-kpi-val is-good";
+        kpiVals[3].textContent = String(commits + vetoes);
+        kpiVals[3].className = "doc-viz-kpi-val";
+      }
+
+      rafId = window.requestAnimationFrame(frame);
+    };
+
+    rafId = window.requestAnimationFrame(frame);
+    activeVizCleanups.push(() => {
+      alive = false;
+      if (rafId) window.cancelAnimationFrame(rafId);
+    });
     return box;
   };
 
@@ -793,6 +1263,9 @@
     }
     if (t === "live_wire_sandbox") {
       return renderLiveWireSandbox(currentBriefing, currentWasm);
+    }
+    if (t === "wasm_viz") {
+      return renderWasmViz(blk, currentWasm);
     }
     if (t === "cap_calculator") {
       const box = el("div", "doc-cap-calc");
@@ -1952,6 +2425,7 @@
     };
 
     const navigateToPage = (pageId, sectionAnchor) => {
+      stopAllViz();
       const pg = pageById.get(pageId) || pages[0];
       if (!pg) return;
       activePageId = pg.id;
