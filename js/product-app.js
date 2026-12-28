@@ -67,6 +67,12 @@
     });
   }
 
+  window.addEventListener("alphasort:scheme-changed", (ev) => {
+    const mode = ev && ev.detail && ev.detail.mode === "light" ? "light" : "dark";
+    prefs.theme = mode;
+    if (repaintChart) repaintChart();
+  });
+
   const menuBtn = document.getElementById("mobileMenuBtn");
   const navLinks = document.getElementById("navLinks");
   if (menuBtn && navLinks) {

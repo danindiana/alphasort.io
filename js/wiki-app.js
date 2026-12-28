@@ -370,7 +370,8 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const isLight = document.documentElement.getAttribute("data-theme") === "light";
-    ctx.fillStyle = isLight ? "#f7f5fb" : "#0b090e";
+    const bgCol = getComputedStyle(document.documentElement).getPropertyValue("--wk-bg").trim();
+    ctx.fillStyle = bgCol || (isLight ? "#f7f5fb" : "#0b090e");
     ctx.fillRect(0, 0, w, h);
 
     const neighborIds = Array.from(new Set([...(art.outlinks || []), ...(art.backlinks || [])])).slice(0, 14);
@@ -603,7 +604,8 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const isLight = document.documentElement.getAttribute("data-theme") === "light";
-    ctx.fillStyle = isLight ? "#f7f5fb" : "#09070d";
+    const bgCol = getComputedStyle(document.documentElement).getPropertyValue("--wk-bg").trim();
+    ctx.fillStyle = bgCol || (isLight ? "#f7f5fb" : "#09070d");
     ctx.fillRect(0, 0, w, h);
 
     const { visNodes, visEdges } = getVisibleGraphSet();
@@ -1208,6 +1210,12 @@
   });
 
   window.addEventListener("resize", () => {
+    if (!state.data) return;
+    drawMiniGraph();
+    if (state.viewMode === "graph") drawFullGraph();
+  });
+
+  window.addEventListener("alphasort:scheme-changed", () => {
     if (!state.data) return;
     drawMiniGraph();
     if (state.viewMode === "graph") drawFullGraph();
