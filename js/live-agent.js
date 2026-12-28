@@ -24,6 +24,8 @@
   let sending = false;
   let activeChatCtrl = null;
   let chatHistory = [];
+  let transcriptLog = [];
+  const TOKEN_REDACT_RE = /AS-NDA-[A-Z0-9-]{8,}/gi;
 
   // Detach / drag state
   let isDetached = false;
@@ -44,6 +46,7 @@
   let fabBtn = null;
   let drawerEl = null;
   let headEl = null;
+  let exportBtn = null;
   let ttsBtn = null;
   let detachBtn = null;
   let statusDot = null;
@@ -119,6 +122,73 @@
     }
     msgList.appendChild(box);
     msgList.scrollTop = msgList.scrollHeight;
+    transcriptLog.push({
+      role: role === "user" ? "user" : "assistant",
+      text: String(text || ""),
+      meta: String(metaLabel || ""),
+      ts: new Date().toISOString()
+    });
+  };
+
+  const exportDiligenceBrief = () => {
+    if (!activeSession || !transcriptLog.length) return;
+    const meta = activeSession.meta || {};
+    const ndaId = String(meta.nda_id || "NDA-AUTHORIZED").replace(TOKEN_REDACT_RE, "[redacted]");
+    const licensee = String(meta.licensee || "Authorized Evaluator").replace(TOKEN_REDACT_RE, "[redacted]");
+    const portalName = String((activeSession.briefing && (activeSession.briefing.name || activeSession.briefing.title)) || activeSession.slug || "Portal");
+    const safeSlug = String(activeSession.slug || "brief").toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+    const stampIso = new Date().toISOString();
+    const stampDay = stampIso.slice(0, 10).replace(/-/g, "");
+    const lines = [
+      `# alphasort — Confidential NDA Diligence Brief (${portalName})`,
+      "",
+      `> **CONFIDENTIAL — MUTUAL NDA ACCESS ONLY**`,
+      `> **Grant ID:** \`${ndaId}\` · **Licensee:** ${licensee} · **Generated (UTC):** ${stampIso}`,
+      `> **Portal:** ${window.location.href.split("?")[0]}`,
+      "",
+      "---",
+      "",
+      "## Technical Q&A Transcript",
+      ""
+    ];
+    let qNum = 0;
+    transcriptLog.forEach((entry) => {
+      const cleanText = String(entry.text || "").replace(TOKEN_REDACT_RE, "[redacted]");
+      if (entry.role === "user") {
+        qNum += 1;
+        lines.push(`### Q${qNum} · Evaluator (${entry.ts.replace("T", " ").replace(/\.\d+Z$/, " UTC")})`);
+        lines.push("");
+        lines.push(cleanText);
+        lines.push("");
+      } else {
+        const prov = entry.meta ? ` *(${entry.meta.replace(TOKEN_REDACT_RE, "[redacted]")})*` : "";
+        lines.push(`**alphasort Technical Advisor**${prov}`);
+        lines.push("");
+        lines.push(cleanText);
+        lines.push("");
+        lines.push("---");
+        lines.push("");
+      }
+    });
+    lines.push("*Exported locally in browser under mutual NDA. Raw access credentials are automatically redacted. Hardware scaling projections and planned certification milestones remain subject to formal engineering review.*");
+    const blob = new Blob([lines.join("\n") + "\n"], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `alphasort-diligence-${safeSlug}-${stampDay}.md`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    if (exportBtn) {
+      const prev = exportBtn.lastChild;
+      if (prev) prev.textContent = "Saved";
+      exportBtn.classList.add("is-active");
+      window.setTimeout(() => {
+        if (exportBtn && exportBtn.lastChild) exportBtn.lastChild.textContent = "Export";
+        if (exportBtn) exportBtn.classList.remove("is-active");
+      }, 1800);
+    }
   };
 
   const updateStatusUi = () => {
@@ -675,6 +745,20 @@
     headEl.appendChild(hLeft);
 
     const hActions = el("div", "la-head-actions");
+    exportBtn = el("button", "la-icon-btn");
+    exportBtn.type = "button";
+    exportBtn.title = "Export watermarked Markdown diligence brief (.md)";
+    exportBtn.setAttribute("aria-label", "Export diligence brief as Markdown");
+    exportBtn.appendChild(
+      svgIcon("0 0 24 24", ["M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", "M7 10l5 5 5-5", "M12 15V3"], 13)
+    );
+    exportBtn.appendChild(el("span", "", "Export"));
+    exportBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      exportDiligenceBrief();
+    });
+    hActions.appendChild(exportBtn);
+
     if (speechSynth) {
       ttsBtn = el("button", "la-icon-btn");
       ttsBtn.type = "button";
@@ -885,6 +969,7 @@
     sessionEpoch += 1;
     activeSession = detail;
     chatHistory = [];
+    transcriptLog = [];
     setSendingState(false);
     if (theoryLinkEl) theoryLinkEl.hidden = true;
     if (msgList) msgList.replaceChildren();
@@ -901,14 +986,14 @@
       const chipLabels = isShowcase
         ? [
             "Explain the 2006 vs formal theory",
-            "How does wire-level preemption block hijacks?",
+            "Security, compliance & zero-egress FAQ",
             "Summarize verified silicon benchmarks",
-            "List my authorized verticals"
+            "Intellectual property & moat summary"
           ]
         : [
             "How does this architecture work?",
-            "Explain the 2006 vs formal theory",
-            "Compare hardware tiers & throughput",
+            "Size hardware for my throughput & power",
+            "Security, compliance & zero-egress FAQ",
             "Quote a 90-day pilot & 3-yr TCO"
           ];
       chipLabels.forEach((pText) => {
@@ -958,6 +1043,7 @@
     }
     activeSession = null;
     chatHistory = [];
+    transcriptLog = [];
     hardwareOnline = false;
     setSendingState(false);
     dockDrawer();
