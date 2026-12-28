@@ -197,7 +197,7 @@
     });
   }
 
-  const isShowcaseSlug = (s) => s === "protocol" || s === "gateway" || s === "harness" || s === "mcp-docs";
+  const isShowcaseSlug = (s) => s === "protocol" || s === "gateway" || s === "harness" || s === "mcp-docs" || s === "wiki";
 
   const setGateStatus = (msg, isError, scopes) => {
     if (!gateStatus) return;

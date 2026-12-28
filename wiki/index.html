@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encrypted Knowledge Wiki — alphasort NDA Vault</title>
+  <meta name="description" content="NDA-authorized interactive knowledge graph, encyclopedia, and bidirectional cross-reference wiki for alphasort." />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="theme-color" content="#0b090e" />
+  <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self' https://agent.alphasort.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <link rel="stylesheet" href="../css/fonts.css?v=3.5.0" />
+  <link rel="stylesheet" href="../css/wiki.css?v=1.0.0" />
+  <link rel="stylesheet" href="../css/live-agent.css?v=3.9.1" />
+</head>
+<body class="wiki-body" id="top" data-vertical="wiki">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="wiki-header">
+    <div class="wiki-header-inner">
+      <div class="wiki-brand-group">
+        <button class="wiki-icon-btn wiki-mobile-nav-btn" id="wikiMobileNavBtn" type="button" aria-label="Toggle wiki navigation" aria-expanded="false" aria-controls="wikiSidebar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <a class="wiki-brand" href="../index.html" aria-label="alphasort home">
+          <img class="wiki-brand-mark" src="../assets/img/logo-mark.svg" alt="alphasort mark" width="30" height="30" />
+          <span class="wiki-brand-name">alphasort</span>
+        </a>
+        <span class="wiki-brand-divider" aria-hidden="true"></span>
+        <span class="wiki-brand-product" id="wikiBrandProduct">Knowledge Wiki Vault</span>
+        <span class="wiki-version-pill" id="wikiVersionPill">NDA Vault</span>
+      </div>
+
+      <div class="wiki-header-center">
+        <button class="wiki-search-trigger" id="wikiSearchTrigger" type="button" hidden>
+          <span class="wiki-search-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"/>
+              <path d="M20 20l-3.5-3.5" stroke-linecap="round"/>
+            </svg>
+            <span>Search wiki articles, tags &amp; links...</span>
+          </span>
+          <span class="wiki-kbd">/</span>
+        </button>
+      </div>
+
+      <div class="wiki-header-actions">
+        <span class="wiki-pill wiki-pill-lock" id="ndaStatusPill">NDA Token Required</span>
+        <button class="wiki-icon-btn" id="themeToggleBtn" type="button" aria-label="Switch to light mode" aria-pressed="false" title="Toggle Dark / Light Mode">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <a class="wiki-btn wiki-btn-secondary wiki-btn-sm" href="../index.html">← Home</a>
+      </div>
+    </div>
+
+    <div class="wiki-subbar" id="wikiSubbar" hidden>
+      <div class="wiki-subbar-inner">
+        <nav class="wiki-mode-tabs" aria-label="Wiki view modes">
+          <button class="wiki-mode-tab is-active" id="modeArticleBtn" type="button">Article</button>
+          <button class="wiki-mode-tab" id="modeGraphBtn" type="button">Knowledge Graph</button>
+          <button class="wiki-mode-tab" id="modeIndexBtn" type="button">A–Z Index</button>
+        </nav>
+        <div class="wiki-subbar-meta">
+          <span class="wiki-stat-line" id="wikiStatsBar"></span>
+          <div class="wiki-session-inline" id="wikiSessionInline"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Locked NDA Gate (Zero Plaintext Proprietary Content Before Decryption) -->
+    <section class="wiki-gate-main" id="ndaGateSection" aria-labelledby="wikiGateHeading">
+      <nav class="wiki-gate-breadcrumb" aria-label="Breadcrumb">
+        <a href="../index.html">alphasort</a>
+        <span aria-hidden="true">/</span>
+        <span>Knowledge Wiki Vault</span>
+      </nav>
+
+      <div class="wiki-gate-hero">
+        <div class="wiki-gate-badges">
+          <span class="wiki-pill">Interactive Knowledge Graph · Backlinks · A–Z Encyclopedia</span>
+          <span class="wiki-pill wiki-pill-coral">Mutual NDA Required</span>
+        </div>
+        <h1 id="wikiGateHeading">alphasort Encrypted Knowledge Wiki</h1>
+        <p class="wiki-gate-sub">
+          An atomic, bidirectionally cross-linked technical encyclopedia with live backlinks, structured infoboxes,
+          instant full-text search, and an interactive constellation graph — sealed inside a client-side
+          AES-256-GCM mutual-NDA vault.
+        </p>
+      </div>
+
+      <div class="wiki-gate-grid">
+        <div class="wiki-gate-card">
+          <p class="wiki-kicker">Confidential Knowledge Base</p>
+          <h2>Authenticate with Your Mutual NDA Token</h2>
+          <p class="wiki-gate-lead">
+            Enter your authorized NDA token to decrypt the entire Knowledge Wiki graph strictly in browser RAM.
+          </p>
+          <form id="ndaTokenForm" novalidate>
+            <div class="wiki-field">
+              <label for="ndaTokenInput">NDA Authorized Token</label>
+              <div class="wiki-token-wrap">
+                <input class="wiki-token-input" id="ndaTokenInput" name="token" type="password" autocomplete="off" spellcheck="false" required placeholder="AS-NDA-XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" />
+                <button class="wiki-btn wiki-btn-secondary wiki-btn-sm" id="tokenVisBtn" type="button" aria-pressed="false">Show</button>
+              </div>
+              <p class="wiki-token-hint">Tokens are verified locally in your browser via Web Crypto and never written to disk.</p>
+            </div>
+            <div class="wiki-gate-actions">
+              <button class="wiki-btn wiki-btn-primary" id="ndaUnlockBtn" type="submit">Decrypt Knowledge Wiki</button>
+              <a class="wiki-btn wiki-btn-secondary" href="../index.html#briefing">Request NDA Access</a>
+            </div>
+            <div class="wiki-gate-status" id="ndaGateStatus" role="status" aria-live="polite" hidden></div>
+            <div class="wiki-scope-links" id="ndaScopeLinks"></div>
+          </form>
+        </div>
+
+        <aside class="wiki-gate-card" aria-labelledby="wikiSecHeading">
+          <p class="wiki-kicker">Client-Side Encryption</p>
+          <h2 id="wikiSecHeading">AES-256-GCM Protected Graph</h2>
+          <ul class="wiki-crypto-list">
+            <li>
+              <strong>Isolated 256-Bit Vault Key</strong>
+              Every article, infobox, cross-reference edge, and coordinate is sealed inside an authenticated AES-256-GCM vault bound via AAD.
+            </li>
+            <li>
+              <strong>PBKDF2-SHA256 Key Wrapping (310,000 Rounds)</strong>
+              Your NDA token derives a local key-encryption key directly in Web Crypto; no plaintext knowledge is exposed prior to unlock.
+            </li>
+            <li>
+              <strong>Instant Memory Wipe on Lock</strong>
+              Locking the vault clears decrypted articles, search indices, and graph state from browser memory immediately.
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Unlocked Wiki Workspace -->
+    <div class="wiki-workspace" id="wikiWorkspace" hidden>
+      <div class="wiki-watermark" id="wikiWatermark" aria-hidden="true"></div>
+
+      <!-- View 1: 3-Column Article Encyclopedia -->
+      <div class="wiki-shell" id="wikiArticleView">
+        <aside class="wiki-sidebar" id="wikiSidebar" aria-label="Wiki navigation">
+          <div class="wiki-sidebar-filter">
+            <label class="sr-only" for="wikiSidebarInput">Filter articles</label>
+            <input class="wiki-sidebar-input" id="wikiSidebarInput" type="search" placeholder="Filter articles..." autocomplete="off" />
+          </div>
+          <div class="wiki-cat-chips" id="wikiCatChips" role="group" aria-label="Filter by category"></div>
+          <nav class="wiki-nav-list" id="wikiNavList" aria-label="Article directory"></nav>
+          <div class="wiki-portal-links" id="wikiPortalLinks"></div>
+        </aside>
+
+        <article class="wiki-main" id="wikiArticleMain" aria-live="polite">
+          <div class="wiki-article-bar">
+            <div class="wiki-crumb" id="wikiArticleCrumb"></div>
+            <div class="wiki-article-actions">
+              <button class="wiki-btn wiki-btn-secondary wiki-btn-sm" id="wikiAskAdvisorBtn" type="button">Ask Advisor</button>
+              <button class="wiki-btn wiki-btn-secondary wiki-btn-sm" id="wikiExportMdBtn" type="button">Export .md</button>
+              <button class="wiki-btn wiki-btn-secondary wiki-btn-sm" id="wikiFocusGraphBtn" type="button">View in Graph</button>
+            </div>
+          </div>
+
+          <header class="wiki-article-head">
+            <div class="wiki-article-badges" id="wikiArticleBadges"></div>
+            <h2 class="wiki-article-title" id="wikiArticleTitle">Loading...</h2>
+            <p class="wiki-article-summary" id="wikiArticleSummary"></p>
+          </header>
+
+          <div class="wiki-article-body" id="wikiArticleBody"></div>
+
+          <section class="wiki-links-grid" aria-label="Bidirectional article connections">
+            <div class="wiki-conn-card">
+              <h2>Outbound Links (<span id="wikiOutCount">0</span>)</h2>
+              <div class="wiki-conn-list" id="wikiOutList"></div>
+            </div>
+            <div class="wiki-conn-card">
+              <h2>Backlinks — What Links Here (<span id="wikiBackCount">0</span>)</h2>
+              <div class="wiki-conn-list" id="wikiBackList"></div>
+            </div>
+          </section>
+
+          <div class="wiki-external-links" id="wikiDocLinks"></div>
+          <footer class="wiki-legal" id="wikiLegalFooter"></footer>
+        </article>
+
+        <aside class="wiki-rail" aria-label="Article infobox and local graph">
+          <div class="wiki-infobox-card">
+            <div class="wiki-infobox-head" id="wikiInfoboxHead">Summary Card</div>
+            <dl class="wiki-infobox-dl" id="wikiInfoboxList"></dl>
+          </div>
+
+          <div class="wiki-minigraph-card">
+            <div class="wiki-minigraph-head">
+              <span>Local 1-Hop Graph</span>
+              <button class="wiki-mini-expand" id="wikiExpandGraphBtn" type="button">Expand</button>
+            </div>
+            <canvas class="wiki-minigraph-canvas" id="wikiMiniGraphCanvas" width="260" height="220" aria-label="Local article neighborhood graph"></canvas>
+            <p class="wiki-minigraph-hint">Click any connected node to jump directly.</p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- View 2: Full Interactive Knowledge Graph Explorer -->
+      <section class="wiki-graph-view" id="wikiGraphView" hidden aria-label="Interactive knowledge graph">
+        <div class="wiki-graph-toolbar">
+          <div class="wiki-graph-legend" id="wikiGraphLegend" role="group" aria-label="Category filter"></div>
+          <div class="wiki-graph-controls">
+            <label class="wiki-graph-toggle">
+              <input type="checkbox" id="wikiGraphEgoOnly" />
+              <span>Focus Current Neighborhood</span>
+            </label>
+            <button class="wiki-btn wiki-btn-secondary wiki-btn-sm" id="wikiGraphResetBtn" type="button">Reset View</button>
+          </div>
+        </div>
+        <div class="wiki-graph-stage">
+          <canvas class="wiki-graph-canvas" id="wikiFullGraphCanvas" width="1200" height="680" aria-label="Interactive full knowledge graph"></canvas>
+          <div class="wiki-graph-hover" id="wikiGraphHover" hidden></div>
+        </div>
+        <p class="wiki-graph-foot">Scroll to zoom · Drag to pan · Hover to highlight 1-hop links · Click any node to open its article.</p>
+      </section>
+
+      <!-- View 3: A-Z Encyclopedia Index -->
+      <section class="wiki-index-view" id="wikiIndexView" hidden aria-label="Alphabetical encyclopedia index">
+        <div class="wiki-index-head">
+          <h2>A–Z Encyclopedia Index</h2>
+          <div class="wiki-alpha-bar" id="wikiAlphaBar"></div>
+        </div>
+        <div class="wiki-index-groups" id="wikiIndexGroups"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Command Palette Search Modal -->
+  <div class="wiki-search-backdrop" id="wikiSearchModal" hidden>
+    <div class="wiki-search-dialog" role="dialog" aria-modal="true" aria-label="Search Knowledge Wiki">
+      <div class="wiki-search-top">
+        <label class="sr-only" for="wikiSearchInput">Search wiki</label>
+        <input class="wiki-search-input" id="wikiSearchInput" type="search" placeholder="Search articles, concepts, tags, or metrics..." autocomplete="off" />
+        <button class="wiki-btn wiki-btn-secondary wiki-btn-sm" id="wikiSearchCloseBtn" type="button">Esc</button>
+      </div>
+      <div class="wiki-search-results" id="wikiSearchResults" role="listbox"></div>
+    </div>
+  </div>
+
+  <script src="../js/config.js?v=3.9.0" defer></script>
+  <script src="../js/nda-vault.js?v=3.5.0" defer></script>
+  <script src="../js/live-agent.js?v=4.1.0" defer></script>
+  <script src="../js/telemetry.js?v=1.0.0" defer></script>
+  <script src="../js/wiki-app.js?v=1.0.0" defer></script>
+</body>
+</html>
