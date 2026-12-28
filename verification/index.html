@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#05070b" />
   <link rel="canonical" href="https://www.alphasort.com/verification/" />
   <link rel="icon" type="image/svg+xml" href="../assets/img/favicon.svg" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self' https://agent.alphasort.com; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <link rel="stylesheet" href="../css/fonts.css?v=3.4.0" />
   <link rel="stylesheet" href="../css/styles.css?v=3.4.0" />
   <link rel="stylesheet" href="../css/vertical.css?v=3.4.0" />
@@ -181,6 +181,8 @@
     </div>
   </footer>
 
+  <script src="../js/config.js?v=4.0.0" defer></script>
+  <script src="../js/telemetry.js?v=4.0.0" defer></script>
   <script src="../js/ui-core.js?v=3.4.0" defer></script>
   <script src="../js/verification-app.js?v=3.4.0" defer></script>
 </body>
