@@ -11,7 +11,7 @@ Institutional, privacy-first deep-technology evaluation platform for **alphasort
 | `/data/catalog.json` | Machine-readable single source of truth for all 4 product families, 14 verticals, maturity classifications, safety interlocks, evaluation tracks, and linked claim IDs | Public JSON |
 | `/data/verification-registry.json` | Machine-readable claim-provenance registry (`CLM-001`..`CLM-014`) with explicit pre-commercial disclosure | Public JSON |
 | `/verticals/<slug>/` (14 portals) | Non-confidential Pre-NDA Technical Overview (Problem, Solution, Integration, Safety Interlock, Evaluation, Claim IDs) followed by client-side AES-256-GCM encrypted Rust WASM vertical walkthrough | `noindex, nofollow` (Vault NDA-gated) |
-| `/verticals/`, `/protocol/`, `/gateway/`, `/harness/`, `/mcp-docs/`, `/wiki/` | Executive Portfolio Data Room, architecture showcases, protocol/firmware MCP docs & interactive 103-article Encrypted Knowledge Graph Wiki sealed in isolated AES-256-GCM vaults | `noindex, nofollow` (Vault NDA-gated) |
+| `/verticals/`, `/protocol/`, `/gateway/`, `/harness/`, `/mcp-docs/`, `/wiki/` | Executive Portfolio Data Room, architecture showcases, protocol/firmware MCP docs & interactive 106-article Encrypted Knowledge Graph Wiki sealed in isolated AES-256-GCM vaults | `noindex, nofollow` (Vault NDA-gated) |
 
 ## Performance, Privacy & Security Architecture
 
