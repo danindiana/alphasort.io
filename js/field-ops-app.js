@@ -982,7 +982,9 @@
       else if (p === "nwa") state.cam = { lat: 36.22, lng: -94.17, zoom: 10.2 };
       else if (p === "east") state.cam = { lat: 35.30, lng: -90.30, zoom: 9.2 };
       else if (p === "south") state.cam = { lat: 33.44, lng: -92.78, zoom: 9.2 };
-      else if (p === "state") state.cam = { lat: 34.85, lng: -92.35, zoom: 7.4 };
+      else if (p === "austin") state.cam = { lat: 30.29, lng: -97.72, zoom: 10.6 };
+      else if (p === "dfw") state.cam = { lat: 32.88, lng: -97.02, zoom: 9.8 };
+      else if (p === "state") state.cam = { lat: 33.05, lng: -94.85, zoom: 6.4 };
       else state.cam = { lat: 34.7465, lng: -92.2896, zoom: 10.6 };
       drawMap();
     });

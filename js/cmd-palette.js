@@ -56,6 +56,7 @@
       { id: "nav-protocol", group: "NDA Showcases", title: "Wire Protocol Showcase", sub: "Interactive transport & verification showcase (NDA vault)", href: `${prefix}protocol/`, tags: "protocol wire transport showcase" },
       { id: "nav-gateway", group: "NDA Showcases", title: "Agent Gateway Showcase", sub: "Wire-level guardrail preemption & memory handoff (NDA vault)", href: `${prefix}gateway/`, tags: "gateway agent guardrail" },
       { id: "nav-harness", group: "NDA Showcases", title: "Verification Harness Showcase", sub: "Interactive adversarial fault & audit chain verification (NDA vault)", href: `${prefix}harness/`, tags: "harness audit verification" },
+      { id: "act-demo", group: "Quick Actions", title: "Start 15-Minute Live Demo Presenter Bar", sub: "Guided 6-stop investor & enterprise walkthrough with cue cards and countdown timer", action: () => startDemoPresenter(0), tags: "demo pitch presenter walkthrough investor tour 15 min" },
       { id: "act-print", group: "Quick Actions", title: "Print / Save Current Page as PDF", sub: "Boardroom print mode with clean typography & NDA watermark footer", action: () => window.print(), tags: "print pdf export boardroom" },
       {
         id: "act-advisor",
@@ -277,11 +278,206 @@
     });
   };
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mount);
-  } else {
+  /* ── Guided 15-Minute Live Demo Presenter Bar (Persisted Across Routes) ── */
+  const DEMO_KEY = "alphasort_demo_presenter_v1";
+  const DEMO_STOPS = [
+    {
+      num: "01",
+      title: "Public Causal Sandbox",
+      path: "index.html#sandbox",
+      cue: "Click 'Inject Race Burst' to contrast unordered arrival-order leaks against zero-race deterministic coordination in local browser WASM.",
+    },
+    {
+      num: "02",
+      title: "VetoWall Interactive Demo",
+      path: "verticals/vetowall/",
+      cue: "Unlock once via Mutual NDA token (auto-persists across all portals) and trigger live line-rate threat preemption with zero collateral drops.",
+    },
+    {
+      num: "03",
+      title: "Interactive Benchmark Explorer & Protocol Docs",
+      path: "mcp-docs/",
+      cue: "Open the Benchmark Explorer tab to toggle Throughput, DMA, and Thermal datasets plus Log10/Linear scale and verified architecture diagrams.",
+    },
+    {
+      num: "04",
+      title: "Encrypted Knowledge Graph & Pathfinder",
+      path: "wiki/#graph",
+      cue: "Trace shortest-path links across core theory papers, technical proofs, verticals, and confidential IP disclosures in the 107-article graph.",
+    },
+    {
+      num: "05",
+      title: "14-Vertical B2B Commissioning Simulator",
+      path: "mcp-docs/#page=b2b-commissioning-lifecycle",
+      cue: "Switch between Push, Pull, and Hybrid motions to show buyers the zero-outage 8-stage path from offline replay through 90-day shadow burn-in.",
+    },
+    {
+      num: "06",
+      title: "Executive Data Room & Instant Vault Wipe",
+      path: "verticals/",
+      cue: "Review 36-month multi-vertical unit economics, then click 'Lock Vault' to demonstrate instant zero-trace browser memory wipe.",
+    },
+  ];
+
+  let demoBar = null;
+  let demoTimerId = null;
+
+  const readDemoState = () => {
+    try {
+      const raw = window.sessionStorage.getItem(DEMO_KEY);
+      if (!raw) return null;
+      const obj = JSON.parse(raw);
+      return obj && obj.active ? obj : null;
+    } catch (_e) {
+      return null;
+    }
+  };
+
+  const writeDemoState = (st) => {
+    try {
+      if (!st) window.sessionStorage.removeItem(DEMO_KEY);
+      else window.sessionStorage.setItem(DEMO_KEY, JSON.stringify(st));
+    } catch (_e) {}
+  };
+
+  const fmtCountdown = (sec) => {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+  };
+
+  const stopDemoPresenter = () => {
+    if (demoTimerId) {
+      clearInterval(demoTimerId);
+      demoTimerId = null;
+    }
+    writeDemoState(null);
+    if (demoBar) {
+      demoBar.remove();
+      demoBar = null;
+    }
+  };
+
+  const renderDemoBar = () => {
+    const st = readDemoState();
+    if (!st) return;
+    const prefix = computeBasePrefix();
+    const idx = Math.max(0, Math.min(DEMO_STOPS.length - 1, Number(st.step) || 0));
+    const stop = DEMO_STOPS[idx];
+
+    if (!demoBar) {
+      demoBar = makeEl("aside", "as-demo-bar");
+      demoBar.id = "asDemoPresenterBar";
+      demoBar.setAttribute("aria-label", "15-Minute Live Demo Presenter Bar");
+      document.body.appendChild(demoBar);
+    }
+    clearEl(demoBar);
+
+    const row = makeEl("div", "as-demo-row");
+    const left = makeEl("div", "as-demo-left");
+    left.appendChild(makeEl("span", "as-demo-badge", `LIVE DEMO ${stop.num} / 0${DEMO_STOPS.length}`));
+    left.appendChild(makeEl("strong", "as-demo-title", stop.title));
+    const timerEl = makeEl("span", "as-demo-timer", fmtCountdown(st.remainingSec !== undefined ? st.remainingSec : 900));
+    timerEl.id = "asDemoTimerVal";
+    left.appendChild(timerEl);
+    row.appendChild(left);
+
+    const ctrls = makeEl("div", "as-demo-ctrls");
+    const prevBtn = makeEl("button", "as-demo-btn", "← Prev");
+    prevBtn.type = "button";
+    prevBtn.disabled = idx === 0;
+    prevBtn.addEventListener("click", () => goDemoStep(idx - 1));
+
+    const nextBtn = makeEl("button", "as-demo-btn is-primary", idx === DEMO_STOPS.length - 1 ? "Finish Tour" : "Next Stop →");
+    nextBtn.type = "button";
+    nextBtn.addEventListener("click", () => {
+      if (idx === DEMO_STOPS.length - 1) stopDemoPresenter();
+      else goDemoStep(idx + 1);
+    });
+
+    const cueToggle = makeEl("button", "as-demo-btn", st.hideCue ? "Show Cue" : "Hide Cue");
+    cueToggle.type = "button";
+    cueToggle.addEventListener("click", () => {
+      const cur = readDemoState();
+      if (!cur) return;
+      cur.hideCue = !cur.hideCue;
+      writeDemoState(cur);
+      renderDemoBar();
+    });
+
+    const exitBtn = makeEl("button", "as-demo-btn", "✕");
+    exitBtn.type = "button";
+    exitBtn.title = "Exit Live Demo Presenter";
+    exitBtn.setAttribute("aria-label", "Exit Live Demo Presenter");
+    exitBtn.addEventListener("click", stopDemoPresenter);
+
+    ctrls.appendChild(prevBtn);
+    ctrls.appendChild(nextBtn);
+    ctrls.appendChild(cueToggle);
+    ctrls.appendChild(exitBtn);
+    row.appendChild(ctrls);
+    demoBar.appendChild(row);
+
+    if (!st.hideCue) {
+      demoBar.appendChild(makeEl("div", "as-demo-cue", `Cue: ${stop.cue}`));
+    }
+
+    if (!demoTimerId) {
+      demoTimerId = setInterval(() => {
+        const cur = readDemoState();
+        if (!cur) {
+          stopDemoPresenter();
+          return;
+        }
+        const elapsed = Math.floor((Date.now() - (cur.startedAt || Date.now())) / 1000);
+        const rem = Math.max(0, 900 - elapsed);
+        const tNode = document.getElementById("asDemoTimerVal");
+        if (tNode) tNode.textContent = fmtCountdown(rem);
+      }, 1000);
+    }
+
+    // Ensure stop button exists when already on page but hash differs
+    void prefix;
+  };
+
+  const goDemoStep = (nextIdx) => {
+    const idx = Math.max(0, Math.min(DEMO_STOPS.length - 1, nextIdx));
+    const prev = readDemoState();
+    writeDemoState({
+      active: true,
+      step: idx,
+      startedAt: (prev && prev.startedAt) || Date.now(),
+      hideCue: Boolean(prev && prev.hideCue),
+    });
+    const prefix = computeBasePrefix();
+    const targetHref = `${prefix}${DEMO_STOPS[idx].path}`;
+    const targetUrl = new URL(targetHref, window.location.href);
+    const normPath = (p) => String(p || "").replace(/\/index\.html$/i, "/");
+    renderDemoBar();
+    if (normPath(targetUrl.pathname) !== normPath(window.location.pathname)) {
+      window.location.href = targetUrl.href;
+    } else if (targetUrl.hash && targetUrl.hash !== window.location.hash) {
+      window.location.hash = targetUrl.hash;
+    }
+  };
+
+  const startDemoPresenter = (stepIdx = 0) => {
+    writeDemoState({ active: true, step: stepIdx, startedAt: Date.now(), hideCue: false });
+    goDemoStep(stepIdx);
+  };
+
+  const mountAll = () => {
     mount();
+    if (readDemoState()) renderDemoBar();
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mountAll);
+  } else {
+    mountAll();
   }
 
   window.ALPHASORT_CMD = Object.freeze({ open: openPalette, close: closePalette });
+  window.ALPHASORT_DEMO = Object.freeze({ start: startDemoPresenter, stop: stopDemoPresenter, next: goDemoStep });
 })();
