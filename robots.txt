@@ -6,6 +6,7 @@ Disallow: /gateway/
 Disallow: /harness/
 Disallow: /mcp-docs/
 Disallow: /wiki/
+Disallow: /field-ops/
 Disallow: /assets/vault/
 Disallow: /docs/
 Disallow: /scripts/

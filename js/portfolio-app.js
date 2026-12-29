@@ -139,7 +139,9 @@
         ["gateway", "../gateway/", navLabels.gateway || "gateway"],
         ["harness", "../harness/", navLabels.harness || "harness"],
         ["mcp-docs", "../mcp-docs/", navLabels["mcp-docs"] || "mcp-docs"],
+        ["mcp-docs", "../mcp-docs/#page=b2b-commissioning-lifecycle", "B2B Commissioning Simulator"],
         ["mcp-docs", "../mcp-docs/#page=causal-theory-papers", navLabels.theory || "Causal Theory & Papers"],
+        ["field-ops", "../field-ops/", "Field Ops GIS & Live CRM"],
       ].filter(([sc]) => scopes.includes(sc));
       if (scLinks.length) {
         navStrip.appendChild(el("span", "v-switch-label", "Dedicated NDA Architecture Showcases:"));

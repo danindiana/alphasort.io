@@ -1,0 +1,636 @@
+/* alphasort Internal Field Operations & B2B Deal Simulator Styles
+ * Strict CSP compliant, responsive across desktop/tablet/mobile, 6-palette aware.
+ */
+
+.fo-workspace {
+  padding: 12px 16px 24px;
+  max-width: 1760px;
+  margin: 0 auto;
+}
+
+.fo-subbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.fo-select {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--wiki-border, rgba(148, 163, 184, 0.25));
+  background: var(--wiki-surface-2, #12151f);
+  color: var(--wiki-text, #f1f5f9);
+  font-size: 0.82rem;
+  max-width: 310px;
+}
+
+.fo-select-sm {
+  font-size: 0.76rem;
+  padding: 5px 8px;
+  width: 100%;
+  max-width: none;
+}
+
+.fo-motion-group {
+  display: inline-flex;
+  gap: 4px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--wiki-surface-2, #12151f);
+  border: 1px solid var(--wiki-border, rgba(148, 163, 184, 0.22));
+}
+
+.fo-motion-btn {
+  padding: 5px 9px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--wiki-muted, #94a3b8);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fo-motion-btn.is-active {
+  background: var(--wiki-accent-soft, rgba(139, 92, 246, 0.22));
+  color: var(--wiki-accent, #a78bfa);
+}
+
+.fo-live-status {
+  margin: 8px 0 10px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.76rem;
+  color: var(--wiki-muted, #94a3b8);
+  min-height: 18px;
+}
+
+.fo-live-status.is-live {
+  color: #34d399;
+}
+
+.fo-grid {
+  display: grid;
+  grid-template-columns: 310px minmax(420px, 1fr) 460px;
+  gap: 12px;
+  align-items: start;
+}
+
+.fo-panel {
+  background: var(--wiki-surface, #10121a);
+  border: 1px solid var(--wiki-border, rgba(148, 163, 184, 0.2));
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.fo-dir-panel,
+.fo-sim-panel {
+  height: calc(100vh - 175px);
+  min-height: 560px;
+}
+
+.fo-map-panel {
+  height: calc(100vh - 175px);
+  min-height: 560px;
+}
+
+.fo-panel-head {
+  padding: 12px;
+  border-bottom: 1px solid var(--wiki-border, rgba(148, 163, 184, 0.2));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fo-panel-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.fo-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.fo-kpi {
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid var(--wiki-border, rgba(148, 163, 184, 0.2));
+  background: var(--wiki-surface-2, #161925);
+  text-align: center;
+}
+
+.fo-kpi strong {
+  display: block;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.8rem;
+  color: var(--wiki-accent, #a78bfa);
+}
+
+.fo-kpi span {
+  font-size: 0.66rem;
+  color: var(--wiki-muted, #94a3b8);
+}
+
+.fo-filter-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.fo-acc-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.fo-acc-card {
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--wiki-border, rgba(148, 163, 184, 0.2));
+  background: var(--wiki-surface-2, #161925);
+  color: var(--wiki-text, #f1f5f9);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fo-acc-card:hover,
+.fo-acc-card.is-selected {
+  border-color: var(--wiki-accent, #a78bfa);
+  box-shadow: 0 0 0 1px var(--wiki-accent, #a78bfa);
+}
+
+.fo-acc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.68rem;
+}
+
+.fo-wave-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.fo-wave-tag.w0 { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+.fo-wave-tag.w1 { background: rgba(0, 229, 255, 0.16); color: #38bdf8; }
+.fo-wave-tag.w2 { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+
+.fo-acc-name {
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+
+.fo-acc-meta {
+  font-size: 0.74rem;
+  color: var(--wiki-muted, #94a3b8);
+}
+
+/* Center Canvas GIS Map */
+.fo-map-toolbar {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--wiki-border, rgba(148, 163, 184, 0.2));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fo-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.fo-chip {
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--wiki-border, rgba(148, 163, 184, 0.24));
+  background: var(--wiki-surface-2, #161925);
+  color: var(--wiki-muted, #94a3b8);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fo-chip.is-active {
+  border-color: var(--wiki-accent, #a78bfa);
+  background: var(--wiki-accent-soft, rgba(139, 92, 246, 0.22));
+  color: var(--wiki-accent, #a78bfa);
+}
+
+.fo-canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 380px;
+  overflow: hidden;
+}
+
+.fo-map-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.fo-map-canvas:active {
+  cursor: grabbing;
+}
+
+.fo-map-tooltip {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  max-width: 300px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgba(11, 15, 25, 0.94);
+  border: 1px solid var(--wiki-accent, #a78bfa);
+  color: #f1f5f9;
+  font-size: 0.76rem;
+  pointer-events: none;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.fo-map-legend {
+  padding: 7px 10px;
+  border-top: 1px solid var(--wiki-border, rgba(148, 163, 184, 0.2));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.72rem;
+  color: var(--wiki-muted, #94a3b8);
+}
+
+.fo-map-hint {
+  margin-left: auto;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.68rem;
+}
+
+.fo-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+.fo-dot-w0 { background: #10b981; }
+.fo-dot-w1 { background: #00e5ff; }
+.fo-dot-w2 { background: #f59e0b; }
+.fo-dot-hub { background: #a855f7; border-radius: 2px; }
+.fo-dot-sub { background: #facc15; }
+
+/* Right Simulator & CRM Panel */
+.fo-sim-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--wiki-border, rgba(148, 163, 184, 0.2));
+}
+
+.fo-tab {
+  padding: 9px 6px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--wiki-muted, #94a3b8);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fo-tab.is-active {
+  color: var(--wiki-accent, #a78bfa);
+  border-bottom-color: var(--wiki-accent, #a78bfa);
+}
+
+.fo-sim-actions {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--wiki-border, rgba(148, 163, 184, 0.2));
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fo-sim-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+/* Shared B2B Scenario Components (also reused across product & docs portals) */
+.fo-sim-banner {
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px dashed rgba(245, 158, 11, 0.55);
+  background: rgba(245, 158, 11, 0.1);
+  color: #f59e0b;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.fo-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--wiki-border, rgba(148, 163, 184, 0.2));
+  background: var(--wiki-surface-2, #161925);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fo-card h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.3;
+}
+
+.fo-card-sub {
+  font-size: 0.76rem;
+  color: var(--wiki-muted, #94a3b8);
+}
+
+.fo-econ-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+
+.fo-metric {
+  padding: 7px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--wiki-border, rgba(148, 163, 184, 0.18));
+  background: var(--wiki-surface, #10121a);
+}
+
+.fo-metric strong {
+  display: block;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.84rem;
+  color: var(--wiki-accent, #a78bfa);
+}
+
+.fo-metric span {
+  font-size: 0.68rem;
+  color: var(--wiki-muted, #94a3b8);
+}
+
+.fo-callout-posture {
+  font-size: 0.76rem;
+  padding: 7px 9px;
+  border-left: 3px solid var(--wiki-accent, #a78bfa);
+  background: var(--wiki-accent-soft, rgba(139, 92, 246, 0.12));
+  border-radius: 4px;
+}
+
+.fo-callout-safety {
+  font-size: 0.76rem;
+  padding: 7px 9px;
+  border-left: 3px solid #10b981;
+  background: rgba(16, 185, 129, 0.1);
+  border-radius: 4px;
+}
+
+.fo-stage {
+  border: 1px solid var(--wiki-border, rgba(148, 163, 184, 0.22));
+  border-radius: 10px;
+  background: var(--wiki-surface-2, #161925);
+  overflow: hidden;
+}
+
+.fo-stage[open] {
+  border-color: var(--wiki-accent, #a78bfa);
+}
+
+.fo-stage > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.fo-stage > summary::-webkit-details-marker {
+  display: none;
+}
+
+.fo-stage-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.fo-stage-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: var(--wiki-accent-soft, rgba(139, 92, 246, 0.22));
+  color: var(--wiki-accent, #a78bfa);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.68rem;
+}
+
+.fo-stage-win {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.68rem;
+  color: #f59e0b;
+  white-space: nowrap;
+}
+
+.fo-stage-body {
+  padding: 8px 11px 11px;
+  border-top: 1px solid var(--wiki-border, rgba(148, 163, 184, 0.2));
+  font-size: 0.78rem;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fo-subhead {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wiki-accent, #a78bfa);
+  margin-top: 4px;
+}
+
+.fo-check-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.fo-check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.fo-check-label input {
+  margin-top: 2px;
+  accent-color: #10b981;
+  flex-shrink: 0;
+}
+
+.fo-check-label.is-checked span {
+  text-decoration: line-through;
+  opacity: 0.62;
+}
+
+.fo-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fo-gate-box {
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  font-size: 0.74rem;
+}
+
+.fo-trigger-box {
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: var(--wiki-accent-soft, rgba(139, 92, 246, 0.12));
+  border: 1px solid var(--wiki-border, rgba(148, 163, 184, 0.25));
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+}
+
+.fo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.72rem;
+}
+
+.fo-table th,
+.fo-table td {
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--wiki-border, rgba(148, 163, 184, 0.2));
+  text-align: left;
+  vertical-align: top;
+}
+
+.fo-table td.num {
+  text-align: right;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fo-obj-box {
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: var(--wiki-surface, #10121a);
+  border: 1px solid var(--wiki-border, rgba(148, 163, 184, 0.2));
+  font-size: 0.76rem;
+}
+
+.fo-obj-q {
+  font-weight: 700;
+  color: #fb7185;
+  margin-bottom: 3px;
+}
+
+.fo-crm-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fo-crm-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.74rem;
+  color: var(--wiki-muted, #94a3b8);
+}
+
+.fo-crm-form input,
+.fo-crm-form select,
+.fo-crm-form textarea {
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--wiki-border, rgba(148, 163, 184, 0.25));
+  background: var(--wiki-surface, #10121a);
+  color: var(--wiki-text, #f1f5f9);
+  font-size: 0.78rem;
+}
+
+.fo-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.fo-tag {
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 0.7rem;
+  border: 1px solid var(--wiki-border, rgba(148, 163, 184, 0.25));
+  background: var(--wiki-surface, #10121a);
+}
+
+@media (max-width: 1220px) {
+  .fo-grid {
+    grid-template-columns: 280px 1fr;
+  }
+  .fo-sim-panel {
+    grid-column: 1 / -1;
+    height: auto;
+    min-height: 440px;
+  }
+}
+
+@media (max-width: 820px) {
+  .fo-grid {
+    grid-template-columns: 1fr;
+  }
+  .fo-dir-panel,
+  .fo-map-panel,
+  .fo-sim-panel {
+    height: auto;
+    min-height: 360px;
+  }
+  .fo-canvas-wrap {
+    height: 380px;
+  }
+}

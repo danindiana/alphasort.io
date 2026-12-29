@@ -646,6 +646,199 @@
     renderCardsAndTable();
     renderConfigurator();
     drawThroughputChart();
+    renderB2bSimulator();
+  };
+
+  /* Prospect-Safe 8-Stage B2B Delivery, Commissioning & Burn-In Simulator */
+  let activeB2bMotion = "push";
+  let b2bSimSec = null;
+  const renderB2bSimulator = () => {
+    if (!workbench || !activeCatalog || !activeCatalog.b2b_scenarios) return;
+    if (!b2bSimSec || !b2bSimSec.isConnected) {
+      b2bSimSec = el("section", "prod-section prod-b2b-section");
+      workbench.appendChild(b2bSimSec);
+    }
+    const sec = b2bSimSec;
+    clearEl(sec);
+    const scMap = activeCatalog.b2b_scenarios;
+    const sc = scMap[activeB2bMotion] || scMap.push;
+    if (!sc) return;
+
+    const head = el("div", "prod-b2b-head");
+    const hLeft = el("div", "");
+    hLeft.appendChild(el("p", "section-kicker", "Idealized B2B Delivery, Commissioning & Burn-In Simulator"));
+    hLeft.appendChild(el("h2", "", sc.title));
+    head.appendChild(hLeft);
+
+    const ctrl = el("div", "prod-b2b-controls");
+    [
+      ["push", "Push (Outbound)"],
+      ["pull", "Pull (Inbound/RFP)"],
+      ["hybrid", "Hybrid Co-Sell"],
+    ].forEach(([mKey, mLbl]) => {
+      const b = el("button", `v-switch-pill${activeB2bMotion === mKey ? " is-active" : ""}`, mLbl);
+      b.type = "button";
+      b.addEventListener("click", () => {
+        activeB2bMotion = mKey;
+        renderB2bSimulator();
+      });
+      ctrl.appendChild(b);
+    });
+    const expBtn = el("button", "btn btn-secondary btn-sm", "Expand All 8");
+    expBtn.type = "button";
+    expBtn.addEventListener("click", () => {
+      sec.querySelectorAll("details.prod-b2b-stage").forEach((d) => { d.open = true; });
+    });
+    ctrl.appendChild(expBtn);
+
+    const dlBtn = el("button", "btn btn-primary btn-sm", "Export Playbook (.md)");
+    dlBtn.type = "button";
+    dlBtn.addEventListener("click", () => {
+      const lines = [
+        `# ${sc.title}`,
+        "",
+        `> ${sc.simulation_badge}`,
+        `> Motion: ${sc.motion.label}`,
+        `- Safety Boundary: ${sc.safety_boundary}`,
+        "",
+      ];
+      (sc.stages || []).forEach((st) => {
+        lines.push(`## Stage ${st.stage}: ${st.title} (${st.window})`);
+        lines.push(`Owner: ${st.owner} | Goal: ${st.goal}`);
+        (st.operator_actions || []).forEach((a) => lines.push(`- [ ] ${a}`));
+        lines.push(`Exit Gate: ${st.exit_gate}`);
+        lines.push(`Commercial Trigger: ${st.commercial_trigger}`);
+        lines.push("");
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `alphasort_b2b_lifecycle_${slug}_${activeB2bMotion}.md`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 250);
+    });
+    ctrl.appendChild(dlBtn);
+    head.appendChild(ctrl);
+    sec.appendChild(head);
+
+    sec.appendChild(el("div", "prod-b2b-banner", sc.simulation_badge));
+    sec.appendChild(el("p", "prod-b2b-posture", `${sc.motion.short_label} Posture: ${sc.motion.operator_posture}`));
+    sec.appendChild(el("p", "prod-b2b-safety", `Safety Boundary: ${sc.safety_boundary}`));
+
+    const econ = sc.economics || {};
+    const kpis = el("div", "prod-hero-meta");
+    [
+      [fmtUsd(econ.entry_pilot_usd), "90-Day Pilot (100% Credit)"],
+      [`${fmtUsd(econ.target_yr1_acv_usd)}/yr`, "Target Year-1 ACV"],
+      [fmtUsd(econ.turnkey_hw_usd), "Est. Turnkey HW"],
+      [fmtUsd(econ.yr3_expansion_pot_usd), `3-Yr Account Pool (${econ.sales_cycle_days}d)`],
+    ].forEach(([v, l]) => {
+      const box = el("div", "prod-meta-box");
+      box.appendChild(el("strong", "", v));
+      box.appendChild(el("span", "", l));
+      kpis.appendChild(box);
+    });
+    sec.appendChild(kpis);
+
+    // Cashflow table
+    const cfDet = el("details", "prod-b2b-stage");
+    cfDet.open = true;
+    const cfSum = el("summary");
+    cfSum.appendChild(el("span", "", "Simulated Milestone Cash-Flow Schedule (M1 → M5)"));
+    cfSum.appendChild(el("span", "prod-b2b-win", "Unit Economics"));
+    cfDet.appendChild(cfSum);
+    const cfBody = el("div", "prod-b2b-body");
+    const tblWrap = el("div", "data-table-wrap");
+    const tbl = el("table", "prod-table");
+    const thead = document.createElement("thead");
+    const hr = document.createElement("tr");
+    ["Milestone", "Window", "Simulated Cash-In", "Commercial Trigger"].forEach((h) => hr.appendChild(el("th", "", h)));
+    thead.appendChild(hr);
+    tbl.appendChild(thead);
+    const tb = document.createElement("tbody");
+    (econ.cashflow_schedule || []).forEach((r) => {
+      const tr = document.createElement("tr");
+      tr.appendChild(el("td", "", r.milestone));
+      tr.appendChild(el("td", "", r.timing));
+      tr.appendChild(el("td", "num", fmtUsd(r.cash_in_usd)));
+      tr.appendChild(el("td", "", r.event));
+      tb.appendChild(tr);
+    });
+    tbl.appendChild(tb);
+    tblWrap.appendChild(tbl);
+    cfBody.appendChild(tblWrap);
+    cfDet.appendChild(cfBody);
+    sec.appendChild(cfDet);
+
+    // 8 Stages
+    const storeKey = `as_prod_b2b_v1_${slug}`;
+    let checks = {};
+    try { checks = JSON.parse(localStorage.getItem(storeKey) || "{}") || {}; } catch (_e) { checks = {}; }
+    (sc.stages || []).forEach((st) => {
+      const det = el("details", "prod-b2b-stage");
+      if (st.stage === 1) det.open = true;
+      const sum = el("summary");
+      sum.appendChild(el("span", "", `Stage ${st.stage} · ${st.title}`));
+      sum.appendChild(el("span", "prod-b2b-win", st.window));
+      det.appendChild(sum);
+
+      const bd = el("div", "prod-b2b-body");
+      bd.appendChild(el("p", "prod-b2b-meta", `Owner: ${st.owner} — ${st.goal}`));
+      bd.appendChild(el("h4", "", "Execution Checklist"));
+      const ul = el("ul", "prod-b2b-checks");
+      (st.operator_actions || []).forEach((act, idx) => {
+        const k = `s${st.stage}_a${idx}`;
+        const li = document.createElement("li");
+        const lbl = el("label", `prod-b2b-chk${checks[k] ? " is-checked" : ""}`);
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = Boolean(checks[k]);
+        cb.addEventListener("change", () => {
+          checks[k] = cb.checked;
+          try { localStorage.setItem(storeKey, JSON.stringify(checks)); } catch (_e) {}
+          lbl.classList.toggle("is-checked", cb.checked);
+        });
+        lbl.appendChild(cb);
+        lbl.appendChild(el("span", "", act));
+        li.appendChild(lbl);
+        ul.appendChild(li);
+      });
+      bd.appendChild(ul);
+      bd.appendChild(el("h4", "", "Tangible Deliverables & BOM"));
+      const dl = el("ul", "prod-b2b-list");
+      (st.deliverables || []).forEach((d) => dl.appendChild(el("li", "", d)));
+      bd.appendChild(dl);
+      bd.appendChild(el("div", "prod-b2b-gate", `Exit Gate: ${st.exit_gate}`));
+      bd.appendChild(el("div", "prod-b2b-trig", `Commercial Trigger: ${st.commercial_trigger}`));
+      det.appendChild(bd);
+      sec.appendChild(det);
+    });
+
+    // Exhibit A + Objections
+    const exDet = el("details", "prod-b2b-stage");
+    const exSum = el("summary");
+    exSum.appendChild(el("span", "", "Exhibit A: Burn-In Acceptance Gates, Buyer Committee & Objections"));
+    exSum.appendChild(el("span", "prod-b2b-win", `${(sc.acceptance_criteria || []).length} gates`));
+    exDet.appendChild(exSum);
+    const exB = el("div", "prod-b2b-body");
+    exB.appendChild(el("h4", "", "Buyer Committee"));
+    const bu = el("ul", "prod-b2b-list");
+    (sc.buyer_committee || []).forEach((b) => bu.appendChild(el("li", "", b)));
+    exB.appendChild(bu);
+    exB.appendChild(el("h4", "", "Quantitative Burn-In Acceptance Criteria"));
+    const au = el("ul", "prod-b2b-list");
+    (sc.acceptance_criteria || []).forEach((ac) => au.appendChild(el("li", "", ac)));
+    exB.appendChild(au);
+    exB.appendChild(el("h4", "", "Common Objections & Rebuttals"));
+    (sc.objections || []).forEach((o) => {
+      const ob = el("div", "prod-b2b-obj");
+      ob.appendChild(el("strong", "", `"${o.objection}"`));
+      ob.appendChild(el("p", "", o.rebuttal));
+      exB.appendChild(ob);
+    });
+    exDet.appendChild(exB);
+    sec.appendChild(exDet);
   };
 
   /* Bind interactive controls once */
@@ -697,6 +890,10 @@
       ].forEach((id) => {
         clearEl(document.getElementById(id));
       });
+      if (b2bSimSec) {
+        b2bSimSec.remove();
+        b2bSimSec = null;
+      }
       const chartCanvas = document.getElementById("prodTpCanvas");
       if (chartCanvas && chartCanvas.getContext) {
         const ctx = chartCanvas.getContext("2d");

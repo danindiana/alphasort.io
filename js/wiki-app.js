@@ -928,6 +928,11 @@
       a.href = safeHref(lnk.href);
       pLinks.appendChild(a);
     });
+    if (meta && Array.isArray(meta.scopes) && meta.scopes.includes("field-ops")) {
+      const fo = makeEl("a", "wiki-portal-link", "→ Field Ops GIS & Deal Simulator");
+      fo.href = "../field-ops/";
+      pLinks.appendChild(fo);
+    }
 
     $("ndaGateSection").hidden = true;
     $("wikiWorkspace").hidden = false;

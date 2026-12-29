@@ -54,7 +54,7 @@ VERTICAL_SLUGS = [
     "causalfabric", "agentguard", "tensorlink", "quantumwire",
 ]
 
-ALL_VAULT_SLUGS = VERTICAL_SLUGS + ["portfolio", "protocol", "gateway", "harness", "mcp-docs", "wiki"]
+ALL_VAULT_SLUGS = VERTICAL_SLUGS + ["portfolio", "protocol", "gateway", "harness", "mcp-docs", "wiki", "field-ops"]
 
 
 class PageAuditParser(HTMLParser):
@@ -438,6 +438,7 @@ def audit_stealth_and_budget(errors: list[str]) -> None:
         or "Disallow: /harness/" not in robots_txt
         or "Disallow: /mcp-docs/" not in robots_txt
         or "Disallow: /wiki/" not in robots_txt
+        or "Disallow: /field-ops/" not in robots_txt
         or "Disallow: /assets/vault/" not in robots_txt
         or "Disallow: /docs/" not in robots_txt
         or "Disallow: /scripts/" not in robots_txt
@@ -467,9 +468,9 @@ def main() -> int:
         "verification/index.html", "data/catalog.json", "data/verification-registry.json",
         "assets/img/logo-mark.svg", "assets/img/favicon.svg", "assets/img/og-card.jpg",
         "assets/wasm/field.wasm", "wasm/field.rs", "assets/wasm/sandbox.wasm", "wasm/sandbox.rs",
-        "css/vertical.css", "css/products.css", "css/live-agent.css", "css/mcp-docs.css", "css/wiki.css", "js/ui-core.js", "js/sandbox-app.js", "js/verification-app.js",
-        "js/nda-vault.js", "js/vertical-app.js", "js/product-app.js", "js/live-agent.js", "js/telemetry.js", "js/portfolio-app.js", "js/protocol-app.js", "js/mcp-docs-app.js", "js/wiki-app.js",
-        "verticals/index.html", "protocol/index.html", "gateway/index.html", "harness/index.html", "mcp-docs/index.html", "wiki/index.html", "assets/vault/keyring.json",
+        "css/vertical.css", "css/products.css", "css/live-agent.css", "css/mcp-docs.css", "css/wiki.css", "css/field-ops.css", "js/ui-core.js", "js/sandbox-app.js", "js/verification-app.js",
+        "js/nda-vault.js", "js/vertical-app.js", "js/product-app.js", "js/live-agent.js", "js/telemetry.js", "js/portfolio-app.js", "js/protocol-app.js", "js/mcp-docs-app.js", "js/wiki-app.js", "js/field-ops-app.js",
+        "verticals/index.html", "protocol/index.html", "gateway/index.html", "harness/index.html", "mcp-docs/index.html", "wiki/index.html", "field-ops/index.html", "assets/vault/keyring.json",
     ] + [f"verticals/{s}/index.html" for s in VERTICAL_SLUGS] + [f"verticals/{s}/products/index.html" for s in VERTICAL_SLUGS] + [f"assets/vault/{s}.vault" for s in ALL_VAULT_SLUGS]
 
     for name in required:
@@ -488,7 +489,7 @@ def main() -> int:
     port_page = ROOT / "verticals" / "index.html"
     if port_page.exists():
         audit_html(port_page, errors, expected_vertical="portfolio")
-    for sc_slug in ("protocol", "gateway", "harness", "mcp-docs", "wiki"):
+    for sc_slug in ("protocol", "gateway", "harness", "mcp-docs", "wiki", "field-ops"):
         sc_page = ROOT / sc_slug / "index.html"
         if sc_page.exists():
             audit_html(sc_page, errors, expected_vertical=sc_slug)
@@ -516,7 +517,7 @@ def main() -> int:
         for p in ("index.html", "css/fonts.css", "css/styles.css", "js/config.js", "js/app.js", "assets/img/logo-mark.svg", "assets/wasm/field.wasm")
     ) / 1024.0
     print(
-        f"alphasort stealth site verification OK: {len(VERTICAL_SLUGS) * 2 + 9} HTML pages (Verification Center + {len(VERTICAL_SLUGS)}/{len(VERTICAL_SLUGS)} NDA vertical demos + {len(VERTICAL_SLUGS)}/{len(VERTICAL_SLUGS)} NDA product stack pages + Executive Data Room + 5 Dedicated Showcases/Docs/Wiki, "
+        f"alphasort stealth site verification OK: {len(VERTICAL_SLUGS) * 2 + 10} HTML pages (Verification Center + {len(VERTICAL_SLUGS)}/{len(VERTICAL_SLUGS)} NDA vertical demos + {len(VERTICAL_SLUGS)}/{len(VERTICAL_SLUGS)} NDA product stack pages + Executive Data Room + 6 Dedicated Showcases/Docs/Wiki/Field-Ops, "
         f"ASV1 AES-256-GCM entropy > 7.85), WASM field+sandbox engines OK, {core_kb:.1f} KB landing core payload, "
         f"CSP/ARIA/OPSEC clean"
     )
